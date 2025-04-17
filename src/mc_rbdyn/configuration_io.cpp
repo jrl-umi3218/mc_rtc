@@ -1021,9 +1021,10 @@ mc_rbdyn::RobotModule ConfigurationLoader<mc_rbdyn::RobotModule>::load(const mc_
     {
       if(rm._convexTransforms.count(ctf.first))
       {
-        mc_rtc::log::warning("The collision transform for {} was already loaded from the URDF, the one specified in "
-                             "the module will be ignored",
-                             ctf.first);
+        mc_rtc::log::warning(
+            "The collision transform for {} was already loaded from the URDF, the one specified in "
+            "the module will be ignored",
+            ctf.first);
         continue;
       }
       rm._convexTransforms[ctf.first] = ctf.second;
