@@ -31,9 +31,7 @@ struct deduced_type; // purposefully not defined
 
 template<typename T>
 void show_deduced_type(T &&)
-{
-  deduced_type<T>::show;
-}
+{ deduced_type<T>::show; }
 
 template<typename T>
 struct wrap_in_vector
@@ -65,15 +63,11 @@ inline constexpr auto is_container_v = is_container<T>::value;
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<bool, T>, std::string> explicit_type_name_()
-{
-  return "bool";
-}
+{ return "bool"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<int, T>, std::string> explicit_type_name_()
-{
-  return "int";
-}
+{ return "int"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<double, T>, std::string> explicit_type_name_()
@@ -86,63 +80,43 @@ typename std::enable_if_t<std::is_same_v<double, T>, std::string> explicit_type_
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Vector2d, T>, std::string> explicit_type_name_()
-{
-  return "Vector2d";
-}
+{ return "Vector2d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Vector3d, T>, std::string> explicit_type_name_()
-{
-  return "Vector3d";
-}
+{ return "Vector3d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Vector4d, T>, std::string> explicit_type_name_()
-{
-  return "Vector4d";
-}
+{ return "Vector4d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Vector6d, T>, std::string> explicit_type_name_()
-{
-  return "Vector6d";
-}
+{ return "Vector6d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::VectorXd, T>, std::string> explicit_type_name_()
-{
-  return "VectorXd";
-}
+{ return "VectorXd"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Matrix3d, T>, std::string> explicit_type_name_()
-{
-  return "Matrix3d";
-}
+{ return "Matrix3d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::Matrix6d, T>, std::string> explicit_type_name_()
-{
-  return "Matrix6d";
-}
+{ return "Matrix6d"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<Eigen::MatrixXd, T>, std::string> explicit_type_name_()
-{
-  return "MatrixXd";
-}
+{ return "MatrixXd"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<std::string, T>, std::string> explicit_type_name_()
-{
-  return "str";
-}
+{ return "str"; }
 
 template<typename T>
 typename std::enable_if_t<std::is_same_v<mc_rtc::Configuration, T>, std::string> explicit_type_name_()
-{
-  return "Configuration";
-}
+{ return "Configuration"; }
 
 template<typename T>
 typename std::enable_if_t<mc_rtc::internal::traits::is_container<std::decay_t<T>>::value, std::string>
@@ -157,9 +131,7 @@ typename std::enable_if_t<mc_rtc::internal::traits::is_container<std::decay_t<T>
 
 template<typename T>
 std::string explicit_type_name()
-{
-  return internal::explicit_type_name_<std::decay_t<T>>();
-}
+{ return internal::explicit_type_name_<std::decay_t<T>>(); }
 
 } // namespace mc_rtc
 

@@ -85,9 +85,7 @@ struct TypeVisitor<Sequence<Args...>>
   // Base case: one type, invoke functor
   template<typename F, typename Param, typename Head>
   static constexpr void DoVisit(Param & arg)
-  {
-    F::template Visit<Head, Param>(arg);
-  }
+  { F::template Visit<Head, Param>(arg); }
 
   // At least [Head, Next], Tail... can be empty
   template<typename F, typename Param, typename Head, typename Next, typename... Tail>
@@ -102,9 +100,7 @@ struct TypeVisitor<Sequence<Args...>>
 // Invokes the functor with every type, this code generation is done at compile time
 template<typename Sequence, typename F, typename Param>
 constexpr void ForEach(Param & arg)
-{
-  Detail::TypeVisitor<Sequence>::template Visit<F, Param>(arg);
-}
+{ Detail::TypeVisitor<Sequence>::template Visit<F, Param>(arg); }
 
 // User defined visitor that checks type sizes with specializations for int and double
 // struct Visitor {
