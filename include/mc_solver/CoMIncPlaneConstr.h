@@ -7,6 +7,7 @@
 #include <mc_solver/ConstraintSet.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_solver/deprecated.h>
 
 #include <mc_rbdyn/polygon_utils.h>
 

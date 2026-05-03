@@ -4,7 +4,15 @@
 
 #pragma once
 
-#include <mc_rtc/utils_api.h>
+#ifdef MC_RTC_HAS_ROS_SUPPORT
+#  ifdef MC_RTC_ROS_IS_ROS2
+#    include <ament_index_cpp/get_package_share_directory.hpp>
+#  else
+#    include <ros/package.h>
+#  endif
+#endif
+
+#include <mc_rtc_utils/api.h>
 
 #include <filesystem>
 #include <string>
