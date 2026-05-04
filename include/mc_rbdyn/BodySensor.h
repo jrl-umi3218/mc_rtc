@@ -110,9 +110,7 @@ struct MC_RBDYN_DLLAPI BodySensor : public Device
    * @deprecated in favor of void linearAcceleration(const Eigen::Vector3d &)
    * */
   MC_RBDYN_DEPRECATED inline void acceleration(const Eigen::Vector3d & acceleration)
-  {
-    linearAcceleration(acceleration);
-  }
+  { linearAcceleration(acceleration); }
 
   /** Return the sensor's linear acceleration reading, Zero if not provided */
   inline const Eigen::Vector3d & linearAcceleration() const { return linear_acceleration_; }

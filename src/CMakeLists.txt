@@ -639,9 +639,12 @@ target_link_libraries(mc_planning PUBLIC mc_rbdyn)
 install_mc_rtc_lib(mc_planning)
 
 set(mc_filter_HDR
-    ${PROJECT_SOURCE_DIR}/include/mc_filter/LowPass.h include/mc_filter/LowPassFiniteDifferences.h
-    ${PROJECT_SOURCE_DIR}/include/mc_filter/ExponentialMovingAverage.h include/mc_filter/LeakyIntegrator.h
-    ${PROJECT_SOURCE_DIR}/include/mc_filter/StationaryOffset.h include/mc_filter/utils/clamp.h
+    ${PROJECT_SOURCE_DIR}/include/mc_filter/LowPass.h
+    include/mc_filter/LowPassFiniteDifferences.h
+    ${PROJECT_SOURCE_DIR}/include/mc_filter/ExponentialMovingAverage.h
+    include/mc_filter/LeakyIntegrator.h
+    ${PROJECT_SOURCE_DIR}/include/mc_filter/StationaryOffset.h
+    include/mc_filter/utils/clamp.h
 )
 
 # header-only
@@ -655,8 +658,10 @@ set(mc_observers_SRC mc_observers/ObserverLoader.cpp mc_observers/Observer.cpp
 )
 
 set(mc_observers_HDR
-    ${PROJECT_SOURCE_DIR}/include/mc_observers/ObserverLoader.h include/mc_observers/Observer.h
-    ${PROJECT_SOURCE_DIR}/include/mc_observers/ObserverPipeline.h include/mc_observers/ObserverMacros.h
+    ${PROJECT_SOURCE_DIR}/include/mc_observers/ObserverLoader.h
+    include/mc_observers/Observer.h
+    ${PROJECT_SOURCE_DIR}/include/mc_observers/ObserverPipeline.h
+    include/mc_observers/ObserverMacros.h
 )
 
 set(mc_control_SRC
