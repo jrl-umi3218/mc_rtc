@@ -12,6 +12,10 @@
 
     sch-core.url = "github:jrl-umi3218/sch-core";
     sch-core.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
+
+    spacevecalg.url = "github:jrl-umi3218/SpaceVecAlg/pull/67/head";
+    rbdyn.url = "github:jrl-umi3218/RBDyn/pull/138/head";
+    # rbdyn.url = "/home/arnaud/devel/mc-rtc-nix/workspace/RBDyn";
   };
 
   outputs =
@@ -47,6 +51,19 @@
             };
           in
           {
+              overlays = [
+                inputs.spacevecalg.overlays.flakoboros
+                inputs.rbdyn.overlays.flakoboros
+              ];
+
+              extraPackages = [
+                "ninja"
+              ];
+              extraPyPackages = [
+                "spacevecalg"
+                "tasks"
+                "rbdyn"
+              ];
             overrideAttrs.tasks = { pkgs-final, ... }: {
               src = pkgs-final.fetchFromGitHub {
                 owner = "jrl-umi3218";
@@ -54,37 +71,54 @@
                 tag = "v1.9.2";
                 hash = "sha256-afZbxXd2uQVpDL97sXyxIrbFqa76JGc0s0ZAPzHcpsQ=";
               };
+            };
 
-            };
-            overrideAttrs.sch-core = { drv-prev, ... }: {
-              src = inputs.sch-core;
-              cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [ (lib.cmakeBool "BUILD_TESTING" false) ];
-            };
             overrideAttrs.mc-rtc =
-              { drv-prev, pkgs-final, ... }:
+              { pkgs-final, drv-prev, ... }:
               {
                 src = lib.cleanSource ./.;
+                nativeBuildInputs =
+                  with pkgs-final;
+                  [
+                    jrl-cmakemodulesv2
+                    ninja
+                    python3Packages.python
+                    python3Packages.setuptools
+                  ]
+                  ++ drv-prev.nativeBuildInputs;
+
+                propagatedBuildInputs =
+                  with pkgs-final;
+                  [
+                    qhull
+                    python3Packages.nanoeigenpy
+                    python3Packages.nanobind
+                  ]
+                  ++ drv-prev.propagatedBuildInputs;
                 # FIXME: enable testing:
                 # - testing fails in nix build
                 # - testRobotModule fails in nix devel
-                cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [
+                doCheck = false;
+                cmakeFlags = [
                   (lib.cmakeBool "BUILD_TESTING" true)
+                  (lib.cmakeBool "NANOBIND_BINDINGS" true)
                   "-GNinja"
                   "-DUSE_SYSTEM_QHULL=ON"
                 ];
-                nativeBuildInputs = drv-prev.nativeBuildInputs ++ [ pkgs-final.ninja ];
                 nativeCheckInputs = [
                   # workaround for some tests trying to write to /homeless-shelter
                   pkgs-final.writableTmpDirAsHomeHook
                 ];
-                doCheck = false;
-
                 shellHook = ''
                   echo "To build the documentation, use:"
                   echo "$ bundle install"
                   echo "$ bundle exec jekyll serve"
                 '';
               };
+            overrideAttrs.sch-core = { drv-prev, ... }: {
+              src = inputs.sch-core;
+              cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [ (lib.cmakeBool "BUILD_TESTING" false) ];
+            };
             extends = lib.foldl' (acc: std: acc // { "cpp${std}" = mkCppOverlay std; }) { } cppStandards;
           };
       }
