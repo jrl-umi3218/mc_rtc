@@ -10,9 +10,11 @@
     ccache-trigger.follows = "mc-rtc-nix/ccache-trigger";
     with-ros-trigger.follows = "mc-rtc-nix/with-ros-trigger";
 
+    # For unrelase cpp20 support
     sch-core.url = "github:jrl-umi3218/sch-core";
     sch-core.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
 
+    # For nanobind
     spacevecalg.url = "github:jrl-umi3218/SpaceVecAlg/pull/67/head";
     rbdyn.url = "github:jrl-umi3218/RBDyn/pull/138/head";
     # rbdyn.url = "/home/arnaud/devel/mc-rtc-nix/workspace/RBDyn";
@@ -51,19 +53,20 @@
             };
           in
           {
-              overlays = [
-                inputs.spacevecalg.overlays.flakoboros
-                inputs.rbdyn.overlays.flakoboros
-              ];
+            overlays = [
+              inputs.spacevecalg.overlays.flakoboros
+              inputs.rbdyn.overlays.flakoboros
+            ];
 
-              extraPackages = [
-                "ninja"
-              ];
-              extraPyPackages = [
-                "spacevecalg"
-                "tasks"
-                "rbdyn"
-              ];
+            extraPackages = [
+              "ninja"
+            ];
+            extraPyPackages = [
+              "spacevecalg"
+              "tasks"
+              "rbdyn"
+              "mc-rtc"
+            ];
             overrideAttrs.tasks = { pkgs-final, ... }: {
               src = pkgs-final.fetchFromGitHub {
                 owner = "jrl-umi3218";
