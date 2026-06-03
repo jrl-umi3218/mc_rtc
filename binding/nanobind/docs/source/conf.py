@@ -15,7 +15,7 @@ release = "2.12.0"
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 extensions = [
     "sphinx.ext.autodoc",
-    "sphinx.ext.napoleon",  # For Google/NumPy docstring support
+    # "sphinx.ext.napoleon",  # For Google/NumPy docstring support
 ]
 
 templates_path = ["_templates"]
@@ -29,7 +29,11 @@ autodoc_default_options = {
     "show-inheritance": True,
 }
 autoapi_dirs = [
-    "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/mc_rtc",
+    # "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/mc_rtc",
+    # "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/sva",
+    # "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/rbdyn",
+    "/home/arnaud/devel/mc-rtc-nix/workspace/mc_rtc/build/lib/site-packages/mc_rtc",
+    "/home/arnaud/devel/mc-rtc-nix/workspace/SpaceVecAlg/build/lib/site-packages/sva",
     "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/sva",
     "/home/vscode/workspace/install/mc-rtc-venv/lib/python3.12/site-packages/rbdyn",
 ]
