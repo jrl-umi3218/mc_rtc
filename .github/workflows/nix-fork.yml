@@ -50,7 +50,7 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments"
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         if: steps.artifact_check.outputs.exists == 'true'
 
       - name: Setup Cachix
