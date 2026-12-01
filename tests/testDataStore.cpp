@@ -365,7 +365,8 @@ struct aligned_allocator<Overloaded> : public std::allocator<Overloaded>
   Overloaded * allocate(size_t n, const void * hint = nullptr)
   {
     used = true;
-    return std::allocator<Overloaded>::allocate(n, hint);
+    (void)hint;
+    return std::allocator<Overloaded>::allocate(n);
   }
 
   void deallocate(Overloaded * p, std::size_t n)

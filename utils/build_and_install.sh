@@ -1240,7 +1240,7 @@ then
   build_git_dependency jrl-umi3218/Eigen3ToPython eigen
 fi
 build_git_dependency jrl-umi3218/SpaceVecAlg sva
-export CMAKE_ADDITIONAL_OPTIONS="-DCMAKE_CXX_STANDARD=11 ${OLD_CMAKE_OPTIONS}"
+export CMAKE_ADDITIONAL_OPTIONS="-DCMAKE_CXX_STANDARD=20 ${OLD_CMAKE_OPTIONS}"
 build_git_dependency jrl-umi3218/sch-core
 if [ "x$WITH_PYTHON_SUPPORT" == xON ]
 then
