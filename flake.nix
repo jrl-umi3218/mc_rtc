@@ -42,6 +42,11 @@
                 };
 
               };
+              overrideAttrs.mesh-sampling = { drv-prev, ... }: {
+                cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [
+                  (lib.cmakeBool "USE_LEGACY_QHULL_STREAM" true)
+                ];
+              };
               overrideAttrs.mc-rtc =
                 { drv-prev, pkgs-final, ... }:
                 {

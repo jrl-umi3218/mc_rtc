@@ -12,7 +12,7 @@ if(UNIX AND NOT EMSCRIPTEN)
 endif()
 
 macro(install_mc_rtc_lib_common MC_LIB KWD)
-  target_compile_features(${MC_LIB} ${KWD} cxx_std_17)
+  target_compile_features(${MC_LIB} ${KWD} cxx_std_20)
   target_include_directories(
     ${MC_LIB} INTERFACE $<INSTALL_INTERFACE:include>
                         $<BUILD_INTERFACE:${MC_RTC_INCLUDE_DIR}>
@@ -33,7 +33,7 @@ macro(install_mc_rtc_lib_common MC_LIB KWD)
   else()
     target_compile_options(${MC_LIB} ${KWD} -matomics -s USE_PTHREADS=1)
   endif()
-  target_compile_features(${MC_LIB} ${KWD} cxx_std_17)
+  target_compile_features(${MC_LIB} ${KWD} cxx_std_20)
   if(TREAT_WARNINGS_AS_ERRORS)
     if(MSVC)
       target_compile_options(${MC_LIB} ${KWD} $<BUILD_INTERFACE:/WX>)
