@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download nix-closure artifact from PR build run
-        uses: dawidd6/action-download-artifact@v6
+        uses: dawidd6/action-download-artifact@v28
         id: download
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
