@@ -241,9 +241,10 @@ public:
                          const std::vector<mc_rbdyn::DistanceLimit> & limits);
 
   /** \deprecated Use addDistanceLimits */
-  MC_RTC_DEPRECATED void addCollisions(const std::string & r1,
-                                       const std::string & r2,
-                                       const std::vector<mc_rbdyn::DistanceLimit> & collisions);
+  MC_RTC_DEPRECATED_MESSAGE("use addDistanceLimits")
+  void addCollisions(const std::string & r1,
+                     const std::string & r2,
+                     const std::vector<mc_rbdyn::DistanceLimit> & collisions);
 
   /** Returns true if the given distance limit is active */
   bool hasDistanceLimit(const std::string & r1,
@@ -251,9 +252,8 @@ public:
                         const mc_rbdyn::DistanceLimit & dl) const noexcept;
 
   /** \deprecated Use hasDistanceLimit */
-  MC_RTC_DEPRECATED bool hasCollision(const std::string & r1,
-                                      const std::string & r2,
-                                      const mc_rbdyn::DistanceLimit & col) const noexcept;
+  MC_RTC_DEPRECATED_MESSAGE("use hasDistanceLimit")
+  bool hasCollision(const std::string & r1, const std::string & r2, const mc_rbdyn::DistanceLimit & col) const noexcept;
 
   /** Returns true if the given distance limit is active */
   bool hasDistanceLimit(const std::string & r1,
@@ -262,10 +262,11 @@ public:
                         const std::string & c2) const noexcept;
 
   /** \deprecated Use hasDistanceLimit */
-  MC_RTC_DEPRECATED bool hasCollision(const std::string & r1,
-                                      const std::string & r2,
-                                      const std::string & c1,
-                                      const std::string & c2) const noexcept;
+  MC_RTC_DEPRECATED_MESSAGE("use addDistanceLimits")
+  bool hasCollision(const std::string & r1,
+                    const std::string & r2,
+                    const std::string & c1,
+                    const std::string & c2) const noexcept;
 
   /** Remove distance limits between two robots
    *
@@ -277,9 +278,10 @@ public:
                             const std::vector<mc_rbdyn::DistanceLimit> & limits);
 
   /** \deprecated Use removeDistanceLimits */
-  MC_RTC_DEPRECATED void removeCollisions(const std::string & r1,
-                                          const std::string & r2,
-                                          const std::vector<mc_rbdyn::DistanceLimit> & collisions);
+  MC_RTC_DEPRECATED_MESSAGE("use removeDistanceLimits")
+  void removeCollisions(const std::string & r1,
+                        const std::string & r2,
+                        const std::vector<mc_rbdyn::DistanceLimit> & collisions);
 
   /** Remove all distance limits between two robots
    *
@@ -289,7 +291,8 @@ public:
   void removeDistanceLimits(const std::string & r1, const std::string & r2);
 
   /** \deprecated Use removeDistanceLimits */
-  MC_RTC_DEPRECATED void removeCollisions(const std::string & r1, const std::string & r2);
+  MC_RTC_DEPRECATED_MESSAGE("use removeDistanceLimits")
+  void removeCollisions(const std::string & r1, const std::string & r2);
 
   /** Add a contact between two robots
    *

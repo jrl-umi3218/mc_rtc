@@ -20,7 +20,8 @@ namespace mc_solver
  *
  * \deprecated Use DistanceConstraint instead.
  */
-struct MC_RTC_DEPRECATED MC_SOLVER_DLLAPI CollisionsConstraint : public DistanceConstraint
+struct MC_RTC_DEPRECATED_MESSAGE("use DistanceConstraint") MC_SOLVER_DLLAPI CollisionsConstraint
+: public DistanceConstraint
 {
 public:
   using DistanceConstraint::DistanceConstraint;
