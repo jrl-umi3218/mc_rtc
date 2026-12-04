@@ -380,7 +380,7 @@ Make each of the robot’s DoF target a given joint position. By default this co
 <ul>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1ContactConstraint" target="blank_"><code>mc_solver::ContactConstraint</code></a>: A controller must always have a contact constraint, but it can have an empty set of contacts.</li>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1KinematicsConstraint" target="blank_"><code>mc_solver::KinematicsConstraint</code></a>: Joint limits constraint.</li>
-  <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1CollisionsConstraint" target="blank_"><code>mc_solver::CollisionsConstraint</code></a>: Self-collision avoidance constraint.</li>
+  <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1DistanceConstraint" target="blank_"><code>mc_solver::DistanceConstraint</code></a>: Self-collision avoidance constraint.</li>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1CompoundJointConstraint" target="blank_"><code>mc_solver::CompoundJointConstraint</code></a>: Handle joint limits for compound joints (joints whose limits depend on the value of another joint).</li>
 </ul>
 
@@ -408,7 +408,7 @@ To run this controller, simply put in <a href="/mc_rtc/tutorials/introduction/co
 <ul>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1ContactConstraint" target="blank_"><code>mc_solver::ContactConstraint</code></a>: Adds contacts between the left/right foot and the ground environment.</li>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1DynamicsConstraint" target="blank_"><code>mc_solver::DynamicsConstraint</code></a>: In addition to the joint limits constraint provided by the <a href="/mc_rtc/doxygen.html#structmc__solver_1_1KinematicsConstraint" target="blank_"><code>mc_solver::KinematicsConstraint</code></a> this constraint enables computation of the joint torques and friction cones.</li>
-  <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1CollisionsConstraint" target="blank_"><code>mc_solver::CollisionsConstraint</code></a>: Self-collision avoidance constraint.</li>
+  <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1DistanceConstraint" target="blank_"><code>mc_solver::DistanceConstraint</code></a>: Self-collision avoidance constraint.</li>
   <li><a href="/mc_rtc/doxygen.html#structmc__solver_1_1CompoundJointConstraint" target="blank_"><code>mc_solver::CompoundJointConstraint</code></a>: Handle joint limits for compound joints (joints whose limits depend on the value of another joint).</li>
 </ul>
 
@@ -453,7 +453,7 @@ To run this controller, simply put in <a href="/mc_rtc/tutorials/introduction/co
   <span class="na">constraints</span><span class="pi">:</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">dynamics</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">contact</span>
-  <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">collision</span>
+  <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">distanceLimit</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">compoundJoint</span>
   <span class="na">tasks</span><span class="pi">:</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">com</span>

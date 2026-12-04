@@ -116,8 +116,6 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1BodySensor.html">BodySensor</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1Collision.html">Collision</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1CompoundJointConstraintDescription.html">CompoundJointConstraintDescription</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1Contact.html">Contact</a></td></tr>
@@ -125,6 +123,8 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1CylindricalSurface.html">CylindricalSurface</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1Device.html">Device</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1DistanceLimit.html">DistanceLimit</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__rbdyn_1_1Flexibility.html">Flexibility</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -183,6 +183,8 @@ Classes</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:a728d731db2806e7673f67b958970e558"><td class="memItemLeft" align="right" valign="top">typedef std::vector&lt; <a class="el" href="structmc__rbdyn_1_1BodySensor.html">BodySensor</a>, Eigen::aligned_allocator&lt; <a class="el" href="structmc__rbdyn_1_1BodySensor.html">BodySensor</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#a728d731db2806e7673f67b958970e558">BodySensorVector</a></td></tr>
 <tr class="separator:a728d731db2806e7673f67b958970e558"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac5cc3f930850cf49ed3e9ef29bc50bfd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#ac5cc3f930850cf49ed3e9ef29bc50bfd">Collision</a> = <a class="el" href="structmc__rbdyn_1_1DistanceLimit.html">DistanceLimit</a></td></tr>
+<tr class="separator:ac5cc3f930850cf49ed3e9ef29bc50bfd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a96a35f8f44c0b0eb301fabc4af2bd978"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#a96a35f8f44c0b0eb301fabc4af2bd978">CompoundJointConstraintDescriptionVector</a> = std::vector&lt; <a class="el" href="structmc__rbdyn_1_1CompoundJointConstraintDescription.html">CompoundJointConstraintDescription</a>, Eigen::aligned_allocator&lt; <a class="el" href="structmc__rbdyn_1_1CompoundJointConstraintDescription.html">CompoundJointConstraintDescription</a> &gt; &gt;</td></tr>
 <tr class="separator:a96a35f8f44c0b0eb301fabc4af2bd978"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a356f67585abd89ae94368d4644d6e865"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#a356f67585abd89ae94368d4644d6e865">DevicePtr</a> = std::unique_ptr&lt; <a class="el" href="structmc__rbdyn_1_1Device.html">Device</a> &gt;</td></tr>
@@ -226,8 +228,6 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:accbb9a0b34219e39b1dad5d93f5fa05d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#accbb9a0b34219e39b1dad5d93f5fa05d">operator==</a> (const <a class="el" href="structmc__rbdyn_1_1BodySensor.html">mc_rbdyn::BodySensor</a> &amp;lhs, const <a class="el" href="structmc__rbdyn_1_1BodySensor.html">mc_rbdyn::BodySensor</a> &amp;rhs)</td></tr>
 <tr class="separator:accbb9a0b34219e39b1dad5d93f5fa05d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aca0a2bc620d221c02c834716d875c1e0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2mc__rbdyn_2api_8h.html#a5f64edebd03a669545de1ba699d6cb49">MC_RBDYN_DLLAPI</a> std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#aca0a2bc620d221c02c834716d875c1e0">operator&lt;&lt;</a> (std::ostream &amp;os, const <a class="el" href="structmc__rbdyn_1_1Collision.html">Collision</a> &amp;c)</td></tr>
-<tr class="separator:aca0a2bc620d221c02c834716d875c1e0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a736c36f68b3eff9f08124c8b1a58cba3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2mc__rbdyn_2api_8h.html#a5f64edebd03a669545de1ba699d6cb49">MC_RBDYN_DLLAPI</a> std::vector&lt; <a class="elRef" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/namespacesva.html#a259dde998fab6de957995eedfdb4d179">sva::PTransformd</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#a736c36f68b3eff9f08124c8b1a58cba3">computePoints</a> (const <a class="el" href="structmc__rbdyn_1_1Surface.html">mc_rbdyn::Surface</a> &amp;robotSurface, const <a class="el" href="structmc__rbdyn_1_1Surface.html">mc_rbdyn::Surface</a> &amp;envSurface, const <a class="elRef" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/namespacesva.html#a259dde998fab6de957995eedfdb4d179">sva::PTransformd</a> &amp;X_es_rs)</td></tr>
 <tr class="separator:a736c36f68b3eff9f08124c8b1a58cba3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aca49bff3651cf81d0b834813b80fcdf6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2mc__rbdyn_2api_8h.html#a5f64edebd03a669545de1ba699d6cb49">MC_RBDYN_DLLAPI</a> <a class="elRef" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/namespacesva.html#a259dde998fab6de957995eedfdb4d179">sva::PTransformd</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#aca49bff3651cf81d0b834813b80fcdf6">planar</a> (const double &amp;T, const double &amp;B, const double &amp;N_rot)</td></tr>
@@ -240,6 +240,8 @@ Functions</h2></td></tr>
 <tr class="separator:a611ca01f8c4f76581c96c8df0202f195"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac6670e00a7e663e03a4709533a706e89"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2mc__rbdyn_2api_8h.html#a5f64edebd03a669545de1ba699d6cb49">MC_RBDYN_DLLAPI</a> std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#ac6670e00a7e663e03a4709533a706e89">jointParam</a> (const <a class="el" href="structmc__rbdyn_1_1Surface.html">Surface</a> &amp;r1Surface, const <a class="el" href="structmc__rbdyn_1_1Surface.html">Surface</a> &amp;r2Surface, const <a class="elRef" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/namespacesva.html#a259dde998fab6de957995eedfdb4d179">sva::PTransformd</a> &amp;X_es_rs)</td></tr>
 <tr class="separator:ac6670e00a7e663e03a4709533a706e89"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad2cffd068b4c47bd8486e08150408c01"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2mc__rbdyn_2api_8h.html#a5f64edebd03a669545de1ba699d6cb49">MC_RBDYN_DLLAPI</a> std::ostream &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#ad2cffd068b4c47bd8486e08150408c01">operator&lt;&lt;</a> (std::ostream &amp;os, const <a class="el" href="structmc__rbdyn_1_1DistanceLimit.html">DistanceLimit</a> &amp;c)</td></tr>
+<tr class="separator:ad2cffd068b4c47bd8486e08150408c01"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5aa4dab41fa3cd48e13c4fd628bcb630"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#a5aa4dab41fa3cd48e13c4fd628bcb630">operator==</a> (const <a class="el" href="structmc__rbdyn_1_1ForceSensor.html">mc_rbdyn::ForceSensor</a> &amp;lhs, const <a class="el" href="structmc__rbdyn_1_1ForceSensor.html">mc_rbdyn::ForceSensor</a> &amp;rhs)</td></tr>
 <tr class="separator:a5aa4dab41fa3cd48e13c4fd628bcb630"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adfd1b3b7507cf3de890aeb3eca8376d0"><td class="memItemLeft" align="right" valign="top">Eigen::Matrix3d&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__rbdyn.html#adfd1b3b7507cf3de890aeb3eca8376d0">hat</a> (const Eigen::Vector3d &amp;v)</td></tr>
@@ -366,6 +368,20 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">typedef std::vector&lt;<a class="el" href="structmc__rbdyn_1_1BodySensor.html">BodySensor</a>, Eigen::aligned_allocator&lt;<a class="el" href="structmc__rbdyn_1_1BodySensor.html">BodySensor</a>&gt; &gt; <a class="el" href="namespacemc__rbdyn.html#a728d731db2806e7673f67b958970e558">mc_rbdyn::BodySensorVector</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac5cc3f930850cf49ed3e9ef29bc50bfd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5cc3f930850cf49ed3e9ef29bc50bfd">&#9670;&nbsp;</a></span>Collision</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacemc__rbdyn.html#ac5cc3f930850cf49ed3e9ef29bc50bfd">mc_rbdyn::Collision</a> = typedef <a class="el" href="structmc__rbdyn_1_1DistanceLimit.html">DistanceLimit</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1264,8 +1280,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aca0a2bc620d221c02c834716d875c1e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca0a2bc620d221c02c834716d875c1e0">&#9670;&nbsp;</a></span>operator&lt;&lt;()</h2>
+<a id="ad2cffd068b4c47bd8486e08150408c01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2cffd068b4c47bd8486e08150408c01">&#9670;&nbsp;</a></span>operator&lt;&lt;()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1279,7 +1295,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmc__rbdyn_1_1Collision.html">Collision</a> &amp;&#160;</td>
+          <td class="paramtype">const <a class="el" href="structmc__rbdyn_1_1DistanceLimit.html">DistanceLimit</a> &amp;&#160;</td>
           <td class="paramname"><em>c</em>&#160;</td>
         </tr>
         <tr>

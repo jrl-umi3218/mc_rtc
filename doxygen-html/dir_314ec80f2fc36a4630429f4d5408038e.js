@@ -16,6 +16,7 @@ var dir_314ec80f2fc36a4630429f4d5408038e =
       [ "CylindricalSurface", "structmc__rbdyn_1_1CylindricalSurface.html", "structmc__rbdyn_1_1CylindricalSurface" ]
     ] ],
     [ "Device.h", "Device_8h.html", "Device_8h" ],
+    [ "DistanceLimit.h", "DistanceLimit_8h.html", "DistanceLimit_8h" ],
     [ "Flexibility.h", "Flexibility_8h.html", [
       [ "Flexibility", "structmc__rbdyn_1_1Flexibility.html", "structmc__rbdyn_1_1Flexibility" ]
     ] ],

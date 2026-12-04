@@ -1,13 +1,13 @@
 <map id="include/mc_solver/ConstraintSet.h" name="include/mc_solver/ConstraintSet.h">
-<area shape="rect" id="node1" title=" " alt="" coords="2133,5,2344,47"/>
+<area shape="rect" id="node1" title=" " alt="" coords="2300,5,2510,47"/>
 <area shape="rect" id="node2" href="$State_8h.html" title=" " alt="" coords="1192,95,1338,136"/>
-<area shape="rect" id="node21" href="$BoundedSpeedConstr_8h.html" title=" " alt="" coords="1572,95,1774,136"/>
-<area shape="rect" id="node23" href="$CollisionsConstraint_8h.html" title=" " alt="" coords="1798,95,2004,136"/>
-<area shape="rect" id="node37" href="$CoMIncPlaneConstr_8h.html" title=" " alt="" coords="2029,95,2221,136"/>
-<area shape="rect" id="node38" href="$CompoundJointConstraint_8h.html" title=" " alt="" coords="2246,95,2460,136"/>
-<area shape="rect" id="node39" href="$ConstraintSetLoader_8h.html" title=" " alt="" coords="2485,95,2696,136"/>
-<area shape="rect" id="node40" href="$ContactConstraint_8h.html" title=" " alt="" coords="2720,95,2914,136"/>
-<area shape="rect" id="node41" href="$KinematicsConstraint_8h.html" title=" " alt="" coords="2939,95,3156,136"/>
+<area shape="rect" id="node21" href="$BoundedSpeedConstr_8h.html" title=" " alt="" coords="1736,95,1938,136"/>
+<area shape="rect" id="node23" href="$CoMIncPlaneConstr_8h.html" title=" " alt="" coords="1962,95,2154,136"/>
+<area shape="rect" id="node24" href="$CompoundJointConstraint_8h.html" title=" " alt="" coords="2179,95,2394,136"/>
+<area shape="rect" id="node38" href="$ConstraintSetLoader_8h.html" title=" " alt="" coords="2418,95,2629,136"/>
+<area shape="rect" id="node39" href="$ContactConstraint_8h.html" title=" " alt="" coords="2653,95,2848,136"/>
+<area shape="rect" id="node40" href="$DistanceConstraint_8h.html" title=" " alt="" coords="2872,95,3074,136"/>
+<area shape="rect" id="node42" href="$KinematicsConstraint_8h.html" title=" " alt="" coords="3098,95,3315,136"/>
 <area shape="rect" id="node3" href="$Executor_8h.html" title=" " alt="" coords="207,377,352,419"/>
 <area shape="rect" id="node8" href="$PythonState_8h.html" title=" " alt="" coords="36,191,182,233"/>
 <area shape="rect" id="node9" href="$StateFactory_8h.html" title=" " alt="" coords="206,191,353,233"/>
@@ -21,24 +21,25 @@
 <area shape="rect" id="node18" href="$Pause_8h.html" title=" " alt="" coords="1860,191,2009,233"/>
 <area shape="rect" id="node19" href="$Posture_8h.html" title=" " alt="" coords="2033,191,2193,233"/>
 <area shape="rect" id="node20" href="$StabilizerStandingState_8h.html" title=" " alt="" coords="2218,184,2435,240"/>
-<area shape="rect" id="node4" href="$Controller_8h.html" title=" " alt="" coords="2083,467,2228,508"/>
+<area shape="rect" id="node4" href="$Controller_8h.html" title=" " alt="" coords="2108,467,2254,508"/>
 <area shape="rect" id="node7" href="$Meta_8h.html" title=" " alt="" coords="207,467,352,508"/>
-<area shape="rect" id="node5" href="$fsm_2TasksController_8h.html" title=" " alt="" coords="2040,556,2207,597"/>
-<area shape="rect" id="node6" href="$fsm_2TVMController_8h.html" title=" " alt="" coords="2231,556,2390,597"/>
+<area shape="rect" id="node5" href="$fsm_2TasksController_8h.html" title=" " alt="" coords="2066,556,2232,597"/>
+<area shape="rect" id="node6" href="$fsm_2TVMController_8h.html" title=" " alt="" coords="2256,556,2415,597"/>
 <area shape="rect" id="node10" href="$TransitionMap_8h.html" title=" " alt="" coords="259,288,418,329"/>
 <area shape="rect" id="node22" href="$AddRemoveContactTask_8h.html" title=" " alt="" coords="2460,191,2678,233"/>
-<area shape="rect" id="node24" href="$MCController_8h.html" title=" " alt="" coords="2719,288,2864,329"/>
-<area shape="rect" id="node25" href="$ControllerLoader_8h.html" title=" " alt="" coords="2328,377,2474,419"/>
-<area shape="rect" id="node26" href="$ControllerServer_8h.html" title=" " alt="" coords="2498,377,2643,419"/>
-<area shape="rect" id="node28" href="$mc__global__controller_8h.html" title=" " alt="" coords="2594,467,2768,508"/>
-<area shape="rect" id="node33" href="$mc__controller_8h.html" title=" " alt="" coords="2719,377,2864,419"/>
-<area shape="rect" id="node34" href="$mc__python__controller_8h.html" title=" " alt="" coords="2889,377,3068,419"/>
-<area shape="rect" id="node35" href="$TasksController_8h.html" title=" " alt="" coords="3092,377,3238,419"/>
-<area shape="rect" id="node36" href="$TVMController_8h.html" title=" " alt="" coords="3262,377,3407,419"/>
-<area shape="rect" id="node27" href="$ControllerClient_8h.html" title=" " alt="" coords="2424,467,2570,508"/>
-<area shape="rect" id="node29" href="$GlobalPlugin_8h.html" title=" " alt="" coords="2471,556,2616,597"/>
-<area shape="rect" id="node32" href="$Ticker_8h.html" title=" " alt="" coords="2640,556,2786,597"/>
-<area shape="rect" id="node30" href="$GlobalPluginLoader_8h.html" title=" " alt="" coords="2368,645,2530,687"/>
-<area shape="rect" id="node31" href="$GlobalPluginMacros_8h.html" title=" " alt="" coords="2555,645,2722,687"/>
-<area shape="rect" id="node42" href="$DynamicsConstraint_8h.html" title=" " alt="" coords="2934,191,3143,233"/>
+<area shape="rect" id="node25" href="$MCController_8h.html" title=" " alt="" coords="2744,288,2890,329"/>
+<area shape="rect" id="node26" href="$ControllerLoader_8h.html" title=" " alt="" coords="2354,377,2499,419"/>
+<area shape="rect" id="node27" href="$ControllerServer_8h.html" title=" " alt="" coords="2523,377,2668,419"/>
+<area shape="rect" id="node29" href="$mc__global__controller_8h.html" title=" " alt="" coords="2620,467,2793,508"/>
+<area shape="rect" id="node34" href="$mc__controller_8h.html" title=" " alt="" coords="2744,377,2890,419"/>
+<area shape="rect" id="node35" href="$mc__python__controller_8h.html" title=" " alt="" coords="2914,377,3093,419"/>
+<area shape="rect" id="node36" href="$TasksController_8h.html" title=" " alt="" coords="3118,377,3263,419"/>
+<area shape="rect" id="node37" href="$TVMController_8h.html" title=" " alt="" coords="3287,377,3432,419"/>
+<area shape="rect" id="node28" href="$ControllerClient_8h.html" title=" " alt="" coords="2450,467,2595,508"/>
+<area shape="rect" id="node30" href="$GlobalPlugin_8h.html" title=" " alt="" coords="2496,556,2642,597"/>
+<area shape="rect" id="node33" href="$Ticker_8h.html" title=" " alt="" coords="2666,556,2811,597"/>
+<area shape="rect" id="node31" href="$GlobalPluginLoader_8h.html" title=" " alt="" coords="2393,645,2556,687"/>
+<area shape="rect" id="node32" href="$GlobalPluginMacros_8h.html" title=" " alt="" coords="2580,645,2747,687"/>
+<area shape="rect" id="node41" href="$CollisionsConstraint_8h.html" title=" " alt="" coords="2855,191,3062,233"/>
+<area shape="rect" id="node43" href="$DynamicsConstraint_8h.html" title=" " alt="" coords="3138,191,3347,233"/>
 </map>

@@ -9,9 +9,9 @@
 <area shape="rect" id="node8" title=" " alt="" coords="5,195,252,265"/>
 <area shape="rect" id="node9" href="$structmc__rtc_1_1DataStore.html" title="Generic data store." alt="" coords="59,479,198,506"/>
 <area shape="rect" id="node16" href="$structmc__rtc_1_1ObjectLoader.html" title=" " alt="" coords="427,501,587,543"/>
-<area shape="rect" id="node10" href="$classmc__rtc_1_1unique__ptr.html" title=" " alt="" coords="378,304,635,345"/>
-<area shape="rect" id="node11" title=" " alt="" coords="10,289,247,360"/>
-<area shape="rect" id="node12" href="$classmc__rtc_1_1unique__ptr.html" title=" " alt="" coords="373,371,640,412"/>
+<area shape="rect" id="node10" href="$classmc__rtc_1_1unique__ptr.html" title=" " alt="" coords="373,304,640,345"/>
+<area shape="rect" id="node11" title=" " alt="" coords="13,289,244,360"/>
+<area shape="rect" id="node12" href="$classmc__rtc_1_1unique__ptr.html" title=" " alt="" coords="381,371,632,412"/>
 <area shape="rect" id="node13" title=" " alt="" coords="13,384,244,455"/>
 <area shape="rect" id="node14" href="$structmc__rtc_1_1Configuration.html" title="Simplify access to values hold within a JSON file." alt="" coords="426,41,587,67"/>
 <area shape="rect" id="node15" href="$structmc__control_1_1fsm_1_1StateFactory.html" title=" " alt="" coords="857,450,1073,477"/>

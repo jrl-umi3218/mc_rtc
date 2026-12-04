@@ -1386,16 +1386,19 @@
     <includes id="RobotConverter_8h" name="RobotConverter.h" local="no" imported="no">mc_rbdyn/RobotConverter.h</includes>
     <includes id="Robots_8h" name="Robots.h" local="no" imported="no">mc_rbdyn/Robots.h</includes>
     <includes id="DataStore_8h" name="DataStore.h" local="no" imported="no">mc_rtc/DataStore.h</includes>
+    <includes id="deprecated_8h" name="deprecated.h" local="no" imported="no">mc_rtc/deprecated.h</includes>
     <includes id="gui_8h" name="gui.h" local="no" imported="no">mc_rtc/gui.h</includes>
     <includes id="Logger_8h" name="Logger.h" local="no" imported="no">mc_rtc/log/Logger.h</includes>
     <includes id="unique__ptr_8h" name="unique_ptr.h" local="no" imported="no">mc_rtc/unique_ptr.h</includes>
     <includes id="CollisionsConstraint_8h" name="CollisionsConstraint.h" local="no" imported="no">mc_solver/CollisionsConstraint.h</includes>
     <includes id="CompoundJointConstraint_8h" name="CompoundJointConstraint.h" local="no" imported="no">mc_solver/CompoundJointConstraint.h</includes>
     <includes id="ContactConstraint_8h" name="ContactConstraint.h" local="no" imported="no">mc_solver/ContactConstraint.h</includes>
+    <includes id="DistanceConstraint_8h" name="DistanceConstraint.h" local="no" imported="no">mc_solver/DistanceConstraint.h</includes>
     <includes id="DynamicsConstraint_8h" name="DynamicsConstraint.h" local="no" imported="no">mc_solver/DynamicsConstraint.h</includes>
     <includes id="KinematicsConstraint_8h" name="KinematicsConstraint.h" local="no" imported="no">mc_solver/KinematicsConstraint.h</includes>
     <includes id="QPSolver_8h" name="QPSolver.h" local="no" imported="no">mc_solver/QPSolver.h</includes>
     <includes id="PostureTask_8h" name="PostureTask.h" local="no" imported="no">mc_tasks/PostureTask.h</includes>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="yes" imported="no">mc_rbdyn/DistanceLimit.h</includes>
     <includes id="include_2mc__control_2api_8h" name="api.h" local="no" imported="no">mc_control/api.h</includes>
     <class kind="class">mc_control::ControllerResetData</class>
     <class kind="struct">mc_control::ControllerParameters</class>
@@ -1733,15 +1736,15 @@
     <name>Collision.h</name>
     <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_rbdyn/</path>
     <filename>Collision_8h.html</filename>
-    <includes id="include_2mc__rbdyn_2api_8h" name="api.h" local="no" imported="no">mc_rbdyn/api.h</includes>
-    <class kind="struct">mc_rbdyn::Collision</class>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="no" imported="no">mc_rbdyn/DistanceLimit.h</includes>
+    <includes id="deprecated_8h" name="deprecated.h" local="no" imported="no">mc_rtc/deprecated.h</includes>
     <namespace>mc_rbdyn</namespace>
-    <member kind="function">
-      <type>MC_RBDYN_DLLAPI std::ostream &amp;</type>
-      <name>operator&lt;&lt;</name>
+    <member kind="typedef">
+      <type>DistanceLimit</type>
+      <name>Collision</name>
       <anchorfile>namespacemc__rbdyn.html</anchorfile>
-      <anchor>aca0a2bc620d221c02c834716d875c1e0</anchor>
-      <arglist>(std::ostream &amp;os, const Collision &amp;c)</arglist>
+      <anchor>ac5cc3f930850cf49ed3e9ef29bc50bfd</anchor>
+      <arglist></arglist>
     </member>
   </compound>
   <compound kind="file">
@@ -1769,6 +1772,7 @@
     <includes id="Base_8h" name="Base.h" local="no" imported="no">mc_rbdyn/Base.h</includes>
     <includes id="BodySensor_8h" name="BodySensor.h" local="no" imported="no">mc_rbdyn/BodySensor.h</includes>
     <includes id="Collision_8h" name="Collision.h" local="no" imported="no">mc_rbdyn/Collision.h</includes>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="no" imported="no">mc_rbdyn/DistanceLimit.h</includes>
     <includes id="Flexibility_8h" name="Flexibility.h" local="no" imported="no">mc_rbdyn/Flexibility.h</includes>
     <includes id="ForceSensor_8h" name="ForceSensor.h" local="no" imported="no">mc_rbdyn/ForceSensor.h</includes>
     <includes id="JointSensor_8h" name="JointSensor.h" local="no" imported="no">mc_rbdyn/JointSensor.h</includes>
@@ -1870,6 +1874,21 @@
       <anchorfile>namespacemc__rbdyn.html</anchorfile>
       <anchor>aa1e86054c466a23bfdcb3470f71c8aad</anchor>
       <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="file">
+    <name>DistanceLimit.h</name>
+    <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_rbdyn/</path>
+    <filename>DistanceLimit_8h.html</filename>
+    <includes id="include_2mc__rbdyn_2api_8h" name="api.h" local="no" imported="no">mc_rbdyn/api.h</includes>
+    <class kind="struct">mc_rbdyn::DistanceLimit</class>
+    <namespace>mc_rbdyn</namespace>
+    <member kind="function">
+      <type>MC_RBDYN_DLLAPI std::ostream &amp;</type>
+      <name>operator&lt;&lt;</name>
+      <anchorfile>namespacemc__rbdyn.html</anchorfile>
+      <anchor>ad2cffd068b4c47bd8486e08150408c01</anchor>
+      <arglist>(std::ostream &amp;os, const DistanceLimit &amp;c)</arglist>
     </member>
   </compound>
   <compound kind="file">
@@ -2275,6 +2294,7 @@
     <includes id="mc__rbdyn_2RobotFrame_8h" name="RobotFrame.h" local="no" imported="no">mc_rbdyn/RobotFrame.h</includes>
     <includes id="RobotModule_8h" name="RobotModule.h" local="no" imported="no">mc_rbdyn/RobotModule.h</includes>
     <includes id="Surface_8h" name="Surface.h" local="no" imported="no">mc_rbdyn/Surface.h</includes>
+    <includes id="deprecated_8h" name="deprecated.h" local="no" imported="no">mc_rtc/deprecated.h</includes>
     <includes id="generic__gripper_8h" name="generic_gripper.h" local="no" imported="no">mc_control/generic_gripper.h</includes>
     <includes id="mc__tvm_2fwd_8h" name="fwd.h" local="no" imported="no">mc_tvm/fwd.h</includes>
     <class kind="struct">mc_rbdyn::LoadRobotParameters</class>
@@ -2435,6 +2455,7 @@
     <includes id="BodySensor_8h" name="BodySensor.h" local="no" imported="no">mc_rbdyn/BodySensor.h</includes>
     <includes id="Collision_8h" name="Collision.h" local="no" imported="no">mc_rbdyn/Collision.h</includes>
     <includes id="CompoundJointConstraintDescription_8h" name="CompoundJointConstraintDescription.h" local="no" imported="no">mc_rbdyn/CompoundJointConstraintDescription.h</includes>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="no" imported="no">mc_rbdyn/DistanceLimit.h</includes>
     <includes id="Flexibility_8h" name="Flexibility.h" local="no" imported="no">mc_rbdyn/Flexibility.h</includes>
     <includes id="ForceSensor_8h" name="ForceSensor.h" local="no" imported="no">mc_rbdyn/ForceSensor.h</includes>
     <includes id="JointSensor_8h" name="JointSensor.h" local="no" imported="no">mc_rbdyn/JointSensor.h</includes>
@@ -6186,11 +6207,10 @@
     <name>CollisionsConstraint.h</name>
     <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_solver/</path>
     <filename>CollisionsConstraint_8h.html</filename>
-    <includes id="ConstraintSet_8h" name="ConstraintSet.h" local="no" imported="no">mc_solver/ConstraintSet.h</includes>
     <includes id="Collision_8h" name="Collision.h" local="no" imported="no">mc_rbdyn/Collision.h</includes>
-    <includes id="StateBuilder_8h" name="StateBuilder.h" local="no" imported="no">mc_rtc/gui/StateBuilder.h</includes>
-    <includes id="void__ptr_8h" name="void_ptr.h" local="no" imported="no">mc_rtc/void_ptr.h</includes>
-    <class kind="class">mc_solver::CollisionsConstraint</class>
+    <includes id="DistanceConstraint_8h" name="DistanceConstraint.h" local="no" imported="no">mc_solver/DistanceConstraint.h</includes>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="yes" imported="no">mc_rbdyn/DistanceLimit.h</includes>
+    <includes id="deprecated_8h" name="deprecated.h" local="no" imported="no">mc_rtc/deprecated.h</includes>
     <namespace>mc_solver</namespace>
   </compound>
   <compound kind="file">
@@ -6265,6 +6285,17 @@
     <namespace>mc_solver</namespace>
   </compound>
   <compound kind="file">
+    <name>DistanceConstraint.h</name>
+    <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_solver/</path>
+    <filename>DistanceConstraint_8h.html</filename>
+    <includes id="ConstraintSet_8h" name="ConstraintSet.h" local="no" imported="no">mc_solver/ConstraintSet.h</includes>
+    <includes id="DistanceLimit_8h" name="DistanceLimit.h" local="no" imported="no">mc_rbdyn/DistanceLimit.h</includes>
+    <includes id="StateBuilder_8h" name="StateBuilder.h" local="no" imported="no">mc_rtc/gui/StateBuilder.h</includes>
+    <includes id="void__ptr_8h" name="void_ptr.h" local="no" imported="no">mc_rtc/void_ptr.h</includes>
+    <class kind="class">mc_solver::DistanceConstraint</class>
+    <namespace>mc_solver</namespace>
+  </compound>
+  <compound kind="file">
     <name>DynamicsConstraint.h</name>
     <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_solver/</path>
     <filename>DynamicsConstraint_8h.html</filename>
@@ -6295,6 +6326,13 @@
     <class kind="struct">mc_solver::GenericLoader</class>
     <class kind="struct">mc_solver::GenericLoader::Handle</class>
     <namespace>mc_solver</namespace>
+    <member kind="function">
+      <type>bool</type>
+      <name>deprecatedFlag</name>
+      <anchorfile>namespacemc__solver.html</anchorfile>
+      <anchor>a9bee8938073738534964ce36f90d0aee</anchor>
+      <arglist>(const mc_rtc::Configuration &amp;config, const char *source, const char *newKey, const char *oldKey)</arglist>
+    </member>
   </compound>
   <compound kind="file">
     <name>GenInequalityConstraint.h</name>
@@ -7137,6 +7175,22 @@
     <includes id="mc__rbdyn_2fwd_8h" name="fwd.h" local="no" imported="no">mc_rbdyn/fwd.h</includes>
     <class kind="struct">mc_tvm::Convex</class>
     <namespace>mc_tvm</namespace>
+  </compound>
+  <compound kind="file">
+    <name>DistanceFunction.h</name>
+    <path>/tmp/build-mc-rtc/src/mc_rtc/include/mc_tvm/</path>
+    <filename>DistanceFunction_8h.html</filename>
+    <includes id="Convex_8h" name="Convex.h" local="no" imported="no">mc_tvm/Convex.h</includes>
+    <class kind="class">mc_tvm::DistanceFunction</class>
+    <class kind="struct">mc_tvm::DistanceFunction::ObjectData</class>
+    <namespace>mc_tvm</namespace>
+    <member kind="typedef">
+      <type>std::shared_ptr&lt; DistanceFunction &gt;</type>
+      <name>DistanceFunctionPtr</name>
+      <anchorfile>namespacemc__tvm.html</anchorfile>
+      <anchor>a795502063534ec9db1189803dfeb20d4</anchor>
+      <arglist></arglist>
+    </member>
   </compound>
   <compound kind="file">
     <name>DynamicFunction.h</name>
@@ -9956,112 +10010,6 @@
     </member>
   </compound>
   <compound kind="class">
-    <name>Collision</name>
-    <filename>classCollision.html</filename>
-  </compound>
-  <compound kind="struct">
-    <name>mc_rbdyn::Collision</name>
-    <filename>structmc__rbdyn_1_1Collision.html</filename>
-    <member kind="function">
-      <type></type>
-      <name>Collision</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>afaef9be2f1209c8cc63876f13b8da184</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type></type>
-      <name>Collision</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>af50980ed59e2fc21895c1bc5a0792d1f</anchor>
-      <arglist>(const std::string &amp;b1, const std::string &amp;b2, double i, double s, double d, const std::optional&lt; std::vector&lt; std::string &gt;&gt; &amp;r1Joints={}, const std::optional&lt; std::vector&lt; std::string &gt;&gt; &amp;r2Joints={}, bool r1JointsInactive=false, bool r2JointsInactive=false)</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>isNone</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a664a8719f81b8fee2d2b26cd3cf645ab</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>operator==</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>aab32d2891597a9ec0d7f76e3dd0723a9</anchor>
-      <arglist>(const Collision &amp;rhs) const</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>operator!=</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a4f990041663f252046812111a6791048</anchor>
-      <arglist>(const Collision &amp;rhs) const</arglist>
-    </member>
-    <member kind="variable">
-      <type>std::string</type>
-      <name>body1</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a169addbd06a09743b06287121884f027</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>std::string</type>
-      <name>body2</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>afde353de6419a4e248eec0851f664968</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>double</type>
-      <name>iDist</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a4e96ac27cda155ffddb1222ff08f012c</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>double</type>
-      <name>sDist</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a2853ab9ab669747303ccda6b22bb7d77</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>double</type>
-      <name>damping</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>affd388406c44197c32f6685e64d7bdb9</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>std::optional&lt; std::vector&lt; std::string &gt; &gt;</type>
-      <name>r1Joints</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a5aa0569e4bb044b05d7a695c7ccd0481</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>std::optional&lt; std::vector&lt; std::string &gt; &gt;</type>
-      <name>r2Joints</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>ae465c104c82af95f6998c15be7e85f34</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>bool</type>
-      <name>r1JointsInactive</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a36be9c20280a2e7656d834846b6eeb71</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>bool</type>
-      <name>r2JointsInactive</name>
-      <anchorfile>structmc__rbdyn_1_1Collision.html</anchorfile>
-      <anchor>a5bd425c072dc5006edc95b1adc7900ee</anchor>
-      <arglist></arglist>
-    </member>
-  </compound>
-  <compound kind="class">
     <name>mc_tvm::CollisionFunction</name>
     <filename>classmc__tvm_1_1CollisionFunction.html</filename>
     <base>tvm::function::abstract::Function</base>
@@ -10243,135 +10191,8 @@
     </member>
   </compound>
   <compound kind="class">
-    <name>mc_solver::CollisionsConstraint</name>
-    <filename>structmc__solver_1_1CollisionsConstraint.html</filename>
-    <base>mc_solver::ConstraintSet</base>
-    <member kind="function">
-      <type></type>
-      <name>CollisionsConstraint</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a9a46b2c285695e166eefc0814938e2b4</anchor>
-      <arglist>(const mc_rbdyn::Robots &amp;robots, unsigned int r1Index, unsigned int r2Index, double timeStep)</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>removeCollision</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>abd70fa0653a8fbdc8d9e397694340626</anchor>
-      <arglist>(QPSolver &amp;solver, const std::string &amp;b1Name, const std::string &amp;b2Name)</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>removeCollisions</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a0e5e400e748c70619be1602764431b5f</anchor>
-      <arglist>(QPSolver &amp;solver, const std::vector&lt; mc_rbdyn::Collision &gt; &amp;cols)</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>removeCollisionByBody</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a5f5f7b094d049ef78ceaba70868db1f4</anchor>
-      <arglist>(QPSolver &amp;solver, const std::string &amp;byName, const std::string &amp;b2Name)</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>addCollision</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a63ceff121b62162d0817026e7177767e</anchor>
-      <arglist>(QPSolver &amp;solver, const mc_rbdyn::Collision &amp;col)</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>addCollisions</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a9908fdb932f5228faf0e508f9db37edd</anchor>
-      <arglist>(QPSolver &amp;solver, const std::vector&lt; mc_rbdyn::Collision &gt; &amp;cols)</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>hasCollision</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a07a21e2bf2593f65a6ccda70c48ab4bc</anchor>
-      <arglist>(const std::string &amp;c1, const std::string &amp;c2) const noexcept</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>reset</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a3234964e5bd5e0bd73e62f507f1880c4</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>bool</type>
-      <name>automaticMonitor</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a22b0298f79bf26246cf3b1a3fe21777b</anchor>
-      <arglist>() const noexcept</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>automaticMonitor</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a0b55b016e4e94f4b4dc53e37b696d271</anchor>
-      <arglist>(bool a) noexcept</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>addToSolverImpl</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>ac67b641bbf9753c95ae23a15d0462f94</anchor>
-      <arglist>(QPSolver &amp;solver) override</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>update</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a5501ba66e7d20f69eadd7bab17658307</anchor>
-      <arglist>(QPSolver &amp;solver) override</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>removeFromSolverImpl</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a1b4f2373157afc1f88ab43dad20be2b7</anchor>
-      <arglist>(QPSolver &amp;solver) override</arglist>
-    </member>
-    <member kind="variable">
-      <type>mc_rtc::void_ptr</type>
-      <name>constraint_</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>adb40cc68a584c126097a434c9e9512cb</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>unsigned int</type>
-      <name>r1Index</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a0fbd97c53f4fb31297e1abd61fa304b2</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>unsigned int</type>
-      <name>r2Index</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a0dc1390b5fc625595ded740a9e12afd2</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>std::vector&lt; mc_rbdyn::Collision &gt;</type>
-      <name>cols</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a8f2dea27de0d2763cf96505ecac6f61c</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable" static="yes">
-      <type>constexpr static double</type>
-      <name>defaultDampingOffset</name>
-      <anchorfile>structmc__solver_1_1CollisionsConstraint.html</anchorfile>
-      <anchor>a6b61d85805d98df0819377b9e57d81dc</anchor>
-      <arglist></arglist>
-    </member>
+    <name>CollisionsConstraint</name>
+    <filename>classCollisionsConstraint.html</filename>
   </compound>
   <compound kind="struct">
     <name>mc_rtc::gui::Color</name>
@@ -16255,6 +16076,438 @@
       <anchorfile>structmc__rbdyn_1_1DevicePtrVector.html</anchorfile>
       <anchor>a13610008605e9a409dc6b3c7efa4ec66</anchor>
       <arglist>(DevicePtrVector &amp;&amp;v)=default</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>mc_solver::DistanceConstraint</name>
+    <filename>structmc__solver_1_1DistanceConstraint.html</filename>
+    <base>mc_solver::ConstraintSet</base>
+    <member kind="function">
+      <type></type>
+      <name>DistanceConstraint</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>ac55a9ef657a870e29739d05b6376443e</anchor>
+      <arglist>(const mc_rbdyn::Robots &amp;robots, unsigned int r1Index, unsigned int r2Index, double timeStep)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>removeDistanceLimit</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a56aa2f4f5623acc24a68295af8d5ede1</anchor>
+      <arglist>(QPSolver &amp;solver, const mc_rbdyn::DistanceLimit &amp;dl)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>removeDistanceLimits</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a3a15074474c8a84e53db85424a89c2ad</anchor>
+      <arglist>(QPSolver &amp;solver, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;dls)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>removeDistanceLimitByBody</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>aa98af5994aa81b299a7cac2d55e73501</anchor>
+      <arglist>(QPSolver &amp;solver, const std::string &amp;b1Name, const std::string &amp;b2Name)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addDistanceLimit</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>aeeeac80b5f31441796121e59bf905445</anchor>
+      <arglist>(QPSolver &amp;solver, const mc_rbdyn::DistanceLimit &amp;dl)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addDistanceLimits</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>ab0ad312336454078a7bd946ab918b202</anchor>
+      <arglist>(QPSolver &amp;solver, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;dls)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>hasDistanceLimit</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a96e03a3b737538c732ab214a4cfbc03a</anchor>
+      <arglist>(const std::string &amp;c1, const std::string &amp;c2) const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>hasDistanceLimit</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a418e570cc80ffb163e1713f96f24da32</anchor>
+      <arglist>(const mc_rbdyn::DistanceLimit &amp;dl) const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>reset</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a50efa91d9e345ae5b4e21928c823913f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>automaticMonitor</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>aeda519539b2a61c0b520057a5c68d8a5</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>automaticMonitor</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a11e3230dce2c2e7064ed28e17ede1390</anchor>
+      <arglist>(bool a) noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addToSolverImpl</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a7847889ae6288f7d2f16a299f581b9c7</anchor>
+      <arglist>(QPSolver &amp;solver) override</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>update</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a78074da8416b17d39fe8d68f095f9c24</anchor>
+      <arglist>(QPSolver &amp;solver) override</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>removeFromSolverImpl</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>ac76bba631065cd8f044de946faed100e</anchor>
+      <arglist>(QPSolver &amp;solver) override</arglist>
+    </member>
+    <member kind="variable">
+      <type>mc_rtc::void_ptr</type>
+      <name>constraint_</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>ad6a1f57233ec2844015cc038fc594010</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>unsigned int</type>
+      <name>r1Index</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>ad70dc63260aee9bd40d72205a88a45bf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>unsigned int</type>
+      <name>r2Index</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a56aff6e8f4cdface291fa1f35cee01b1</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
+      <name>cols</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a4aa9237cd88ac024875ce0f49c8d6ed3</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>constexpr static double</type>
+      <name>defaultDampingOffset</name>
+      <anchorfile>structmc__solver_1_1DistanceConstraint.html</anchorfile>
+      <anchor>a35514ade586c35ebd93afda011681729</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>mc_tvm::DistanceFunction</name>
+    <filename>classmc__tvm_1_1DistanceFunction.html</filename>
+    <base>tvm::function::abstract::Function</base>
+    <class kind="struct">mc_tvm::DistanceFunction::ObjectData</class>
+    <member kind="function">
+      <type></type>
+      <name>DistanceFunction</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a28f54ffffc78c434adff87a30746f064</anchor>
+      <arglist>(Convex &amp;c1, Convex &amp;c2, const Eigen::VectorXd &amp;r1Selector, const Eigen::VectorXd &amp;r2Selector, double dt)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>tick</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>ac15d25c77321d4b1150848e33a08d20a</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>double</type>
+      <name>distance</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a90000a2277bbc3d54a1734f9e34bd761</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>const Convex &amp;</type>
+      <name>c1</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a6ebba16273f25e35f60e493dd709b2cd</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>const Eigen::Vector3d &amp;</type>
+      <name>p1</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a4eb926f800c8fee9a70b2e738d925a2e</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>const Convex &amp;</type>
+      <name>c2</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a6488854657a315f80668fde7c0b67fdd</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>const Eigen::Vector3d &amp;</type>
+      <name>p2</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a3077704bfb6c23e49f750e745a92afcb</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>void</type>
+      <name>updateValue</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>aa2c645bdae68ff1e48f3b2f0c6df9303</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>void</type>
+      <name>updateVelocity</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>abfc4c353dab1af58944acb09b05cf960</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>void</type>
+      <name>updateJacobian</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>ac611cd2a8c65999774bcd73b4a4bdc22</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>void</type>
+      <name>updateNormalAcceleration</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a12bbed4098e2d81e79e77d32193e0d79</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>uint64_t</type>
+      <name>iter_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a357db8290ce41c3f9f7ee275d944dfaf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>uint64_t</type>
+      <name>prevIter_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a8b2a8736ade6a01d6aa28de8601f2d61</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Convex *</type>
+      <name>c1_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>ac4618a7aab29e634001738484c24546b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Convex *</type>
+      <name>c2_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>acc4a96a25a76da4109baffb36d7c8710</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>double</type>
+      <name>dt_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a4296e2d4b20ae418dd8410ba4e86374d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::Vector3d</type>
+      <name>p1_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>abe67b05b5b78c57c834e2ecf2dbc35c2</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::Vector3d</type>
+      <name>p2_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a0246cf632e6f9b4d7e87efe2c7f61a73</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>sch::CD_Pair</type>
+      <name>pair_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a3582c530a8d7e329ca83e1666aafa3fd</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>std::vector&lt; ObjectData &gt;</type>
+      <name>data_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>ac752bc32001a682ed2dacbdc316af3d4</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::Vector3d</type>
+      <name>normVecDist_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a79ce2ee90851fb9ec4ff5acbbd709592</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::Vector3d</type>
+      <name>prevNormVecDist_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a7b6a79f1731c757a46c638699fb4431c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::Vector3d</type>
+      <name>speedVec_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a656fcfb5e8f8faf97598461031031a6c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::MatrixXd</type>
+      <name>fullJac_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a619ee2bf29b0842802200310a1b5a5b4</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>Eigen::MatrixXd</type>
+      <name>distJac_</name>
+      <anchorfile>classmc__tvm_1_1DistanceFunction.html</anchorfile>
+      <anchor>a7feaa37033416643beb55c6b4ce522d7</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>DistanceLimit</name>
+    <filename>classDistanceLimit.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>mc_rbdyn::DistanceLimit</name>
+    <filename>structmc__rbdyn_1_1DistanceLimit.html</filename>
+    <member kind="function">
+      <type></type>
+      <name>DistanceLimit</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>ad77585131faf36a15812090f022c25ed</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type></type>
+      <name>DistanceLimit</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a99022aae13eb53b62062e253c93530cc</anchor>
+      <arglist>(const std::string &amp;b1, const std::string &amp;b2, double i, double s, double d, const std::optional&lt; std::vector&lt; std::string &gt;&gt; &amp;r1Joints={}, const std::optional&lt; std::vector&lt; std::string &gt;&gt; &amp;r2Joints={}, bool r1JointsInactive=false, bool r2JointsInactive=false)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>isNone</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a30d3e08a8b386f151dd3829c9faf9d5e</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>std::string</type>
+      <name>id</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a5e91e1305d500d77116142efd68eda2f</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>operator==</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>af967073d5c4ad0c5f1ccb4f93a366142</anchor>
+      <arglist>(const DistanceLimit &amp;rhs) const</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>operator!=</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a3660fa5dc84b2510e31f277b83de3fae</anchor>
+      <arglist>(const DistanceLimit &amp;rhs) const</arglist>
+    </member>
+    <member kind="variable">
+      <type>std::string</type>
+      <name>body1</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>adf51c86f34238d52fbfe9700be2d3cc4</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::string</type>
+      <name>body2</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a72f2696a146289fa01428f7f77708383</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>double</type>
+      <name>iDist</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a1955e6da794d86910060eb325e4cd316</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>double</type>
+      <name>sDist</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a0e3d3907a7f82c86b93482fd3873b0eb</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>double</type>
+      <name>damping</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a28fcecf59b98054c9faa87b04cb11d68</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::optional&lt; std::vector&lt; std::string &gt; &gt;</type>
+      <name>r1Joints</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a80119a305546a40810828f33a4c0a532</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::optional&lt; std::vector&lt; std::string &gt; &gt;</type>
+      <name>r2Joints</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a450938425673f0026d6c31cc0bb7fa8f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>bool</type>
+      <name>r1JointsInactive</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>aff136d2031a35652fc2c90d32d699469</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>bool</type>
+      <name>r2JointsInactive</name>
+      <anchorfile>structmc__rbdyn_1_1DistanceLimit.html</anchorfile>
+      <anchor>a8bd3c24604120aa58edc7b3a4742088d</anchor>
+      <arglist></arglist>
     </member>
   </compound>
   <compound kind="struct">
@@ -25623,17 +25876,38 @@
     </member>
     <member kind="function">
       <type>void</type>
+      <name>addDistanceLimits</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a7e48394a42f147ba2e4c75800b80b13a</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;limits)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
       <name>addCollisions</name>
       <anchorfile>structmc__control_1_1MCController.html</anchorfile>
-      <anchor>a5b18800fa1afe04bd4907d27a2115415</anchor>
-      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::Collision &gt; &amp;collisions)</arglist>
+      <anchor>a447d18169d99ea45de2376d5f905d5a5</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;collisions)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>hasDistanceLimit</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a92ac0cd7ac86d40ed8040e58df109cd5</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const mc_rbdyn::DistanceLimit &amp;dl) const noexcept</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
       <name>hasCollision</name>
       <anchorfile>structmc__control_1_1MCController.html</anchorfile>
-      <anchor>a323ebc437820899b9f0897b2079947a1</anchor>
-      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const mc_rbdyn::Collision &amp;col) const noexcept</arglist>
+      <anchor>abf400ae1afd14f257c59819391fb6dab</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const mc_rbdyn::DistanceLimit &amp;col) const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>hasDistanceLimit</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a61e99498b792f695381ae2b04fb165af</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::string &amp;c1, const std::string &amp;c2) const noexcept</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -25644,10 +25918,24 @@
     </member>
     <member kind="function">
       <type>void</type>
+      <name>removeDistanceLimits</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a228fc567d4783ec63a397ba128f37499</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;limits)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
       <name>removeCollisions</name>
       <anchorfile>structmc__control_1_1MCController.html</anchorfile>
-      <anchor>a756482ec8b98db7dc81a18e6f2c94a8a</anchor>
-      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::Collision &gt; &amp;collisions)</arglist>
+      <anchor>a18d187994421644d9f48691a404569f4</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2, const std::vector&lt; mc_rbdyn::DistanceLimit &gt; &amp;collisions)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>removeDistanceLimits</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a6b1b2b61b4c9c105f961caa50c59e4c0</anchor>
+      <arglist>(const std::string &amp;r1, const std::string &amp;r2)</arglist>
     </member>
     <member kind="function">
       <type>void</type>
@@ -26069,10 +26357,10 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>mc_rtc::unique_ptr&lt; mc_solver::CollisionsConstraint &gt;</type>
+      <type>mc_rtc::unique_ptr&lt; mc_solver::DistanceConstraint &gt;</type>
       <name>selfCollisionConstraint</name>
       <anchorfile>structmc__control_1_1MCController.html</anchorfile>
-      <anchor>a3f37903af5e6a3806018826f196f28ee</anchor>
+      <anchor>acfd2dcbb058b4a6af9d0a32236418eb1</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -26258,10 +26546,17 @@
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
-      <type>std::map&lt; std::pair&lt; std::string, std::string &gt;, std::shared_ptr&lt; mc_solver::CollisionsConstraint &gt; &gt;</type>
+      <type>std::map&lt; std::pair&lt; std::string, std::string &gt;, std::shared_ptr&lt; mc_solver::DistanceConstraint &gt; &gt;</type>
+      <name>distance_constraints_</name>
+      <anchorfile>structmc__control_1_1MCController.html</anchorfile>
+      <anchor>a6be278c294b7b56c5c18801f08e4cda8</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="protected">
+      <type>std::map&lt; std::pair&lt; std::string, std::string &gt;, std::shared_ptr&lt; mc_solver::DistanceConstraint &gt; &gt; &amp;</type>
       <name>collision_constraints_</name>
       <anchorfile>structmc__control_1_1MCController.html</anchorfile>
-      <anchor>ae1fe9557c49461d939183a4b1f00f3a8</anchor>
+      <anchor>a7654622f58e1bdfd26c1695ecbaf1ac9</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
@@ -29122,6 +29417,31 @@
       <name>selector_</name>
       <anchorfile>structmc__tvm_1_1CollisionFunction_1_1ObjectData.html</anchorfile>
       <anchor>a4d34de48fe9791f7c04817024b0fc8e5</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>mc_tvm::DistanceFunction::ObjectData</name>
+    <filename>structmc__tvm_1_1DistanceFunction_1_1ObjectData.html</filename>
+    <member kind="variable">
+      <type>Eigen::Vector3d</type>
+      <name>nearestPoint_</name>
+      <anchorfile>structmc__tvm_1_1DistanceFunction_1_1ObjectData.html</anchorfile>
+      <anchor>a117bd5ed2a9955f72e9ce47934c626f0</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>rbd::Jacobian</type>
+      <name>jac_</name>
+      <anchorfile>structmc__tvm_1_1DistanceFunction_1_1ObjectData.html</anchorfile>
+      <anchor>a5f2726ff8c9972b1eb11dc407da26cda</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>Eigen::VectorXd</type>
+      <name>selector_</name>
+      <anchorfile>structmc__tvm_1_1DistanceFunction_1_1ObjectData.html</anchorfile>
+      <anchor>a891a35a24caacf424486a408326b05ce</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -33436,10 +33756,17 @@
       <arglist>() const</arglist>
     </member>
     <member kind="function">
-      <type>const sva::PTransformd &amp;</type>
+      <type>MC_RTC_DEPRECATED const sva::PTransformd &amp;</type>
       <name>collisionTransform</name>
       <anchorfile>structmc__rbdyn_1_1Robot.html</anchorfile>
-      <anchor>af239b709cd1907f1aa264dfa2cb9fd15</anchor>
+      <anchor>ab70ffebebd95a7970f8d79cc1e372dec</anchor>
+      <arglist>(const std::string &amp;cName) const</arglist>
+    </member>
+    <member kind="function">
+      <type>const sva::PTransformd &amp;</type>
+      <name>convexTransform</name>
+      <anchorfile>structmc__rbdyn_1_1Robot.html</anchorfile>
+      <anchor>afba502e820f7fef21014c284725f56e0</anchor>
       <arglist>(const std::string &amp;cName) const</arglist>
     </member>
     <member kind="function">
@@ -34432,9 +34759,16 @@
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
+      <name>fixConvexTransforms</name>
+      <anchorfile>structmc__rbdyn_1_1Robot.html</anchorfile>
+      <anchor>a06f031514e21d97dffc488506522d77b</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>MC_RTC_DEPRECATED void</type>
       <name>fixCollisionTransforms</name>
       <anchorfile>structmc__rbdyn_1_1Robot.html</anchorfile>
-      <anchor>a005d9859a7272ac6dbcab9c31aef8092</anchor>
+      <anchor>a0c58e818f791e01f63e57c7f1ede5857</anchor>
       <arglist>()</arglist>
     </member>
     <member kind="function" protection="protected">
@@ -36300,9 +36634,16 @@
     </member>
     <member kind="function">
       <type>const std::map&lt; std::string, sva::PTransformd &gt; &amp;</type>
+      <name>convexTransforms</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>aa7d43de916d66a3c9a4e871f35ade862</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>MC_RTC_DEPRECATED const std::map&lt; std::string, sva::PTransformd &gt; &amp;</type>
       <name>collisionTransforms</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>acb767324196546f71a47674f8c23c1fa</anchor>
+      <anchor>aeb215b93cbbda9aad5be56bae1dcbd7d</anchor>
       <arglist>() const</arglist>
     </member>
     <member kind="function">
@@ -36341,18 +36682,46 @@
       <arglist>() const</arglist>
     </member>
     <member kind="function">
-      <type>const std::vector&lt; mc_rbdyn::Collision &gt; &amp;</type>
+      <type>MC_RTC_DEPRECATED std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
       <name>minimalSelfCollisions</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>a540c068db94dc49566ccda2ed3825630</anchor>
+      <anchor>ac124ab88ee12aae4250771b326ec1f1e</anchor>
       <arglist>() const</arglist>
     </member>
     <member kind="function">
-      <type>const std::vector&lt; mc_rbdyn::Collision &gt; &amp;</type>
+      <type>MC_RTC_DEPRECATED std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
       <name>commonSelfCollisions</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>af32bd5d7ffb07565257d75f210467c8f</anchor>
+      <anchor>a4fbde88ddfad4256e31325b86b127a48</anchor>
       <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
+      <name>essentialDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>a6ccccfad55d1911ab4aa9c4e4a0e184d</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>essentialDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>a051913cd0763689d6a39e73fcbccea37</anchor>
+      <arglist>(std::vector&lt; mc_rbdyn::DistanceLimit &gt; limits)</arglist>
+    </member>
+    <member kind="function">
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
+      <name>extraDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>a5c2a149c4f0bb53a6c0c57a392f4ee62</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>extraDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>a90385598b3e0eb2406a6f7afa031e280</anchor>
+      <arglist>(std::vector&lt; mc_rbdyn::DistanceLimit &gt; limits)</arglist>
     </member>
     <member kind="function">
       <type>const std::vector&lt; Gripper &gt; &amp;</type>
@@ -36622,9 +36991,9 @@
     </member>
     <member kind="variable">
       <type>std::map&lt; std::string, sva::PTransformd &gt;</type>
-      <name>_collisionTransforms</name>
+      <name>_convexTransforms</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>a57b63a2f82b40741398b3a167b43592c</anchor>
+      <anchor>a2a49531f47678a5ee5de5ca4ed456cd5</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -36663,17 +37032,31 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>std::vector&lt; mc_rbdyn::Collision &gt;</type>
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
       <name>_minimalSelfCollisions</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>ad23bb6df3b05cf0105ca6cfbfdb2ee9b</anchor>
+      <anchor>a9c0982d0663c33e9a7695cf7be749377</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>std::vector&lt; mc_rbdyn::Collision &gt;</type>
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
       <name>_commonSelfCollisions</name>
       <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
-      <anchor>a064f95b0a8e134739d1f7ab194afe42f</anchor>
+      <anchor>a1d96c7724011a7f982ebd44fea543bad</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
+      <name>_essentialDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>abab823afb786534913239b3d5d767318</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>std::vector&lt; mc_rbdyn::DistanceLimit &gt;</type>
+      <name>_extraDistanceLimits</name>
+      <anchorfile>structmc__rbdyn_1_1RobotModule.html</anchorfile>
+      <anchor>ad2083772249cadc5167931952582548b</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -43100,30 +43483,30 @@
     </member>
     <member kind="variable" protection="protected">
       <type>mc_rtc::Configuration</type>
-      <name>add_collisions_config_</name>
+      <name>add_distance_limits_config_</name>
       <anchorfile>structmc__control_1_1fsm_1_1State.html</anchorfile>
-      <anchor>a6f84b8e24821763df3524fa551df0875</anchor>
+      <anchor>a3281f0aa20d557b6218df834bc836b03</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
       <type>mc_rtc::Configuration</type>
-      <name>remove_collisions_config_</name>
+      <name>remove_distance_limits_config_</name>
       <anchorfile>structmc__control_1_1fsm_1_1State.html</anchorfile>
-      <anchor>abb0a79ae8a940e3138f9bbce2a508b60</anchor>
+      <anchor>ad78e92d01250bdf178bc27705cc45074</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
       <type>mc_rtc::Configuration</type>
-      <name>add_collisions_after_config_</name>
+      <name>add_distance_limits_after_config_</name>
       <anchorfile>structmc__control_1_1fsm_1_1State.html</anchorfile>
-      <anchor>ac82605212b9b9341bebc091bd24922d3</anchor>
+      <anchor>ae67d9f02838f59436e360699397cbc16</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
       <type>mc_rtc::Configuration</type>
-      <name>remove_collisions_after_config_</name>
+      <name>remove_distance_limits_after_config_</name>
       <anchorfile>structmc__control_1_1fsm_1_1State.html</anchorfile>
-      <anchor>a0b2e5163abce708367767793befab639</anchor>
+      <anchor>ab0c140fd66c42a5c04480ba151991fdf</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="protected">
@@ -45416,17 +45799,6 @@
     </member>
   </compound>
   <compound kind="class">
-    <name>unique_ptr&lt; mc_solver::CollisionsConstraint &gt;</name>
-    <filename>classmc__rtc_1_1unique__ptr.html</filename>
-    <member kind="function">
-      <type>void</type>
-      <name>reset</name>
-      <anchorfile>classmc__rtc_1_1unique__ptr.html</anchorfile>
-      <anchor>a0d4a44133fd8982ced564945c180879b</anchor>
-      <arglist>(typename std::unique_ptr&lt; mc_solver::CollisionsConstraint, std::default_delete&lt; mc_solver::CollisionsConstraint &gt; &gt;::pointer ptr)</arglist>
-    </member>
-  </compound>
-  <compound kind="class">
     <name>unique_ptr&lt; mc_solver::CompoundJointConstraint &gt;</name>
     <filename>classmc__rtc_1_1unique__ptr.html</filename>
     <member kind="function">
@@ -45446,6 +45818,17 @@
       <anchorfile>classmc__rtc_1_1unique__ptr.html</anchorfile>
       <anchor>a0d4a44133fd8982ced564945c180879b</anchor>
       <arglist>(typename std::unique_ptr&lt; mc_solver::ContactConstraint, std::default_delete&lt; mc_solver::ContactConstraint &gt; &gt;::pointer ptr)</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>unique_ptr&lt; mc_solver::DistanceConstraint &gt;</name>
+    <filename>classmc__rtc_1_1unique__ptr.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>reset</name>
+      <anchorfile>classmc__rtc_1_1unique__ptr.html</anchorfile>
+      <anchor>a0d4a44133fd8982ced564945c180879b</anchor>
+      <arglist>(typename std::unique_ptr&lt; mc_solver::DistanceConstraint, std::default_delete&lt; mc_solver::DistanceConstraint &gt; &gt;::pointer ptr)</arglist>
     </member>
   </compound>
   <compound kind="class">
@@ -46650,11 +47033,11 @@
     <namespace>mc_rbdyn::lipm_stabilizer</namespace>
     <class kind="struct">mc_rbdyn::Base</class>
     <class kind="struct">mc_rbdyn::BodySensor</class>
-    <class kind="struct">mc_rbdyn::Collision</class>
     <class kind="struct">mc_rbdyn::CompoundJointConstraintDescription</class>
     <class kind="struct">mc_rbdyn::Contact</class>
     <class kind="struct">mc_rbdyn::CylindricalSurface</class>
     <class kind="struct">mc_rbdyn::Device</class>
+    <class kind="struct">mc_rbdyn::DistanceLimit</class>
     <class kind="struct">mc_rbdyn::Flexibility</class>
     <class kind="struct">mc_rbdyn::ForceSensor</class>
     <class kind="struct">mc_rbdyn::Frame</class>
@@ -46684,6 +47067,13 @@
       <name>BodySensorVector</name>
       <anchorfile>namespacemc__rbdyn.html</anchorfile>
       <anchor>a728d731db2806e7673f67b958970e558</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>DistanceLimit</type>
+      <name>Collision</name>
+      <anchorfile>namespacemc__rbdyn.html</anchorfile>
+      <anchor>ac5cc3f930850cf49ed3e9ef29bc50bfd</anchor>
       <arglist></arglist>
     </member>
     <member kind="typedef">
@@ -46827,13 +47217,6 @@
       <arglist>(const mc_rbdyn::BodySensor &amp;lhs, const mc_rbdyn::BodySensor &amp;rhs)</arglist>
     </member>
     <member kind="function">
-      <type>MC_RBDYN_DLLAPI std::ostream &amp;</type>
-      <name>operator&lt;&lt;</name>
-      <anchorfile>namespacemc__rbdyn.html</anchorfile>
-      <anchor>aca0a2bc620d221c02c834716d875c1e0</anchor>
-      <arglist>(std::ostream &amp;os, const Collision &amp;c)</arglist>
-    </member>
-    <member kind="function">
       <type>MC_RBDYN_DLLAPI std::vector&lt; sva::PTransformd &gt;</type>
       <name>computePoints</name>
       <anchorfile>namespacemc__rbdyn.html</anchorfile>
@@ -46874,6 +47257,13 @@
       <anchorfile>namespacemc__rbdyn.html</anchorfile>
       <anchor>ac6670e00a7e663e03a4709533a706e89</anchor>
       <arglist>(const Surface &amp;r1Surface, const Surface &amp;r2Surface, const sva::PTransformd &amp;X_es_rs)</arglist>
+    </member>
+    <member kind="function">
+      <type>MC_RBDYN_DLLAPI std::ostream &amp;</type>
+      <name>operator&lt;&lt;</name>
+      <anchorfile>namespacemc__rbdyn.html</anchorfile>
+      <anchor>ad2cffd068b4c47bd8486e08150408c01</anchor>
+      <arglist>(std::ostream &amp;os, const DistanceLimit &amp;c)</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -49568,12 +49958,12 @@
     <class kind="struct">mc_solver::QPContactPtr</class>
     <class kind="struct">mc_solver::QPContactPtrWPoints</class>
     <class kind="class">mc_solver::BoundedSpeedConstr</class>
-    <class kind="class">mc_solver::CollisionsConstraint</class>
     <class kind="class">mc_solver::CoMIncPlaneConstr</class>
     <class kind="struct">mc_solver::CompoundJointConstraint</class>
     <class kind="class">mc_solver::ConstraintSet</class>
     <class kind="struct">mc_solver::ConstraintSetLoader</class>
     <class kind="class">mc_solver::ContactConstraint</class>
+    <class kind="class">mc_solver::DistanceConstraint</class>
     <class kind="class">mc_solver::DynamicsConstraint</class>
     <class kind="class">mc_solver::EqualityConstraintRobot</class>
     <class kind="class">mc_solver::EqualityConstraintLambda</class>
@@ -49609,6 +49999,13 @@
       <anchorfile>namespacemc__solver.html</anchorfile>
       <anchor>a9bce96d8d352ebedfffce2e42e0300ab</anchor>
       <arglist></arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>deprecatedFlag</name>
+      <anchorfile>namespacemc__solver.html</anchorfile>
+      <anchor>a9bee8938073738534964ce36f90d0aee</anchor>
+      <arglist>(const mc_rtc::Configuration &amp;config, const char *source, const char *newKey, const char *oldKey)</arglist>
     </member>
     <member kind="function">
       <type>MC_RTC_diagnostic_push</type>
@@ -49956,6 +50353,7 @@
     <class kind="struct">mc_tvm::CompoundJointFunction</class>
     <class kind="class">mc_tvm::ContactFunction</class>
     <class kind="struct">mc_tvm::Convex</class>
+    <class kind="class">mc_tvm::DistanceFunction</class>
     <class kind="struct">mc_tvm::DynamicFunction</class>
     <class kind="struct">mc_tvm::Frame</class>
     <class kind="struct">mc_tvm::FrameVelocity</class>
@@ -49998,6 +50396,13 @@
       <name>ContactFunctionPtr</name>
       <anchorfile>namespacemc__tvm.html</anchorfile>
       <anchor>a00b8935e036238598507530122aa6b80</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>std::shared_ptr&lt; DistanceFunction &gt;</type>
+      <name>DistanceFunctionPtr</name>
+      <anchorfile>namespacemc__tvm.html</anchorfile>
+      <anchor>a795502063534ec9db1189803dfeb20d4</anchor>
       <arglist></arglist>
     </member>
     <member kind="typedef">

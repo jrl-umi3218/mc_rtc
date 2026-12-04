@@ -14,6 +14,7 @@ var dir_4f8efb1a41fc6d7e3f3815c3d4de7aad =
     [ "Convex.h", "Convex_8h.html", [
       [ "Convex", "structmc__tvm_1_1Convex.html", "structmc__tvm_1_1Convex" ]
     ] ],
+    [ "DistanceFunction.h", "DistanceFunction_8h.html", "DistanceFunction_8h" ],
     [ "DynamicFunction.h", "DynamicFunction_8h.html", "DynamicFunction_8h" ],
     [ "Frame.h", "mc__tvm_2Frame_8h.html", [
       [ "Frame", "structmc__tvm_1_1Frame.html", "structmc__tvm_1_1Frame" ],

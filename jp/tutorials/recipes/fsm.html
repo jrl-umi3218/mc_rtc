@@ -376,7 +376,7 @@
 <li class="toc-entry toc-h2"><a href="#有限オートマトンコントローラーに特有の内容">有限オートマトンコントローラーに特有の内容</a>
 <ul>
 <li class="toc-entry toc-h4"><a href="#接触面">接触面</a></li>
-<li class="toc-entry toc-h4"><a href="#衝突メッシュ">衝突メッシュ</a></li>
+<li class="toc-entry toc-h4"><a href="#距離制限">距離制限</a></li>
 <li class="toc-entry toc-h4"><a href="#姿勢制御タスク">姿勢制御タスク</a></li>
 <li class="toc-entry toc-h3"><a href="#その他のメソッド">その他のメソッド</a>
 <ul>
@@ -789,21 +789,23 @@
 <span class="kt">void</span> <span class="nf">removeContact</span><span class="p">(</span><span class="k">const</span> <span class="n">Contact</span> <span class="o">&amp;</span><span class="p">);</span>
 </code></pre></div></div>
 
-<h4 id="衝突メッシュ">衝突メッシュ</h4>
+<h4 id="距離制限">距離制限</h4>
 
-<p>衝突メッシュを追加・削除するには、以下の関数を呼び出します。</p>
+<p>距離制限を追加・削除するには、以下の関数を呼び出します。</p>
 
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">addCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
-                   <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">Collision</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">collisions</span><span class="p">);</span>
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">addDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
+                       <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">DistanceLimit</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">limits</span><span class="p">);</span>
 
-<span class="kt">void</span> <span class="nf">removeCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
-                   <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">Collision</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">collisions</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nf">removeDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">DistanceLimit</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">limits</span><span class="p">);</span>
 
-<span class="c1">// r1 と r2 の間の全ての干渉回避拘束を削除</span>
-<span class="kt">void</span> <span class="nf">removeCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">);</span>
+<span class="c1">// r1 と r2 の間の全ての距離制限を削除</span>
+<span class="kt">void</span> <span class="nf">removeDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">);</span>
 </code></pre></div></div>
 
-<p>有限オートマトンによって、必要に応じて衝突制約条件が作成されて追加されます。</p>
+<p><code class="language-plaintext highlighter-rouge">addCollisions</code>/<code class="language-plaintext highlighter-rouge">removeCollisions</code> は後方互換性のため非推奨の別名として残されています。</p>
+
+<p>有限オートマトンによって、必要に応じて距離制約条件が作成されて追加されます。</p>
 
 <h4 id="姿勢制御タスク">姿勢制御タスク</h4>
 
@@ -848,7 +850,7 @@
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">constraints</code>: 制約条件の配列。各オブジェクトは、JSONスキーマに基づきJSON形式で記述された<code class="language-plaintext highlighter-rouge">mc_solver::ConstraintSet</code>オブジェクトです。</li>
-  <li><code class="language-plaintext highlighter-rouge">collisions</code>: <code class="language-plaintext highlighter-rouge">mc_solver::CollisionConstraint</code>JSONスキーマに基づき定義された衝突制約条件の配列</li>
+  <li><code class="language-plaintext highlighter-rouge">distanceConstraints</code>: <code class="language-plaintext highlighter-rouge">mc_solver::DistanceConstraint</code>/<code class="language-plaintext highlighter-rouge">mc_solver::CollisionsConstraint</code>JSONスキーマに基づき定義された距離制約条件の配列(<code class="language-plaintext highlighter-rouge">collisions</code>は後方互換性のため非推奨の別名として残されています)</li>
   <li><code class="language-plaintext highlighter-rouge">contacts</code>: 初期接触面の配列</li>
 </ul>
 

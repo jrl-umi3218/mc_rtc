@@ -22,7 +22,7 @@
 <area shape="rect" id="node49" href="$plot_2Polygon_8h.html" title=" " alt="" coords="655,95,796,136"/>
 <area shape="rect" id="node50" href="$Polygons_8h.html" title=" " alt="" coords="1118,95,1259,136"/>
 <area shape="rect" id="node3" href="$gui_8h.html" title=" " alt="" coords="2210,370,2364,397"/>
-<area shape="rect" id="node4" href="$MCController_8h.html" title=" " alt="" coords="732,541,877,583"/>
+<area shape="rect" id="node4" href="$MCController_8h.html" title=" " alt="" coords="730,541,876,583"/>
 <area shape="rect" id="node5" href="$ControllerServer_8h.html" title=" " alt="" coords="278,631,424,672"/>
 <area shape="rect" id="node7" href="$Input_8h.html" title=" " alt="" coords="1014,273,1155,315"/>
 <area shape="rect" id="node9" href="$ArrayInput_8h.html" title=" " alt="" coords="1234,184,1375,225"/>
@@ -43,7 +43,7 @@
 <area shape="rect" id="node31" href="$RobotConvex_8h.html" title=" " alt="" coords="41,363,202,404"/>
 <area shape="rect" id="node32" href="$RobotSurface_8h.html" title=" " alt="" coords="226,363,388,404"/>
 <area shape="rect" id="node33" href="$AsyncJob_8h.html" title=" " alt="" coords="412,363,594,404"/>
-<area shape="rect" id="node34" href="$CollisionsConstraint_8h.html" title=" " alt="" coords="806,452,1013,493"/>
+<area shape="rect" id="node34" href="$DistanceConstraint_8h.html" title=" " alt="" coords="806,452,1008,493"/>
 <area shape="rect" id="node40" href="$Box_8h.html" title=" " alt="" coords="2952,273,3094,315"/>
 <area shape="rect" id="node41" href="$Cylinder_8h.html" title=" " alt="" coords="3118,273,3259,315"/>
 <area shape="rect" id="node42" href="$Ellipsoid_8h.html" title=" " alt="" coords="3283,273,3424,315"/>

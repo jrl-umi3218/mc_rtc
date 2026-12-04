@@ -1,52 +1,52 @@
 <map id="include/mc_tasks/DampingTask.h" name="include/mc_tasks/DampingTask.h">
-<area shape="rect" id="node1" title=" " alt="" coords="1881,5,2079,47"/>
-<area shape="rect" id="node2" href="$AdmittanceTask_8h.html" title=" " alt="" coords="1878,95,2082,121"/>
-<area shape="rect" id="node3" href="$clamp_8h.html" title=" " alt="" coords="2139,647,2306,673"/>
-<area shape="rect" id="node21" href="$TransformTask_8h.html" title=" " alt="" coords="1808,169,2003,196"/>
-<area shape="rect" id="node4" href="$logging_8h.html" title=" " alt="" coords="940,721,1071,748"/>
-<area shape="rect" id="node19" title=" " alt="" coords="2163,945,2255,972"/>
-<area shape="rect" id="node20" title=" " alt="" coords="2168,796,2219,823"/>
-<area shape="rect" id="node5" href="$utils__api_8h.html" title=" " alt="" coords="1414,796,1551,823"/>
-<area shape="rect" id="node6" href="$fmt__formatters_8h.html" title=" " alt="" coords="1003,796,1184,823"/>
-<area shape="rect" id="node15" title=" " alt="" coords="1208,796,1339,823"/>
-<area shape="rect" id="node16" title=" " alt="" coords="701,796,833,823"/>
-<area shape="rect" id="node17" title=" " alt="" coords="857,796,978,823"/>
-<area shape="rect" id="node18" title=" " alt="" coords="518,796,677,823"/>
-<area shape="rect" id="node7" title=" " alt="" coords="1190,871,1295,897"/>
-<area shape="rect" id="node8" title=" " alt="" coords="805,871,920,897"/>
-<area shape="rect" id="node9" title=" " alt="" coords="945,871,1050,897"/>
-<area shape="rect" id="node10" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/SpaceVecAlg.doxytag$SpaceVecAlg.html.html" title=" " alt="" coords="1397,871,1589,897"/>
-<area shape="rect" id="node14" title=" " alt="" coords="1075,871,1165,897"/>
-<area shape="rect" id="node11" href="$mc__rbdyn_2fwd_8h.html" title=" " alt="" coords="1479,945,1537,972"/>
-<area shape="rect" id="node13" href="$mc__tvm_2fwd_8h.html" title=" " alt="" coords="1398,945,1455,972"/>
-<area shape="rect" id="node12" title=" " alt="" coords="517,1020,595,1047"/>
-<area shape="rect" id="node22" href="$TrajectoryTaskGeneric_8h.html" title=" " alt="" coords="509,244,752,271"/>
-<area shape="rect" id="node35" href="$mc__rbdyn_2RobotFrame_8h.html" title=" " alt="" coords="1616,721,1797,748"/>
-<area shape="rect" id="node23" href="$MetaTask_8h.html" title=" " alt="" coords="791,415,953,442"/>
-<area shape="rect" id="node33" href="$Robots_8h.html" title=" " alt="" coords="312,572,459,599"/>
-<area shape="rect" id="node43" href="$TVMTrajectoryTaskGeneric_8h.html" title=" " alt="" coords="1251,319,1461,360"/>
-<area shape="rect" id="node49" href="$void__ptr_8h.html" title=" " alt="" coords="105,326,239,353"/>
-<area shape="rect" id="node50" href="https://jrl-umi3218.github.io/Tasks/doxygen/HEAD/Tasks.doxytag$QPTasks_8h.html.html" title=" " alt="" coords="567,326,695,353"/>
-<area shape="rect" id="node24" href="$include_2mc__tasks_2api_8h.html" title=" " alt="" coords="960,497,1080,524"/>
-<area shape="rect" id="node25" href="$mc__rtc_2Configuration_8h.html" title=" " alt="" coords="1443,572,1613,599"/>
-<area shape="rect" id="node29" href="$StateBuilder_8h.html" title=" " alt="" coords="1105,497,1290,524"/>
-<area shape="rect" id="node30" href="$Logger_8h.html" title=" " alt="" coords="787,497,936,524"/>
-<area shape="rect" id="node31" href="$QPSolver_8h.html" title=" " alt="" coords="549,497,712,524"/>
-<area shape="rect" id="node32" href="$include_2mc__solver_2api_8h.html" title=" " alt="" coords="584,572,709,599"/>
-<area shape="rect" id="node42" title=" " alt="" coords="1366,497,1429,524"/>
-<area shape="rect" id="node26" href="$MessagePackBuilder_8h.html" title=" " alt="" coords="1822,721,2037,748"/>
-<area shape="rect" id="node27" href="$Gains_8h.html" title=" " alt="" coords="2005,796,2144,823"/>
-<area shape="rect" id="node28" href="$deprecated_8h.html" title=" " alt="" coords="1285,647,1440,673"/>
-<area shape="rect" id="node34" href="$mc__rbdyn_2Robot_8h.html" title=" " alt="" coords="315,647,455,673"/>
-<area shape="rect" id="node39" href="$shared_8h.html" title=" " alt="" coords="569,871,695,897"/>
-<area shape="rect" id="node40" href="$SignalSlot_8h.html" title=" " alt="" coords="43,647,189,673"/>
-<area shape="rect" id="node41" href="$iterators_8h.html" title=" " alt="" coords="102,721,239,748"/>
-<area shape="rect" id="node36" href="$mc__rbdyn_2Frame_8h.html" title=" " alt="" coords="1678,796,1821,823"/>
-<area shape="rect" id="node37" href="$include_2mc__rbdyn_2api_8h.html" title=" " alt="" coords="1715,871,1837,897"/>
-<area shape="rect" id="node38" href="$hat_8h.html" title=" " alt="" coords="1912,871,2035,897"/>
-<area shape="rect" id="node44" href="$tasks__traits_8h.html" title=" " alt="" coords="1937,572,2113,599"/>
-<area shape="rect" id="node45" href="$TVMQPSolver_8h.html" title=" " alt="" coords="1047,415,1239,442"/>
-<area shape="rect" id="node46" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$ControlProblem_8h.html.html" title=" " alt="" coords="1453,497,1619,524"/>
-<area shape="rect" id="node47" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$Proportional_8h.html.html" title=" " alt="" coords="1313,415,1559,442"/>
-<area shape="rect" id="node48" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$ProportionalDerivative_8h.html.html" title=" " alt="" coords="1583,408,1817,449"/>
+<area shape="rect" id="node1" title=" " alt="" coords="1723,5,1921,47"/>
+<area shape="rect" id="node2" href="$AdmittanceTask_8h.html" title=" " alt="" coords="1720,95,1924,121"/>
+<area shape="rect" id="node3" href="$clamp_8h.html" title=" " alt="" coords="2304,721,2471,748"/>
+<area shape="rect" id="node21" href="$TransformTask_8h.html" title=" " alt="" coords="1073,169,1267,196"/>
+<area shape="rect" id="node4" href="$logging_8h.html" title=" " alt="" coords="1409,796,1539,823"/>
+<area shape="rect" id="node19" title=" " alt="" coords="2099,945,2191,972"/>
+<area shape="rect" id="node20" title=" " alt="" coords="2362,871,2413,897"/>
+<area shape="rect" id="node5" href="$utils__api_8h.html" title=" " alt="" coords="1733,871,1871,897"/>
+<area shape="rect" id="node6" href="$fmt__formatters_8h.html" title=" " alt="" coords="639,871,821,897"/>
+<area shape="rect" id="node15" title=" " alt="" coords="1578,871,1709,897"/>
+<area shape="rect" id="node16" title=" " alt="" coords="1093,871,1225,897"/>
+<area shape="rect" id="node17" title=" " alt="" coords="1249,871,1371,897"/>
+<area shape="rect" id="node18" title=" " alt="" coords="1395,871,1553,897"/>
+<area shape="rect" id="node7" title=" " alt="" coords="1075,945,1180,972"/>
+<area shape="rect" id="node8" title=" " alt="" coords="690,945,805,972"/>
+<area shape="rect" id="node9" title=" " alt="" coords="829,945,935,972"/>
+<area shape="rect" id="node10" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/SpaceVecAlg.doxytag$SpaceVecAlg.html.html" title=" " alt="" coords="1205,945,1397,972"/>
+<area shape="rect" id="node14" title=" " alt="" coords="959,945,1050,972"/>
+<area shape="rect" id="node11" href="$mc__rbdyn_2fwd_8h.html" title=" " alt="" coords="672,1020,729,1047"/>
+<area shape="rect" id="node13" href="$mc__tvm_2fwd_8h.html" title=" " alt="" coords="539,1020,596,1047"/>
+<area shape="rect" id="node12" title=" " alt="" coords="629,1095,706,1121"/>
+<area shape="rect" id="node22" href="$TrajectoryTaskGeneric_8h.html" title=" " alt="" coords="1049,244,1291,271"/>
+<area shape="rect" id="node35" href="$mc__rbdyn_2RobotFrame_8h.html" title=" " alt="" coords="271,721,453,748"/>
+<area shape="rect" id="node23" href="$MetaTask_8h.html" title=" " alt="" coords="2002,415,2165,442"/>
+<area shape="rect" id="node33" href="$Robots_8h.html" title=" " alt="" coords="642,572,789,599"/>
+<area shape="rect" id="node43" href="$TVMTrajectoryTaskGeneric_8h.html" title=" " alt="" coords="1166,319,1377,360"/>
+<area shape="rect" id="node49" href="$void__ptr_8h.html" title=" " alt="" coords="5,1020,140,1047"/>
+<area shape="rect" id="node50" href="https://jrl-umi3218.github.io/Tasks/doxygen/HEAD/Tasks.doxytag$QPTasks_8h.html.html" title=" " alt="" coords="1651,326,1779,353"/>
+<area shape="rect" id="node24" href="$include_2mc__tasks_2api_8h.html" title=" " alt="" coords="2418,497,2538,524"/>
+<area shape="rect" id="node25" href="$mc__rtc_2Configuration_8h.html" title=" " alt="" coords="2037,647,2207,673"/>
+<area shape="rect" id="node29" href="$StateBuilder_8h.html" title=" " alt="" coords="2121,497,2307,524"/>
+<area shape="rect" id="node30" href="$Logger_8h.html" title=" " alt="" coords="1735,572,1885,599"/>
+<area shape="rect" id="node31" href="$QPSolver_8h.html" title=" " alt="" coords="1782,497,1945,524"/>
+<area shape="rect" id="node32" href="$include_2mc__solver_2api_8h.html" title=" " alt="" coords="1959,572,2085,599"/>
+<area shape="rect" id="node42" title=" " alt="" coords="2331,497,2393,524"/>
+<area shape="rect" id="node26" href="$MessagePackBuilder_8h.html" title=" " alt="" coords="2020,796,2235,823"/>
+<area shape="rect" id="node27" href="$Gains_8h.html" title=" " alt="" coords="1997,871,2135,897"/>
+<area shape="rect" id="node28" href="$deprecated_8h.html" title=" " alt="" coords="1515,721,1670,748"/>
+<area shape="rect" id="node34" href="$mc__rbdyn_2Robot_8h.html" title=" " alt="" coords="481,647,621,673"/>
+<area shape="rect" id="node39" href="$shared_8h.html" title=" " alt="" coords="88,871,215,897"/>
+<area shape="rect" id="node40" href="$SignalSlot_8h.html" title=" " alt="" coords="697,647,843,673"/>
+<area shape="rect" id="node41" href="$iterators_8h.html" title=" " alt="" coords="591,796,728,823"/>
+<area shape="rect" id="node36" href="$mc__rbdyn_2Frame_8h.html" title=" " alt="" coords="291,796,433,823"/>
+<area shape="rect" id="node37" href="$include_2mc__rbdyn_2api_8h.html" title=" " alt="" coords="290,871,413,897"/>
+<area shape="rect" id="node38" href="$hat_8h.html" title=" " alt="" coords="895,871,1018,897"/>
+<area shape="rect" id="node44" href="$tasks__traits_8h.html" title=" " alt="" coords="957,721,1133,748"/>
+<area shape="rect" id="node45" href="$TVMQPSolver_8h.html" title=" " alt="" coords="1735,415,1927,442"/>
+<area shape="rect" id="node46" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$ControlProblem_8h.html.html" title=" " alt="" coords="1375,497,1541,524"/>
+<area shape="rect" id="node47" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$Proportional_8h.html.html" title=" " alt="" coords="1207,415,1453,442"/>
+<area shape="rect" id="node48" href="https://jrl-umi3218.github.io/tvm/doxygen/HEAD/TVM.doxytag$ProportionalDerivative_8h.html.html" title=" " alt="" coords="1477,408,1711,449"/>
 </map>

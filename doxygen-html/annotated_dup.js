@@ -95,11 +95,11 @@ var annotated_dup =
       ] ],
       [ "Base", "structmc__rbdyn_1_1Base.html", "structmc__rbdyn_1_1Base" ],
       [ "BodySensor", "structmc__rbdyn_1_1BodySensor.html", "structmc__rbdyn_1_1BodySensor" ],
-      [ "Collision", "structmc__rbdyn_1_1Collision.html", "structmc__rbdyn_1_1Collision" ],
       [ "CompoundJointConstraintDescription", "structmc__rbdyn_1_1CompoundJointConstraintDescription.html", "structmc__rbdyn_1_1CompoundJointConstraintDescription" ],
       [ "Contact", "structmc__rbdyn_1_1Contact.html", "structmc__rbdyn_1_1Contact" ],
       [ "CylindricalSurface", "structmc__rbdyn_1_1CylindricalSurface.html", "structmc__rbdyn_1_1CylindricalSurface" ],
       [ "Device", "structmc__rbdyn_1_1Device.html", "structmc__rbdyn_1_1Device" ],
+      [ "DistanceLimit", "structmc__rbdyn_1_1DistanceLimit.html", "structmc__rbdyn_1_1DistanceLimit" ],
       [ "Flexibility", "structmc__rbdyn_1_1Flexibility.html", "structmc__rbdyn_1_1Flexibility" ],
       [ "ForceSensor", "structmc__rbdyn_1_1ForceSensor.html", "structmc__rbdyn_1_1ForceSensor" ],
       [ "Frame", "structmc__rbdyn_1_1Frame.html", "structmc__rbdyn_1_1Frame" ],
@@ -360,12 +360,12 @@ var annotated_dup =
       [ "QPContactPtr", "structmc__solver_1_1QPContactPtr.html", "structmc__solver_1_1QPContactPtr" ],
       [ "QPContactPtrWPoints", "structmc__solver_1_1QPContactPtrWPoints.html", "structmc__solver_1_1QPContactPtrWPoints" ],
       [ "BoundedSpeedConstr", "structmc__solver_1_1BoundedSpeedConstr.html", "structmc__solver_1_1BoundedSpeedConstr" ],
-      [ "CollisionsConstraint", "structmc__solver_1_1CollisionsConstraint.html", "structmc__solver_1_1CollisionsConstraint" ],
       [ "CoMIncPlaneConstr", "structmc__solver_1_1CoMIncPlaneConstr.html", "structmc__solver_1_1CoMIncPlaneConstr" ],
       [ "CompoundJointConstraint", "structmc__solver_1_1CompoundJointConstraint.html", "structmc__solver_1_1CompoundJointConstraint" ],
       [ "ConstraintSet", "structmc__solver_1_1ConstraintSet.html", "structmc__solver_1_1ConstraintSet" ],
       [ "ConstraintSetLoader", "structmc__solver_1_1ConstraintSetLoader.html", null ],
       [ "ContactConstraint", "structmc__solver_1_1ContactConstraint.html", "structmc__solver_1_1ContactConstraint" ],
+      [ "DistanceConstraint", "structmc__solver_1_1DistanceConstraint.html", "structmc__solver_1_1DistanceConstraint" ],
       [ "DynamicsConstraint", "structmc__solver_1_1DynamicsConstraint.html", "structmc__solver_1_1DynamicsConstraint" ],
       [ "EqualityConstraintRobot", "structmc__solver_1_1EqualityConstraintRobot.html", "structmc__solver_1_1EqualityConstraintRobot" ],
       [ "EqualityConstraintLambda", "structmc__solver_1_1EqualityConstraintLambda.html", "structmc__solver_1_1EqualityConstraintLambda" ],
@@ -447,6 +447,7 @@ var annotated_dup =
       [ "CompoundJointFunction", "structmc__tvm_1_1CompoundJointFunction.html", "structmc__tvm_1_1CompoundJointFunction" ],
       [ "ContactFunction", "classmc__tvm_1_1ContactFunction.html", "classmc__tvm_1_1ContactFunction" ],
       [ "Convex", "structmc__tvm_1_1Convex.html", "structmc__tvm_1_1Convex" ],
+      [ "DistanceFunction", "classmc__tvm_1_1DistanceFunction.html", "classmc__tvm_1_1DistanceFunction" ],
       [ "DynamicFunction", "structmc__tvm_1_1DynamicFunction.html", "structmc__tvm_1_1DynamicFunction" ],
       [ "Frame", "structmc__tvm_1_1Frame.html", "structmc__tvm_1_1Frame" ],
       [ "FrameVelocity", "structmc__tvm_1_1FrameVelocity.html", "structmc__tvm_1_1FrameVelocity" ],
@@ -467,6 +468,7 @@ var annotated_dup =
     [ "std", "namespacestd.html", [
       [ "hash< mc_control::Contact >", "structstd_1_1hash_3_01mc__control_1_1Contact_01_4.html", "structstd_1_1hash_3_01mc__control_1_1Contact_01_4" ]
     ] ],
-    [ "Collision", "classCollision.html", null ],
+    [ "CollisionsConstraint", "classCollisionsConstraint.html", null ],
+    [ "DistanceLimit", "classDistanceLimit.html", null ],
     [ "Global", "classGlobal.html", null ]
 ];

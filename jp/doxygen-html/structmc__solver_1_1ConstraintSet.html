@@ -108,12 +108,12 @@ Inheritance diagram for mc_solver::ConstraintSet:</div>
 <div class="dyncontent">
 <div class="center"><img src="structmc__solver_1_1ConstraintSet__inherit__graph.png" border="0" usemap="#amc__solver_1_1ConstraintSet_inherit__map" alt="Inheritance graph"/></div>
 <map name="amc__solver_1_1ConstraintSet_inherit__map" id="amc__solver_1_1ConstraintSet_inherit__map">
-<area shape="rect" title="This class is a basis to wrap Constraint functions from Tasks. The aim of such wrappers should be two..." alt="" coords="5,136,191,163"/>
+<area shape="rect" title="This class is a basis to wrap Constraint functions from Tasks. The aim of such wrappers should be two..." alt="" coords="5,144,191,171"/>
 <area shape="rect" href="structmc__solver_1_1BoundedSpeedConstr.html" title=" " alt="" coords="239,5,475,32"/>
 <area shape="rect" href="structmc__solver_1_1CoMIncPlaneConstr.html" title=" " alt="" coords="246,56,469,83"/>
-<area shape="rect" href="structmc__solver_1_1CollisionsConstraint.html" title=" " alt="" coords="244,107,471,133"/>
-<area shape="rect" href="structmc__solver_1_1CompoundJointConstraint.html" title=" " alt="" coords="259,158,455,199"/>
-<area shape="rect" href="structmc__solver_1_1ContactConstraint.html" title=" " alt="" coords="250,224,465,251"/>
+<area shape="rect" href="structmc__solver_1_1CompoundJointConstraint.html" title=" " alt="" coords="259,107,455,149"/>
+<area shape="rect" href="structmc__solver_1_1ContactConstraint.html" title=" " alt="" coords="250,173,465,200"/>
+<area shape="rect" href="structmc__solver_1_1DistanceConstraint.html" title=" " alt="" coords="247,224,468,251"/>
 <area shape="rect" href="structmc__solver_1_1KinematicsConstraint.html" title=" " alt="" coords="239,275,476,301"/>
 <area shape="rect" href="structmc__solver_1_1DynamicsConstraint.html" title=" " alt="" coords="524,275,753,301"/>
 </map>
@@ -247,7 +247,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Should take care of the actual insertion into a concrete solver </p>
 
-<p>Implemented in <a class="el" href="structmc__solver_1_1DynamicsConstraint.html#aebe3a1c0ac228a8b688b95dfadf01cac">mc_solver::DynamicsConstraint</a>, <a class="el" href="structmc__solver_1_1ContactConstraint.html#accd5d499f2b4ff1bf588c04e4b520024">mc_solver::ContactConstraint</a>, <a class="el" href="structmc__solver_1_1CompoundJointConstraint.html#ad78058050bf35ad9b60fa5ae7ad5867b">mc_solver::CompoundJointConstraint</a>, <a class="el" href="structmc__solver_1_1CoMIncPlaneConstr.html#a8a5afbe1b5ffbf2ac0f3ff577a16a621">mc_solver::CoMIncPlaneConstr</a>, <a class="el" href="structmc__solver_1_1CollisionsConstraint.html#ac67b641bbf9753c95ae23a15d0462f94">mc_solver::CollisionsConstraint</a>, <a class="el" href="structmc__solver_1_1BoundedSpeedConstr.html#a3e0135e09a0ca044d4f50bbcec3fdcdc">mc_solver::BoundedSpeedConstr</a>, and <a class="el" href="structmc__solver_1_1KinematicsConstraint.html#a06616183807eb79abc5cf88ef2b02f97">mc_solver::KinematicsConstraint</a>.</p>
+<p>Implemented in <a class="el" href="structmc__solver_1_1DynamicsConstraint.html#aebe3a1c0ac228a8b688b95dfadf01cac">mc_solver::DynamicsConstraint</a>, <a class="el" href="structmc__solver_1_1DistanceConstraint.html#a7847889ae6288f7d2f16a299f581b9c7">mc_solver::DistanceConstraint</a>, <a class="el" href="structmc__solver_1_1ContactConstraint.html#accd5d499f2b4ff1bf588c04e4b520024">mc_solver::ContactConstraint</a>, <a class="el" href="structmc__solver_1_1CompoundJointConstraint.html#ad78058050bf35ad9b60fa5ae7ad5867b">mc_solver::CompoundJointConstraint</a>, <a class="el" href="structmc__solver_1_1CoMIncPlaneConstr.html#a8a5afbe1b5ffbf2ac0f3ff577a16a621">mc_solver::CoMIncPlaneConstr</a>, <a class="el" href="structmc__solver_1_1BoundedSpeedConstr.html#a3e0135e09a0ca044d4f50bbcec3fdcdc">mc_solver::BoundedSpeedConstr</a>, and <a class="el" href="structmc__solver_1_1KinematicsConstraint.html#a06616183807eb79abc5cf88ef2b02f97">mc_solver::KinematicsConstraint</a>.</p>
 
 </div>
 </div>
@@ -345,7 +345,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 <p>Should take care of the actual removal from a concrete solver </p>
 
-<p>Implemented in <a class="el" href="structmc__solver_1_1DynamicsConstraint.html#a8d3e0faeab3b3690a4a6c02c15dbc678">mc_solver::DynamicsConstraint</a>, <a class="el" href="structmc__solver_1_1ContactConstraint.html#a059aae518fa197d296c9dcb9c56521a5">mc_solver::ContactConstraint</a>, <a class="el" href="structmc__solver_1_1CompoundJointConstraint.html#a6e55cfaa8c320f257149ba9d51873bc4">mc_solver::CompoundJointConstraint</a>, <a class="el" href="structmc__solver_1_1CoMIncPlaneConstr.html#a25ccbb772eb4e9e1fe98490e2d4e461f">mc_solver::CoMIncPlaneConstr</a>, <a class="el" href="structmc__solver_1_1CollisionsConstraint.html#a1b4f2373157afc1f88ab43dad20be2b7">mc_solver::CollisionsConstraint</a>, <a class="el" href="structmc__solver_1_1BoundedSpeedConstr.html#a26c1996eb25ec71b97103c4773665afc">mc_solver::BoundedSpeedConstr</a>, and <a class="el" href="structmc__solver_1_1KinematicsConstraint.html#a3751b44937ce331f390feae67cae798c">mc_solver::KinematicsConstraint</a>.</p>
+<p>Implemented in <a class="el" href="structmc__solver_1_1DynamicsConstraint.html#a8d3e0faeab3b3690a4a6c02c15dbc678">mc_solver::DynamicsConstraint</a>, <a class="el" href="structmc__solver_1_1DistanceConstraint.html#ac76bba631065cd8f044de946faed100e">mc_solver::DistanceConstraint</a>, <a class="el" href="structmc__solver_1_1ContactConstraint.html#a059aae518fa197d296c9dcb9c56521a5">mc_solver::ContactConstraint</a>, <a class="el" href="structmc__solver_1_1CompoundJointConstraint.html#a6e55cfaa8c320f257149ba9d51873bc4">mc_solver::CompoundJointConstraint</a>, <a class="el" href="structmc__solver_1_1CoMIncPlaneConstr.html#a25ccbb772eb4e9e1fe98490e2d4e461f">mc_solver::CoMIncPlaneConstr</a>, <a class="el" href="structmc__solver_1_1BoundedSpeedConstr.html#a26c1996eb25ec71b97103c4773665afc">mc_solver::BoundedSpeedConstr</a>, and <a class="el" href="structmc__solver_1_1KinematicsConstraint.html#a3751b44937ce331f390feae67cae798c">mc_solver::KinematicsConstraint</a>.</p>
 
 </div>
 </div>
@@ -382,7 +382,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="structmc__solver_1_1CollisionsConstraint.html#a5501ba66e7d20f69eadd7bab17658307">mc_solver::CollisionsConstraint</a>.</p>
+<p>Reimplemented in <a class="el" href="structmc__solver_1_1DistanceConstraint.html#a78074da8416b17d39fe8d68f095f9c24">mc_solver::DistanceConstraint</a>.</p>
 
 </div>
 </div>

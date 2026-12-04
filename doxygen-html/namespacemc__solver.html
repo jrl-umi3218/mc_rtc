@@ -114,8 +114,6 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1BoundedSpeedConstr.html">BoundedSpeedConstr</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1CollisionsConstraint.html">CollisionsConstraint</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1CoMIncPlaneConstr.html">CoMIncPlaneConstr</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1CompoundJointConstraint.html">CompoundJointConstraint</a></td></tr>
@@ -126,6 +124,8 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1ConstraintSetLoader.html">ConstraintSetLoader</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1ContactConstraint.html">ContactConstraint</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1DistanceConstraint.html">DistanceConstraint</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmc__solver_1_1DynamicsConstraint.html">DynamicsConstraint</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -169,6 +169,8 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a9bee8938073738534964ce36f90d0aee"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__solver.html#a9bee8938073738534964ce36f90d0aee">deprecatedFlag</a> (const <a class="el" href="structmc__rtc_1_1Configuration.html">mc_rtc::Configuration</a> &amp;config, const char *source, const char *newKey, const char *oldKey)</td></tr>
+<tr class="separator:a9bee8938073738534964ce36f90d0aee"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a619a755cd27458e3c3e0203be40caf76"><td class="memItemLeft" align="right" valign="top">MC_RTC_diagnostic_push&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__solver.html#a619a755cd27458e3c3e0203be40caf76">MC_RTC_diagnostic_ignored</a> (GCC, &quot;-Wattributes&quot;) enum class <a class="el" href="include_2mc__solver_2api_8h.html#a1f670c9ef41bde54578a3afc8fd75445">MC_SOLVER_DLLAPI</a> FeedbackType</td></tr>
 <tr class="separator:a619a755cd27458e3c3e0203be40caf76"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a872e96c8071f94103eb253899e73347f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmc__solver_1_1TasksQPSolver.html">TasksQPSolver</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemc__solver.html#a872e96c8071f94103eb253899e73347f">tasks_solver</a> (<a class="el" href="structmc__solver_1_1QPSolver.html">QPSolver</a> &amp;solver) noexcept</td></tr>
@@ -224,6 +226,55 @@ Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
+<a id="a9bee8938073738534964ce36f90d0aee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bee8938073738534964ce36f90d0aee">&#9670;&nbsp;</a></span>deprecatedFlag()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool mc_solver::deprecatedFlag </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmc__rtc_1_1Configuration.html">mc_rtc::Configuration</a> &amp;&#160;</td>
+          <td class="paramname"><em>config</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>source</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>newKey</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>oldKey</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Reads a boolean flag from <code>config</code>, preferring <code>newKey</code> and falling back on the deprecated <code>oldKey</code> (logged under <code>source</code>) </p>
+
+</div>
+</div>
 <a id="a619a755cd27458e3c3e0203be40caf76"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a619a755cd27458e3c3e0203be40caf76">&#9670;&nbsp;</a></span>MC_RTC_diagnostic_ignored()</h2>
 

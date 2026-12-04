@@ -380,7 +380,7 @@
 <ul>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1ContactConstraint" target="blank_"><code>mc_solver::ContactConstraint</code></a>: このコントローラーには、必ず接触面制約条件を設定する必要があります。ただし、接触面セットが空でも構いません。</li>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1KinematicsConstraint" target="blank_"><code>mc_solver::KinematicsConstraint</code></a>: ジョイントの可動範囲に関する制約条件</li>
-  <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1CollisionsConstraint" target="blank_"><code>mc_solver::CollisionsConstraint</code></a>: 自己衝突回避に関する制約条件</li>
+  <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1DistanceConstraint" target="blank_"><code>mc_solver::DistanceConstraint</code></a>: 自己衝突回避に関する制約条件</li>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1CompoundJointConstraint" target="blank_"><code>mc_solver::CompoundJointConstraint</code></a>: 複合関節（ある関節の可動範囲が別の関節の値によって決まる関節）の関節可動範囲を処理します。</li>
 </ul>
 
@@ -408,7 +408,7 @@
 <ul>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1ContactConstraint" target="blank_"><code>mc_solver::ContactConstraint</code></a>: 左右の足の裏と地面の環境との間に接触面を追加します。</li>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1DynamicsConstraint" target="blank_"><code>mc_solver::DynamicsConstraint</code></a>: この制約条件を使用すると、<a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1KinematicsConstraint" target="blank_"><code>mc_solver::KinematicsConstraint</code></a>で指定された関節可動範囲の制約条件に加え、関節のトルクと摩擦円錐の計算が可能となります。</li>
-  <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1CollisionsConstraint" target="blank_"><code>mc_solver::CollisionsConstraint</code></a>: 自己衝突回避に関する制約条件</li>
+  <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1DistanceConstraint" target="blank_"><code>mc_solver::DistanceConstraint</code></a>: 自己衝突回避に関する制約条件</li>
   <li><a href="/mc_rtc/jp/doxygen.html#structmc__solver_1_1CompoundJointConstraint" target="blank_"><code>mc_solver::CompoundJointConstraint</code></a>: 複合関節（ある関節の可動範囲が別の関節の値によって決まる関節）の関節可動範囲を処理します。</li>
 </ul>
 
@@ -453,7 +453,7 @@
   <span class="na">constraints</span><span class="pi">:</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">dynamics</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">contact</span>
-  <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">collision</span>
+  <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">distanceLimit</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">compoundJoint</span>
   <span class="na">tasks</span><span class="pi">:</span>
   <span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">com</span>

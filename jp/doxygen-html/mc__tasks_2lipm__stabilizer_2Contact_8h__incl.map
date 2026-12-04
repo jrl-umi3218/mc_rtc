@@ -1,52 +1,52 @@
 <map id="include/mc_tasks/lipm_stabilizer/Contact.h" name="include/mc_tasks/lipm_stabilizer/Contact.h">
-<area shape="rect" id="node1" title=" " alt="" coords="2051,5,2219,47"/>
-<area shape="rect" id="node2" href="$mc__rbdyn_2Robot_8h.html" title=" " alt="" coords="2065,95,2205,121"/>
-<area shape="rect" id="node8" href="$logging_8h.html" title=" " alt="" coords="717,647,848,673"/>
-<area shape="rect" id="node11" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/SpaceVecAlg.doxytag$SpaceVecAlg.html.html" title=" " alt="" coords="1468,796,1660,823"/>
-<area shape="rect" id="node19" title=" " alt="" coords="2345,497,2469,524"/>
-<area shape="rect" id="node25" href="$mc__rtc_2Configuration_8h.html" title=" " alt="" coords="895,497,1065,524"/>
-<area shape="rect" id="node49" href="$include_2mc__tasks_2api_8h.html" title=" " alt="" coords="2683,95,2837,121"/>
-<area shape="rect" id="node50" title=" " alt="" coords="2862,95,2925,121"/>
-<area shape="rect" id="node3" href="$RobotData_8h.html" title=" " alt="" coords="1676,169,1847,196"/>
-<area shape="rect" id="node4" href="$generic__gripper_8h.html" title=" " alt="" coords="1444,244,1591,285"/>
-<area shape="rect" id="node5" href="$RobotModule_8h.html" title=" " alt="" coords="1545,333,1733,360"/>
-<area shape="rect" id="node13" title=" " alt="" coords="1932,945,2009,972"/>
-<area shape="rect" id="node14" href="$mc__tvm_2fwd_8h.html" title=" " alt="" coords="1601,871,1658,897"/>
-<area shape="rect" id="node21" title=" " alt="" coords="1665,572,1740,599"/>
-<area shape="rect" id="node41" href="$mc__rbdyn_2RobotFrame_8h.html" title=" " alt="" coords="2733,251,2915,278"/>
-<area shape="rect" id="node43" href="$Surface_8h.html" title=" " alt="" coords="2507,572,2658,599"/>
-<area shape="rect" id="node44" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBodyConfig_8h.html.html" title=" " alt="" coords="2504,647,2693,673"/>
-<area shape="rect" id="node45" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBody_8h.html.html" title=" " alt="" coords="1871,169,2017,196"/>
-<area shape="rect" id="node46" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBodyGraph_8h.html.html" title=" " alt="" coords="2041,169,2228,196"/>
-<area shape="rect" id="node47" title=" " alt="" coords="2253,169,2377,196"/>
-<area shape="rect" id="node48" title=" " alt="" coords="2401,169,2557,196"/>
-<area shape="rect" id="node6" href="$BodySensor_8h.html" title=" " alt="" coords="2240,415,2419,442"/>
-<area shape="rect" id="node23" title=" " alt="" coords="1966,647,2029,673"/>
-<area shape="rect" id="node37" href="$Flexibility_8h.html" title=" " alt="" coords="1851,415,2016,442"/>
-<area shape="rect" id="node38" href="$ForceSensor_8h.html" title=" " alt="" coords="1646,415,1826,442"/>
-<area shape="rect" id="node39" href="$JointSensor_8h.html" title=" " alt="" coords="2041,415,2215,442"/>
-<area shape="rect" id="node40" href="$Springs_8h.html" title=" " alt="" coords="2170,497,2321,524"/>
-<area shape="rect" id="node22" title=" " alt="" coords="1883,647,1941,673"/>
-<area shape="rect" id="node31" title=" " alt="" coords="171,647,221,673"/>
-<area shape="rect" id="node7" href="$deprecated_8h.html" title=" " alt="" coords="1436,572,1591,599"/>
-<area shape="rect" id="node20" href="$Collision_8h.html" title=" " alt="" coords="1834,497,1993,524"/>
-<area shape="rect" id="node24" href="$CompoundJointConstraintDescription_8h.html" title=" " alt="" coords="1163,408,1419,449"/>
-<area shape="rect" id="node9" href="$utils__api_8h.html" title=" " alt="" coords="1102,721,1239,748"/>
-<area shape="rect" id="node10" href="$fmt__formatters_8h.html" title=" " alt="" coords="896,721,1077,748"/>
-<area shape="rect" id="node15" title=" " alt="" coords="256,721,387,748"/>
-<area shape="rect" id="node16" title=" " alt="" coords="411,721,543,748"/>
-<area shape="rect" id="node17" title=" " alt="" coords="567,721,689,748"/>
-<area shape="rect" id="node18" title=" " alt="" coords="713,721,871,748"/>
-<area shape="rect" id="node12" href="$mc__rbdyn_2fwd_8h.html" title=" " alt="" coords="1942,871,1999,897"/>
-<area shape="rect" id="node28" title=" " alt="" coords="1366,721,1458,748"/>
-<area shape="rect" id="node26" href="$MessagePackBuilder_8h.html" title=" " alt="" coords="550,572,765,599"/>
-<area shape="rect" id="node27" href="$Gains_8h.html" title=" " alt="" coords="1236,647,1375,673"/>
-<area shape="rect" id="node29" title=" " alt="" coords="296,647,352,673"/>
-<area shape="rect" id="node30" title=" " alt="" coords="377,647,463,673"/>
-<area shape="rect" id="node32" title=" " alt="" coords="488,647,531,673"/>
-<area shape="rect" id="node33" title=" " alt="" coords="555,647,623,673"/>
-<area shape="rect" id="node34" href="$rpy__utils_8h.html" title=" " alt="" coords="789,572,947,599"/>
-<area shape="rect" id="node35" title=" " alt="" coords="1023,572,1121,599"/>
-<area shape="rect" id="node36" title=" " alt="" coords="1145,572,1260,599"/>
-<area shape="rect" id="node42" href="$mc__rbdyn_2Frame_8h.html" title=" " alt="" coords="2105,721,2247,748"/>
+<area shape="rect" id="node1" title=" " alt="" coords="2903,5,3071,47"/>
+<area shape="rect" id="node2" href="$mc__rbdyn_2Robot_8h.html" title=" " alt="" coords="1192,95,1332,121"/>
+<area shape="rect" id="node8" href="$logging_8h.html" title=" " alt="" coords="2581,647,2711,673"/>
+<area shape="rect" id="node11" href="https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/SpaceVecAlg.doxytag$SpaceVecAlg.html.html" title=" " alt="" coords="1771,796,1963,823"/>
+<area shape="rect" id="node19" title=" " alt="" coords="2521,497,2645,524"/>
+<area shape="rect" id="node22" href="$mc__rtc_2Configuration_8h.html" title=" " alt="" coords="1692,497,1861,524"/>
+<area shape="rect" id="node49" href="$include_2mc__tasks_2api_8h.html" title=" " alt="" coords="3245,95,3399,121"/>
+<area shape="rect" id="node50" title=" " alt="" coords="3424,95,3487,121"/>
+<area shape="rect" id="node3" href="$RobotData_8h.html" title=" " alt="" coords="1177,169,1347,196"/>
+<area shape="rect" id="node4" href="$generic__gripper_8h.html" title=" " alt="" coords="778,244,925,285"/>
+<area shape="rect" id="node5" href="$RobotModule_8h.html" title=" " alt="" coords="1385,333,1573,360"/>
+<area shape="rect" id="node7" href="$deprecated_8h.html" title=" " alt="" coords="2491,572,2646,599"/>
+<area shape="rect" id="node13" title=" " alt="" coords="1681,945,1758,972"/>
+<area shape="rect" id="node14" href="$mc__tvm_2fwd_8h.html" title=" " alt="" coords="1839,871,1896,897"/>
+<area shape="rect" id="node34" title=" " alt="" coords="2734,572,2809,599"/>
+<area shape="rect" id="node41" href="$mc__rbdyn_2RobotFrame_8h.html" title=" " alt="" coords="385,251,566,278"/>
+<area shape="rect" id="node43" href="$Surface_8h.html" title=" " alt="" coords="516,572,667,599"/>
+<area shape="rect" id="node44" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBodyConfig_8h.html.html" title=" " alt="" coords="481,647,670,673"/>
+<area shape="rect" id="node45" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBody_8h.html.html" title=" " alt="" coords="1517,169,1663,196"/>
+<area shape="rect" id="node46" href="https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/RBDyn.doxytag$MultiBodyGraph_8h.html.html" title=" " alt="" coords="1687,169,1874,196"/>
+<area shape="rect" id="node47" title=" " alt="" coords="5,169,129,196"/>
+<area shape="rect" id="node48" title=" " alt="" coords="153,169,309,196"/>
+<area shape="rect" id="node6" href="$BodySensor_8h.html" title=" " alt="" coords="2417,415,2595,442"/>
+<area shape="rect" id="node32" title=" " alt="" coords="1121,647,1184,673"/>
+<area shape="rect" id="node37" href="$Flexibility_8h.html" title=" " alt="" coords="1094,415,1259,442"/>
+<area shape="rect" id="node38" href="$ForceSensor_8h.html" title=" " alt="" coords="1988,415,2168,442"/>
+<area shape="rect" id="node39" href="$JointSensor_8h.html" title=" " alt="" coords="844,415,1019,442"/>
+<area shape="rect" id="node40" href="$Springs_8h.html" title=" " alt="" coords="965,497,1116,524"/>
+<area shape="rect" id="node28" title=" " alt="" coords="1401,647,1451,673"/>
+<area shape="rect" id="node30" title=" " alt="" coords="1030,647,1089,673"/>
+<area shape="rect" id="node20" href="$Collision_8h.html" title=" " alt="" coords="2112,497,2271,524"/>
+<area shape="rect" id="node21" href="$CompoundJointConstraintDescription_8h.html" title=" " alt="" coords="1385,408,1641,449"/>
+<area shape="rect" id="node9" href="$utils__api_8h.html" title=" " alt="" coords="2136,721,2273,748"/>
+<area shape="rect" id="node10" href="$fmt__formatters_8h.html" title=" " alt="" coords="2989,721,3170,748"/>
+<area shape="rect" id="node15" title=" " alt="" coords="2349,721,2479,748"/>
+<area shape="rect" id="node16" title=" " alt="" coords="2504,721,2636,748"/>
+<area shape="rect" id="node17" title=" " alt="" coords="2660,721,2781,748"/>
+<area shape="rect" id="node18" title=" " alt="" coords="2805,721,2964,748"/>
+<area shape="rect" id="node12" href="$mc__rbdyn_2fwd_8h.html" title=" " alt="" coords="1757,871,1815,897"/>
+<area shape="rect" id="node25" title=" " alt="" coords="1569,721,1661,748"/>
+<area shape="rect" id="node23" href="$MessagePackBuilder_8h.html" title=" " alt="" coords="1764,572,1979,599"/>
+<area shape="rect" id="node24" href="$Gains_8h.html" title=" " alt="" coords="1493,647,1631,673"/>
+<area shape="rect" id="node26" title=" " alt="" coords="1875,647,1931,673"/>
+<area shape="rect" id="node27" title=" " alt="" coords="1956,647,2043,673"/>
+<area shape="rect" id="node29" title=" " alt="" coords="2067,647,2110,673"/>
+<area shape="rect" id="node31" title=" " alt="" coords="2135,647,2203,673"/>
+<area shape="rect" id="node33" href="$rpy__utils_8h.html" title=" " alt="" coords="2207,572,2365,599"/>
+<area shape="rect" id="node35" title=" " alt="" coords="1503,572,1600,599"/>
+<area shape="rect" id="node36" title=" " alt="" coords="1625,572,1739,599"/>
+<area shape="rect" id="node42" href="$mc__rbdyn_2Frame_8h.html" title=" " alt="" coords="1351,721,1493,748"/>
 </map>

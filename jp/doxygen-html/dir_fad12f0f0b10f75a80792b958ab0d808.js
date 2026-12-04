@@ -5,9 +5,7 @@ var dir_fad12f0f0b10f75a80792b958ab0d808 =
     [ "BoundedSpeedConstr.h", "BoundedSpeedConstr_8h.html", [
       [ "BoundedSpeedConstr", "structmc__solver_1_1BoundedSpeedConstr.html", "structmc__solver_1_1BoundedSpeedConstr" ]
     ] ],
-    [ "CollisionsConstraint.h", "CollisionsConstraint_8h.html", [
-      [ "CollisionsConstraint", "structmc__solver_1_1CollisionsConstraint.html", "structmc__solver_1_1CollisionsConstraint" ]
-    ] ],
+    [ "CollisionsConstraint.h", "CollisionsConstraint_8h.html", null ],
     [ "CoMIncPlaneConstr.h", "CoMIncPlaneConstr_8h.html", [
       [ "CoMIncPlaneConstr", "structmc__solver_1_1CoMIncPlaneConstr.html", "structmc__solver_1_1CoMIncPlaneConstr" ]
     ] ],
@@ -19,6 +17,9 @@ var dir_fad12f0f0b10f75a80792b958ab0d808 =
     [ "ContactConstraint.h", "ContactConstraint_8h.html", [
       [ "ContactConstraint", "structmc__solver_1_1ContactConstraint.html", "structmc__solver_1_1ContactConstraint" ]
     ] ],
+    [ "DistanceConstraint.h", "DistanceConstraint_8h.html", [
+      [ "DistanceConstraint", "structmc__solver_1_1DistanceConstraint.html", "structmc__solver_1_1DistanceConstraint" ]
+    ] ],
     [ "DynamicsConstraint.h", "DynamicsConstraint_8h.html", [
       [ "DynamicsConstraint", "structmc__solver_1_1DynamicsConstraint.html", "structmc__solver_1_1DynamicsConstraint" ]
     ] ],
@@ -28,10 +29,7 @@ var dir_fad12f0f0b10f75a80792b958ab0d808 =
       [ "EqualityConstraintLambda", "structmc__solver_1_1EqualityConstraintLambda.html", "structmc__solver_1_1EqualityConstraintLambda" ],
       [ "EqualityConstraintForce", "structmc__solver_1_1EqualityConstraintForce.html", "structmc__solver_1_1EqualityConstraintForce" ]
     ] ],
-    [ "GenericLoader.h", "GenericLoader_8h.html", [
-      [ "GenericLoader", "structmc__solver_1_1GenericLoader.html", "structmc__solver_1_1GenericLoader" ],
-      [ "Handle", "structmc__solver_1_1GenericLoader_1_1Handle.html", "structmc__solver_1_1GenericLoader_1_1Handle" ]
-    ] ],
+    [ "GenericLoader.h", "GenericLoader_8h.html", "GenericLoader_8h" ],
     [ "GenInequalityConstraint.h", "GenInequalityConstraint_8h.html", [
       [ "GenInequalityConstraint", "structmc__solver_1_1utils_1_1GenInequalityConstraint.html", "structmc__solver_1_1utils_1_1GenInequalityConstraint" ],
       [ "GenInequalityConstraintRobot", "structmc__solver_1_1GenInequalityConstraintRobot.html", "structmc__solver_1_1GenInequalityConstraintRobot" ],

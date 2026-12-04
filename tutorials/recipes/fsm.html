@@ -374,7 +374,7 @@
 <li class="toc-entry toc-h3"><a href="#fsm-controller-specificities">FSM controller specificities</a>
 <ul>
 <li class="toc-entry toc-h4"><a href="#contacts">Contacts</a></li>
-<li class="toc-entry toc-h4"><a href="#collisions">Collisions</a></li>
+<li class="toc-entry toc-h4"><a href="#distance-limits">Distance limits</a></li>
 <li class="toc-entry toc-h4"><a href="#posture-tasks">Posture tasks</a></li>
 </ul>
 </li>
@@ -782,21 +782,23 @@
 <span class="kt">void</span> <span class="nf">removeContact</span><span class="p">(</span><span class="k">const</span> <span class="n">Contact</span> <span class="o">&amp;</span><span class="p">);</span>
 </code></pre></div></div>
 
-<h4 id="collisions">Collisions</h4>
+<h4 id="distance-limits">Distance limits</h4>
 
-<p>To add/remove collisions, simply call:</p>
+<p>To add/remove distance limits, simply call:</p>
 
-<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">addCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
-                   <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">Collision</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">collisions</span><span class="p">);</span>
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">void</span> <span class="nf">addDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
+                       <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">DistanceLimit</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">limits</span><span class="p">);</span>
 
-<span class="kt">void</span> <span class="nf">removeCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
-                   <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">Collision</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">collisions</span><span class="p">);</span>
+<span class="kt">void</span> <span class="nf">removeDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">,</span>
+                          <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">DistanceLimit</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="n">limits</span><span class="p">);</span>
 
-<span class="c1">// Remove all collisions between r1 and r2</span>
-<span class="kt">void</span> <span class="nf">removeCollisions</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">);</span>
+<span class="c1">// Remove all distance limits between r1 and r2</span>
+<span class="kt">void</span> <span class="nf">removeDistanceLimits</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r1</span><span class="p">,</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r2</span><span class="p">);</span>
 </code></pre></div></div>
 
-<p>The FSM will create and add the necessary collision constraints if necessary.</p>
+<p><code class="language-plaintext highlighter-rouge">addCollisions</code>/<code class="language-plaintext highlighter-rouge">removeCollisions</code> are kept as deprecated aliases for the above.</p>
+
+<p>The FSM will create and add the necessary distance constraints if necessary.</p>
 
 <h4 id="posture-tasks">Posture tasks</h4>
 
@@ -842,7 +844,7 @@
 
 <ul>
   <li><code class="language-plaintext highlighter-rouge">constraints</code>: array of constraints, each object is a JSON representation of a <code class="language-plaintext highlighter-rouge">mc_solver::ConstraintSet</code> object as specified by the JSON schemas;</li>
-  <li><code class="language-plaintext highlighter-rouge">collisions</code>: array of collision constraints following the <code class="language-plaintext highlighter-rouge">mc_solver::CollisionConstraint</code> sJSON schema;</li>
+  <li><code class="language-plaintext highlighter-rouge">distanceConstraints</code>: array of distance constraints following the <code class="language-plaintext highlighter-rouge">mc_solver::DistanceConstraint</code>/<code class="language-plaintext highlighter-rouge">mc_solver::CollisionsConstraint</code> JSON schemas (<code class="language-plaintext highlighter-rouge">collisions</code> is kept as a deprecated alias);</li>
   <li><code class="language-plaintext highlighter-rouge">contacts</code>: array of initial contacts;</li>
 </ul>
 

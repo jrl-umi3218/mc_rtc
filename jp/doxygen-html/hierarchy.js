@@ -31,8 +31,7 @@ var hierarchy =
     [ "mc_rtc::gui::details::CheckReturnType< GetT, T, Args... >", "structmc__rtc_1_1gui_1_1details_1_1CheckReturnType_3_01GetT_00_01T_00_01Args_8_8_8_01_4.html", null ],
     [ "mc_rtc::schema::details::Choices< HasChoices >", "structmc__rtc_1_1schema_1_1details_1_1Choices.html", null ],
     [ "mc_rtc::schema::details::Choices< false >", "structmc__rtc_1_1schema_1_1details_1_1Choices_3_01false_01_4.html", null ],
-    [ "Collision", "classCollision.html", null ],
-    [ "mc_rbdyn::Collision", "structmc__rbdyn_1_1Collision.html", null ],
+    [ "CollisionsConstraint", "classCollisionsConstraint.html", null ],
     [ "mc_rtc::gui::Color", "structmc__rtc_1_1gui_1_1Color.html", null ],
     [ "mc_control::CompletionCriteria", "structmc__control_1_1CompletionCriteria.html", null ],
     [ "mc_rbdyn::CompoundJointConstraintDescription", "structmc__rbdyn_1_1CompoundJointConstraintDescription.html", null ],
@@ -117,9 +116,9 @@ var hierarchy =
     [ "mc_solver::ConstraintSet", "structmc__solver_1_1ConstraintSet.html", [
       [ "mc_solver::BoundedSpeedConstr", "structmc__solver_1_1BoundedSpeedConstr.html", null ],
       [ "mc_solver::CoMIncPlaneConstr", "structmc__solver_1_1CoMIncPlaneConstr.html", null ],
-      [ "mc_solver::CollisionsConstraint", "structmc__solver_1_1CollisionsConstraint.html", null ],
       [ "mc_solver::CompoundJointConstraint", "structmc__solver_1_1CompoundJointConstraint.html", null ],
       [ "mc_solver::ContactConstraint", "structmc__solver_1_1ContactConstraint.html", null ],
+      [ "mc_solver::DistanceConstraint", "structmc__solver_1_1DistanceConstraint.html", null ],
       [ "mc_solver::KinematicsConstraint", "structmc__solver_1_1KinematicsConstraint.html", [
         [ "mc_solver::DynamicsConstraint", "structmc__solver_1_1DynamicsConstraint.html", null ]
       ] ]
@@ -159,6 +158,8 @@ var hierarchy =
       [ "mc_rbdyn::BodySensor", "structmc__rbdyn_1_1BodySensor.html", null ],
       [ "mc_rbdyn::ForceSensor", "structmc__rbdyn_1_1ForceSensor.html", null ]
     ] ],
+    [ "DistanceLimit", "classDistanceLimit.html", null ],
+    [ "mc_rbdyn::DistanceLimit", "structmc__rbdyn_1_1DistanceLimit.html", null ],
     [ "mc_rtc::gui::Element", "structmc__rtc_1_1gui_1_1Element.html", [
       [ "mc_rtc::gui::CallbackElement< Element, Callback >", "structmc__rtc_1_1gui_1_1CallbackElement.html", [
         [ "mc_rtc::gui::VoidCallbackElement< Element, Callback >", "structmc__rtc_1_1gui_1_1VoidCallbackElement.html", [
@@ -330,6 +331,7 @@ var hierarchy =
               [ "mc_tvm::CoMInConvexFunction", "structmc__tvm_1_1CoMInConvexFunction.html", null ],
               [ "mc_tvm::CollisionFunction", "classmc__tvm_1_1CollisionFunction.html", null ],
               [ "mc_tvm::ContactFunction", "classmc__tvm_1_1ContactFunction.html", null ],
+              [ "mc_tvm::DistanceFunction", "classmc__tvm_1_1DistanceFunction.html", null ],
               [ "mc_tvm::FrameVelocity", "structmc__tvm_1_1FrameVelocity.html", null ],
               [ "mc_tvm::GazeFunction", "structmc__tvm_1_1GazeFunction.html", null ],
               [ "mc_tvm::JointsSelectorFunction", "classmc__tvm_1_1JointsSelectorFunction.html", null ],
@@ -503,6 +505,7 @@ var hierarchy =
     ] ],
     [ "mc_rtc::gui::details::NotAGetter", "structmc__rtc_1_1gui_1_1details_1_1NotAGetter.html", null ],
     [ "mc_tvm::CollisionFunction::ObjectData", "structmc__tvm_1_1CollisionFunction_1_1ObjectData.html", null ],
+    [ "mc_tvm::DistanceFunction::ObjectData", "structmc__tvm_1_1DistanceFunction_1_1ObjectData.html", null ],
     [ "mc_rtc::ObjectLoader< T >::ObjectDeleter", "structmc__rtc_1_1ObjectLoader_1_1ObjectDeleter.html", null ],
     [ "mc_observers::Observer", "structmc__observers_1_1Observer.html", [
       [ "mc_observers::BodySensorObserver", "structmc__observers_1_1BodySensorObserver.html", null ],
@@ -638,9 +641,9 @@ var hierarchy =
       [ "mc_rtc::shared< T, BaseT >", "structmc__rtc_1_1shared.html", null ]
     ] ],
     [ "std::unique_ptr", null, [
-      [ "mc_rtc::unique_ptr< mc_solver::CollisionsConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
       [ "mc_rtc::unique_ptr< mc_solver::ContactConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
       [ "mc_rtc::unique_ptr< mc_solver::CompoundJointConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
+      [ "mc_rtc::unique_ptr< mc_solver::DistanceConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
       [ "mc_rtc::unique_ptr< mc_solver::KinematicsConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
       [ "mc_rtc::unique_ptr< mc_solver::DynamicsConstraint >", "classmc__rtc_1_1unique__ptr.html", null ],
       [ "mc_rtc::unique_ptr< T, Deleter >", "classmc__rtc_1_1unique__ptr.html", null ]
