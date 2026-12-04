@@ -65,17 +65,20 @@ public:
       g.addConvex(fmt::format("object{}", i), b, std::make_shared<sch::S_Sphere>(1.0));
     }
     // Check the wildcard adding
-    addCollisions("jvrc1", "ground", {{"R_WRIST_Y_S", "object*", iDist, sDist, 0}});
+    addDistanceLimits("jvrc1", "ground", {{"R_WRIST_Y_S", "object*", iDist, sDist, 0}});
     for(size_t i = 0; i < 10; ++i)
     {
-      BOOST_REQUIRE(hasCollision("jvrc1", "ground", "R_WRIST_Y_S", fmt::format("object{}", i)));
+      BOOST_REQUIRE(hasDistanceLimit("jvrc1", "ground", "R_WRIST_Y_S", fmt::format("object{}", i)));
     }
+    // Check the mc_rbdyn::DistanceLimit overload of hasDistanceLimit
+    BOOST_REQUIRE(hasDistanceLimit("jvrc1", "ground", {"R_WRIST_Y_S", "object0", iDist, sDist, 0}));
     // Check the wildcard removing
-    removeCollisions("jvrc1", "ground", {{"R_WRIST_Y_S", "object*", iDist, sDist, 0}});
+    removeDistanceLimits("jvrc1", "ground", {{"R_WRIST_Y_S", "object*", iDist, sDist, 0}});
     for(size_t i = 0; i < 10; ++i)
     {
-      BOOST_REQUIRE(!hasCollision("jvrc1", "ground", "R_WRIST_Y_S", fmt::format("object{}", i)));
+      BOOST_REQUIRE(!hasDistanceLimit("jvrc1", "ground", "R_WRIST_Y_S", fmt::format("object{}", i)));
     }
+    BOOST_REQUIRE(!hasDistanceLimit("jvrc1", "ground", {"R_WRIST_Y_S", "object0", iDist, sDist, 0}));
 
     solver().addConstraintSet(contactConstraint);
     solver().addConstraintSet(kinematicsConstraint);
@@ -83,8 +86,8 @@ public:
     solver().addTask(postureTask);
     addContact({"jvrc1", "ground", "LeftFoot", "AllGround"});
     addContact({"jvrc1", "ground", "RightFoot", "AllGround"});
-    addCollisions("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0}});
-    BOOST_REQUIRE(hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+    addDistanceLimits("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0}});
+    BOOST_REQUIRE(hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
     mc_rtc::log::success("Created TestCollisionController");
   }
 
@@ -96,27 +99,27 @@ public:
     if(nrIter == 500)
     {
       resetBox();
-      removeCollisions("jvrc1", "box");
-      BOOST_REQUIRE(!hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      removeDistanceLimits("jvrc1", "box");
+      BOOST_REQUIRE(!hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
       std::vector<std::string> arm_joints = {"R_SHOULDER_P", "R_SHOULDER_R", "R_SHOULDER_Y", "R_ELBOW_P",
                                              "R_ELBOW_Y",    "R_WRIST_R",    "R_WRIST_Y"};
-      addCollisions("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, arm_joints}});
-      BOOST_REQUIRE(hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      addDistanceLimits("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, arm_joints}});
+      BOOST_REQUIRE(hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
     }
     if(nrIter == 1000)
     {
       resetBox();
-      removeCollisions("jvrc1", "box");
-      BOOST_REQUIRE(!hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      removeDistanceLimits("jvrc1", "box");
+      BOOST_REQUIRE(!hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
       std::vector<std::string> arm_joints = {"R_SHOULDER_P"};
-      addCollisions("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, arm_joints}});
-      BOOST_REQUIRE(hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      addDistanceLimits("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, arm_joints}});
+      BOOST_REQUIRE(hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
     }
     if(nrIter == 1500)
     {
       resetBox();
-      removeCollisions("jvrc1", "box");
-      BOOST_REQUIRE(!hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      removeDistanceLimits("jvrc1", "box");
+      BOOST_REQUIRE(!hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
       std::vector<std::string> arm_joints = {"R_SHOULDER_P", "R_SHOULDER_R", "R_SHOULDER_Y", "R_ELBOW_P",
                                              "R_ELBOW_Y",    "R_WRIST_R",    "R_WRIST_Y"};
       std::vector<std::string> selected_joints = {"Root"};
@@ -124,8 +127,8 @@ public:
       {
         if(std::find(arm_joints.begin(), arm_joints.end(), j) != arm_joints.end()) { selected_joints.push_back(j); }
       }
-      addCollisions("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, selected_joints}});
-      BOOST_REQUIRE(hasCollision("jvrc1", "box", "R_WRIST_Y_S", "box"));
+      addDistanceLimits("jvrc1", "box", {{"R_WRIST_Y_S", "box", iDist, sDist, 0, selected_joints}});
+      BOOST_REQUIRE(hasDistanceLimit("jvrc1", "box", "R_WRIST_Y_S", "box"));
     }
     return ret;
   }
