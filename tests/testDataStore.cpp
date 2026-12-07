@@ -362,16 +362,20 @@ template<>
 struct aligned_allocator<Overloaded> : public std::allocator<Overloaded>
 {
   static bool used;
-  Overloaded * allocate(size_t n, const void * hint = nullptr)
+  Overloaded * allocate(size_t n, const void * /*hint*/ = nullptr)
   {
     used = true;
+#if __cplusplus >= 202002L
+    return std::allocator<Overloaded>::allocate(n);
+#else
     return std::allocator<Overloaded>::allocate(n, hint);
+#endif
   }
 
   void deallocate(Overloaded * p, std::size_t n)
   {
     used = false;
-    return std::allocator<Overloaded>::deallocate(p, n);
+    std::allocator<Overloaded>::deallocate(p, n);
   }
 };
 

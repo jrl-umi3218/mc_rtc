@@ -3,9 +3,22 @@
  */
 
 #pragma once
+
+// Prevents a false positive in GCC
+// see https://github.com/fmtlib/fmt/issues/3481
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Warray-bounds"
+#  pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
+
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 #include <fmt/ranges.h>
+
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic pop
+#endif
 
 #include <SpaceVecAlg/SpaceVecAlg>
 #include <filesystem>

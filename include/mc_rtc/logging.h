@@ -6,11 +6,22 @@
 
 #include <mc_rtc/utils_api.h>
 
-#include <mc_rtc/fmt_formatters.h>
+// Prevents a false positive in GCC
+// see https://github.com/fmtlib/fmt/issues/3481
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Warray-bounds"
+#  pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
 
+#include <mc_rtc/fmt_formatters.h>
 #include <spdlog/fmt/fmt.h>
 #include <spdlog/fmt/ostr.h>
 #include <spdlog/logger.h>
+
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic pop
+#endif
 
 #define BOOST_STACKTRACE_LINK
 #include <boost/stacktrace.hpp>

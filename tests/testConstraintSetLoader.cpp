@@ -51,7 +51,7 @@ struct ConstraintTester
 template<>
 struct ConstraintTester<mc_solver::BoundedSpeedConstr>
 {
-  ConstraintTester<mc_solver::BoundedSpeedConstr>()
+  ConstraintTester()
   {
     for(int i = 0; i < 3; ++i)
     {
