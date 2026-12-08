@@ -378,6 +378,7 @@
           "gepetto"
         ],
         "mc-rtc-nix": "mc-rtc-nix",
+        "sch-core": "sch-core",
         "systems": [
           "mc-rtc-nix",
           "systems"
@@ -401,6 +402,26 @@
       "original": {
         "owner": "ros",
         "repo": "rosdistro",
+        "type": "github"
+      }
+    },
+    "sch-core": {
+      "inputs": {
+        "mc-rtc-nix": [
+          "mc-rtc-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796650518,
+        "narHash": "sha256-DKL16fU/EyadGjb1B7Z0P2/4zXp7GKXhjQmYDmm0J5g=",
+        "owner": "jrl-umi3218",
+        "repo": "sch-core",
+        "rev": "af785a3ea29a061d9a390e5db36ec0d72399a306",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jrl-umi3218",
+        "repo": "sch-core",
         "type": "github"
       }
     },

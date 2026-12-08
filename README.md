@@ -37,6 +37,7 @@ Please see [mc_rtc installation guide](https://jrl-umi3218.github.io/mc_rtc/tuto
 
 mc_rtc also uses the following great 3rd party libraries but does not require you to get or install them:
 
-- [Qhull 2020.2](http://www.qhull.org/) under the [Qhull license](http://www.qhull.org/COPYING.txt)
+- [Qhull](http://www.qhull.org/) under the [Qhull license](http://www.qhull.org/COPYING.txt);
+  the mc-rtc-superbuild provides a C++20-compatible version by default
 - [RapidJSON](http://rapidjson.org/) under the [MIT license](https://github.com/Tencent/rapidjson/blob/master/license.txt)
 - [mpack](https://github.com/ludocode/mpack) under the [MIT license](https://github.com/ludocode/mpack/blob/develop/LICENSE)

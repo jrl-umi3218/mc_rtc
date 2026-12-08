@@ -27,7 +27,12 @@ set(DOXYGEN_DISTRIBUTE_GROUP_DOC "YES")
 set(CXX_DISABLE_WERROR 1)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_C_STANDARD 99)
-set(CMAKE_CXX_STANDARD 17)
+
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 set(CMAKE_POSITION_INDEPENDENT_CODE ON) # for static bundled qhull
 
 option(PYTHON_BINDING "Build the python bindings" ON)
@@ -188,10 +193,20 @@ endif()
 add_project_dependency(eigen-quadprog REQUIRED)
 add_project_dependency(state-observation REQUIRED)
 add_project_dependency(ndcurves REQUIRED)
+option(USE_SYSTEM_QHULL "Use the system-provided Qhull" ON)
+set(QHULL_ROOT
+    ""
+    CACHE PATH "Prefix containing the bundled Qhull installation"
+)
+if(USE_SYSTEM_QHULL)
+  find_package(Qhull CONFIG REQUIRED)
+else()
+  if(QHULL_ROOT STREQUAL "")
+    message(FATAL_ERROR "QHULL_ROOT must be set when USE_SYSTEM_QHULL=OFF")
+  endif()
+  find_package(Qhull CONFIG REQUIRED PATHS "${QHULL_ROOT}" NO_DEFAULT_PATH)
+endif()
 find_package(mesh_sampling REQUIRED)
-# NOTE: linking against mesh_sampling privately links agaist Qhull::qhullcpp and Qhull::qhull_r re-entrant dynamic libraries
-# we should probably use the same qhull libraries in mc_rtc private targets (e.g mc_rbdyn/surface_hull)
-find_package(Qhull REQUIRED)
 # Optional ROS compatiblity library
 add_project_dependency(mc_rtc_ros_compat REQUIRED)
 
