@@ -193,7 +193,7 @@ endif()
 add_project_dependency(eigen-quadprog REQUIRED)
 add_project_dependency(state-observation REQUIRED)
 add_project_dependency(ndcurves REQUIRED)
-option(USE_SYSTEM_QHULL "Use the system-provided Qhull" OFF)
+option(USE_SYSTEM_QHULL "Use the system-provided Qhull" ON)
 set(QHULL_ROOT
     ""
     CACHE PATH "Prefix containing the bundled Qhull installation"
