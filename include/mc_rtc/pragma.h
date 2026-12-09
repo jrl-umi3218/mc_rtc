@@ -5,7 +5,7 @@
 #pragma once
 
 #include <mc_rtc/macros/pp_id.h>
-#include <mc_rtc_utils/deprecated.h>
+#include <mc_rtc_utils/deprecated.hh>
 
 /** Transform a expression to string*/
 #define MC_RTC_STRINGIFY_(x) #x

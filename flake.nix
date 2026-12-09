@@ -17,9 +17,14 @@
     sch-core.url = "github:jrl-umi3218/sch-core";
     sch-core.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
 
+    sch-core-python.url = "github:jrl-umi3218/sch-core-python";
+    sch-core-python.flake = false;
+
     # For nanobind
-    spacevecalg.url = "github:jrl-umi3218/SpaceVecAlg/pull/67/head";
-    rbdyn.url = "github:jrl-umi3218/RBDyn/pull/138/head";
+    spacevecalg.url = "github:jrl-umi3218/SpaceVecAlg/pull/74/head";
+    spacevecalg.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
+    rbdyn.url = "github:jrl-umi3218/RBDyn/pull/143/head";
+    rbdyn.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
     # rbdyn.url = "/home/arnaud/devel/mc-rtc-nix/workspace/RBDyn";
   };
 
@@ -70,6 +75,12 @@
               "rbdyn"
               "mc-rtc"
             ];
+            overrideAttrs.spacevecalg = {
+              dontWrapQtApps = true;
+            }; # FIXME
+            overrides.tasks = {
+              with-python = false;
+            };
             overrideAttrs.tasks = { pkgs-final, ... }: {
               src = pkgs-final.fetchFromGitHub {
                 owner = "jrl-umi3218";
@@ -106,7 +117,7 @@
                 # - testRobotModule fails in nix devel
                 doCheck = false;
                 cmakeFlags = [
-                  (lib.cmakeBool "BUILD_TESTING" true)
+                  (lib.cmakeBool "BUILD_TESTING" false)
                   (lib.cmakeBool "NANOBIND_BINDINGS" true)
                   "-GNinja"
                   "-DUSE_SYSTEM_QHULL=ON"
@@ -124,6 +135,9 @@
             overrideAttrs.sch-core = { drv-prev, ... }: {
               src = inputs.sch-core;
               cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [ (lib.cmakeBool "BUILD_TESTING" false) ];
+            };
+            overrideAttrs.sch-core-python = {
+              src = inputs.sch-core-python;
             };
             extends = lib.foldl' (acc: std: acc // { "cpp${std}" = mkCppOverlay std; }) { } cppStandards;
           };

@@ -12,6 +12,7 @@
 #include <mc_rtc/gui/Arrow.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 #include "mc_rtc/Configuration.h"
 #include "mc_rtc/logging.h"
 

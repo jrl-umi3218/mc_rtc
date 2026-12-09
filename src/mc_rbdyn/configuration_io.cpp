@@ -18,6 +18,7 @@
 #include <sch-core/S_Sphere.h>
 #include <sch-core/S_Superellipsoid.h>
 
+#include <mc_rbdyn/deprecated.hh>
 #include <mc_rtc/deprecated.h>
 #include <filesystem>
 namespace fs = std::filesystem;

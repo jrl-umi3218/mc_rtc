@@ -17,8 +17,9 @@
 #include <mc_rbdyn/api.h>
 #include <mc_rbdyn/lipm_stabilizer/StabilizerConfiguration.h>
 
+#include <mc_rbdyn/api.h>
+#include <mc_rbdyn/deprecated.hh>
 #include <mc_rtc/constants.h>
-#include <mc_rtc/deprecated.h>
 
 #include <RBDyn/parsers/common.h>
 
@@ -603,7 +604,7 @@ struct MC_RBDYN_DLLAPI RobotModule
   const std::map<std::string, sva::PTransformd> & convexTransforms() const { return _convexTransforms; }
 
   /** \deprecated Use convexTransforms() instead */
-  MC_RTC_DEPRECATED const std::map<std::string, sva::PTransformd> & collisionTransforms() const
+  MC_RBDYN_DEPRECATED const std::map<std::string, sva::PTransformd> & collisionTransforms() const
   { return convexTransforms(); }
 
   /** Return the flexibilities of the robot
@@ -641,11 +642,12 @@ struct MC_RBDYN_DLLAPI RobotModule
    * storage locations for what is conceptually a single list, kept separate
    * only so existing robot modules do not need to change at once.
    */
-  MC_RTC_DEPRECATED std::vector<mc_rbdyn::DistanceLimit> minimalSelfCollisions() const
+  MC_RBDYN_DEPRECATED std::vector<mc_rbdyn::DistanceLimit> minimalSelfCollisions() const
   { return essentialDistanceLimits(); }
 
   /** \deprecated Use extraDistanceLimits() instead, see minimalSelfCollisions() */
-  MC_RTC_DEPRECATED std::vector<mc_rbdyn::DistanceLimit> commonSelfCollisions() const { return extraDistanceLimits(); }
+  MC_RBDYN_DEPRECATED std::vector<mc_rbdyn::DistanceLimit> commonSelfCollisions() const
+  { return extraDistanceLimits(); }
 
   /** Return an essential distance limits set
    *

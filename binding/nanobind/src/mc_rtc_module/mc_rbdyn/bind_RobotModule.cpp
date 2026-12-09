@@ -363,8 +363,8 @@ No further action is taken. This constructor is useful to inherit from
   provided in a separate map see :py:attr:`collisionTransforms`
   )");
 
-  // const std::map<std::string, sva::PTransformd> & collisionTransforms() const { return _collisionTransforms; }
-  rm.def_rw("collisionTransforms", &RobotModule::_collisionTransforms,
+  // const std::map<std::string, sva::PTransformd> & convexTransforms() const { return _collisionTransforms; }
+  rm.def_rw("convexTransforms", &RobotModule::_convexTransforms,
             R"(
   Returns a map describing the transformation between convex/STPBV hulls
   and their parent bodies

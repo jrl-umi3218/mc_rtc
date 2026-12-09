@@ -8,6 +8,7 @@
 
 #include <mc_rbdyn/configuration_io.h>
 
+#include <mc_rtc/deprecated.h>
 #include <mc_rtc/gui/ArrayInput.h>
 #include <mc_rtc/gui/ArrayLabel.h>
 #include <mc_rtc/gui/Checkbox.h>

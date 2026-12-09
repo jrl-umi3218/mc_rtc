@@ -19,6 +19,7 @@
 #include <typelist_visitor.h>
 
 #include <mc_rtc/Configuration.h>
+#include <mc_rtc/logging.h>
 #include <mc_rtc/type_name.h>
 #include <SpaceVecAlg/EigenTypedef.h>
 

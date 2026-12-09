@@ -5,6 +5,7 @@
 #pragma once
 
 #include <mc_rtc/Configuration.h>
+#include <mc_rtc/deprecated.h>
 #include <mc_rtc/logging.h>
 #include <mc_solver/QPSolver.h>
 

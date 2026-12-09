@@ -6,7 +6,7 @@
 
 #include <mc_rtc/logging.h>
 #include "mc_rtc_utils/api.h"
-#include <mc_rtc_utils/deprecated.h>
+#include <mc_rtc_utils/deprecated.hh>
 
 /** Helper functions to emit deprecation messages when loading JSON/YAML from old versions */
 

@@ -5,7 +5,7 @@
 #pragma once
 
 #include <mc_rbdyn/Device.h>
-#include <mc_rbdyn/deprecated.h>
+#include <mc_rbdyn/deprecated.hh>
 
 #include <Eigen/StdVector>
 

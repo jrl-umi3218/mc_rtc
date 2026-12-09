@@ -6,6 +6,7 @@
 #include <mc_rtc/deprecated.h>
 #include <mc_solver/CollisionsConstraint.h>
 #include <mc_solver/ConstraintSetLoader.h>
+#include <mc_solver/deprecated.hh>
 
 namespace mc_solver
 {

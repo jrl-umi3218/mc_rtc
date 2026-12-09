@@ -17,7 +17,7 @@
 #include <mc_tasks/CoPTask.h>
 #include <mc_tasks/MetaTask.h>
 #include <mc_tasks/OrientationTask.h>
-#include <mc_tasks/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 #include <mc_tasks/lipm_stabilizer/Contact.h>
 #include <mc_tasks/lipm_stabilizer/ZMPCC.h>
 

@@ -79,7 +79,7 @@ macro(install_mc_rtc_lib MC_LIB)
       ${MC_LIB} PUBLIC VERSION "${PROJECT_VERSION}" FILENAME "${MC_LIB}/api.h"
     )
     jrl_target_generate_deprecated_header(
-      ${MC_LIB} PUBLIC FILENAME "${MC_LIB}/deprecated.h"
+      ${MC_LIB} PUBLIC FILENAME "${MC_LIB}/deprecated.hh"
     )
   endif()
   jrl_add_export_component(NAME ${MC_LIB} TARGETS ${MC_LIB})

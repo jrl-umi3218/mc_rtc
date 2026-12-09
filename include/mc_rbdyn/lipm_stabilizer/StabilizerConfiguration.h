@@ -11,6 +11,7 @@
 #include <mc_filter/utils/clamp.h>
 
 #include <mc_rtc/Configuration.h>
+#include <mc_rtc/deprecated.h>
 #include <mc_rtc/logging.h>
 
 namespace mc_rbdyn

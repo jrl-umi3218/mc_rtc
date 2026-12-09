@@ -2,6 +2,8 @@
  * Copyright 2015-2022 CNRS-UM LIRMM, CNRS-AIST JRL
  */
 
+#include <mc_rtc/deprecated.h>
+
 #include <mc_tasks/TransformTask.h>
 
 #include <mc_tvm/TransformFunction.h>
@@ -14,9 +16,9 @@
 
 #include <mc_rbdyn/hat.h>
 #include <mc_rtc/ConfigurationHelpers.h>
-#include <mc_rtc/deprecated.h>
 #include <mc_rtc/gui/Checkbox.h>
 #include <mc_rtc/gui/Transform.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {
