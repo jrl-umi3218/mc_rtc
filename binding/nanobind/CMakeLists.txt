@@ -82,6 +82,16 @@ target_link_libraries(
 target_include_directories(
   _mc_rtc PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 )
+# nanobind_add_stub imports the extension from the build tree. Keep that import
+# independent from the ambient environment's LD_LIBRARY_PATH.
+set_target_properties(
+  _mc_rtc
+  PROPERTIES SKIP_BUILD_RPATH FALSE
+             # Nix enables CMAKE_SKIP_BUILD_RPATH. The extension is built in
+             # lib/site-packages/mc_rtc, while the mc_rtc libraries are in lib.
+             BUILD_RPATH "$ORIGIN/../../"
+             INSTALL_RPATH "$ORIGIN/../../../"
+)
 jrl_target_set_default_compile_options(_mc_rtc PRIVATE)
 jrl_target_set_output_directory(
   _mc_rtc OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc
