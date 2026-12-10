@@ -11,6 +11,8 @@ namespace mc_rtc_python
 void bind_mc_control_module(nb::module_ & m)
 {
   m.doc() = "mc_control bindings";
+  bind_controller(m);
+  bind_fsm(m);
   bind_Gripper(m);
 }
 

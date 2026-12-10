@@ -34,6 +34,7 @@ nanobind_add_module(
   # mc_rtc.mc_rtc submodule
   src/mc_rtc_module/mc_rtc/bind_Configuration.cpp
   src/mc_rtc_module/mc_rtc/bind_Loader.cpp
+  src/mc_rtc_module/bind_gui.cpp
   # mc_rtc.mc_rbdyn submodule
   src/mc_rtc_module/mc_rbdyn/mc_rbdyn_module.cpp
   src/mc_rtc_module/mc_rbdyn/bind_ForceSensor.cpp
@@ -46,6 +47,7 @@ nanobind_add_module(
   src/mc_rtc_module/mc_rbdyn/bind_Robot.cpp
   # mc_rtc.mc_control submodule
   src/mc_rtc_module/mc_control/mc_control_module.cpp
+  src/mc_rtc_module/mc_control/bind_controller.cpp
   src/mc_rtc_module/mc_control/bind_Gripper.cpp
   # mc_rtc.mc_tasks submodule
   src/mc_rtc_module/mc_tasks/mc_tasks_module.cpp
@@ -77,10 +79,12 @@ nanobind_add_module(
 jrl_check_python_module_name(_mc_rtc)
 target_link_libraries(
   _mc_rtc PRIVATE mc_rtc::mc_rtc_utils mc_rtc::mc_rbdyn mc_rtc::mc_tasks
-                  mc_rtc::mc_solver mc_rtc::mc_control
+                  mc_rtc::mc_solver mc_rtc::mc_control mc_rtc::mc_control_fsm
 )
 target_include_directories(
-  _mc_rtc PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  _mc_rtc PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include>
 )
 # nanobind_add_stub imports the extension from the build tree. Keep that import
 # independent from the ambient environment's LD_LIBRARY_PATH.

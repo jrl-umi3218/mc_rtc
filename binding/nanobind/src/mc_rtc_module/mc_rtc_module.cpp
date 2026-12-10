@@ -19,6 +19,8 @@ NB_MODULE(_mc_rtc, m)
   nb::module_ mc_rtc_submodule = m.def_submodule("mc_rtc", "mc_rtc submodule of 'mc_rtc'");
   mc_rtc_python::bind_configuration(mc_rtc_submodule);
   mc_rtc_python::bind_Loader(mc_rtc_submodule);
+  mc_rtc_python::bind_gui(mc_rtc_submodule);
+  mc_rtc_python::bind_logger(mc_rtc_submodule);
 
   nb::module_ mc_rbdyn_submodule = m.def_submodule("mc_rbdyn", "mc_rbdyn submodule of 'mc_rtc'");
   mc_rtc_python::bind_mc_rbdyn_module(mc_rbdyn_submodule);
