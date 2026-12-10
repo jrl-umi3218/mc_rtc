@@ -148,8 +148,11 @@ void bind_Robots(nb::module_ & m)
   :param modules: List of RobotModule to load the robots from
 )");
 
-  robots.def("robot", static_cast<Robot & (Robots::*)()>(&Robots::robot), nb::rv_policy::reference,
-             ":returns: The main robot");
+  robots
+      .def("robot", static_cast<Robot & (Robots::*)()>(&Robots::robot), nb::rv_policy::reference,
+           ":returns: The main robot")
+      .def("robot", nb::overload_cast<size_t>(&Robots::robot), "index"_a, nb::rv_policy::reference)
+      .def("robot", nb::overload_cast<const std::string &>(&Robots::robot), "name"_a, nb::rv_policy::reference);
 
   // MC_RBDYN_DLLAPI RobotsPtr loadRobots(const std::vector<std::shared_ptr<RobotModule>> & modules);
   m.def("loadRobots", &mc_rbdyn::loadRobots, "modules"_a);

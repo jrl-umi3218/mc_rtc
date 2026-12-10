@@ -136,6 +136,8 @@ add_library(
   nanobindState SHARED
   ${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/nanobindState.cpp
 )
+mc_rtc_set_prefix(STATES mc_controller/fsm/states)
+set(MC_RTC_PYTHON_STATE_INSTALL_PATH "${MC_STATES_RUNTIME_INSTALL_PREFIX}")
 set_target_properties(
   nanobindState
   PROPERTIES PREFIX ""
@@ -144,7 +146,10 @@ set_target_properties(
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
              RUNTIME_OUTPUT_DIRECTORY
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
-             INSTALL_RPATH "$ORIGIN/.."
+             # The installed state plugin lives below
+             # lib/mc_controller/fsm/states, while mc_rtc libraries live in
+             # lib.
+             INSTALL_RPATH "$ORIGIN/../../.."
              COMPILE_DEFINITIONS MC_CONTROL_FSM_STATE_EXPORTS
 )
 target_include_directories(
@@ -155,9 +160,7 @@ target_link_libraries(
   nanobindState PRIVATE nanobind Python::Module mc_rtc::mc_control_fsm
 )
 target_compile_definitions(
-  nanobindState PRIVATE
-  MC_RTC_PYTHON_BUILD_DIR="${MC_RTC_PYTHON_BUILD_DIR}"
-  MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
+  nanobindState PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
 )
 jrl_target_set_output_directory(
   nanobindState OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
@@ -233,15 +236,76 @@ install(
 set(MC_RTC_SAMPLE_PYTHON_SOURCE_DIR
     ${PROJECT_SOURCE_DIR}/src/mc_control/samples/python/mc_rtc_samples
 )
-set(MC_RTC_SAMPLE_PYTHON_BUILD_DIR ${MC_RTC_PYTHON_BUILD_DIR}/mc_rtc_samples)
+set(MC_RTC_SAMPLE_PYTHON_BUILD_DIR ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc_samples)
+set(MC_RTC_PYTHON_STATE_BUILD_PATH ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state)
 file(COPY ${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}
      DESTINATION ${CMAKE_BINARY_DIR}/lib/site-packages
 )
+file(COPY ${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/data
+     DESTINATION ${MC_RTC_PYTHON_STATE_BUILD_PATH}
+)
+set(MC_RTC_PYTHON_STATE_BUILD_PATH ${MC_RTC_PYTHON_STATE_BUILD_PATH})
+set(MC_RTC_FSM_STATE_BUILD_PATH ${CMAKE_BINARY_DIR}/src/mc_control/fsm/states)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/admittance/AdmittanceSample.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}/admittance/AdmittanceSample.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/door/DoorSample.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}/door/DoorSample.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/external_forces/ExternalForces.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}/external_forces/ExternalForces.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/fsm/FSM.in.conf"
+  "${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}/fsm/FSM.conf"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/lipm_stabilizer/LIPMStabilizer.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}/lipm_stabilizer/LIPMStabilizer.yaml"
+)
 jrl_python_compile_all(DIRECTORY ${MC_RTC_SAMPLE_PYTHON_BUILD_DIR} VERBOSE)
+
+# Install a second configured copy: the build-tree package must refer only to
+# build-tree test artifacts, while the installed package must remain relocatable
+# within the install prefix.
+set(MC_RTC_SAMPLE_PYTHON_INSTALL_DIR
+    ${CMAKE_BINARY_DIR}/lib/site-packages-install/mc_rtc_samples
+)
+file(COPY ${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}
+     DESTINATION ${CMAKE_BINARY_DIR}/lib/site-packages-install
+)
+set(MC_RTC_PYTHON_STATE_BUILD_PATH ${MC_RTC_PYTHON_STATE_INSTALL_PATH})
+set(MC_RTC_FSM_STATE_BUILD_PATH ${MC_RTC_PYTHON_STATE_INSTALL_PATH})
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/admittance/AdmittanceSample.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}/admittance/AdmittanceSample.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/door/DoorSample.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}/door/DoorSample.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/external_forces/ExternalForces.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}/external_forces/ExternalForces.yaml"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/fsm/FSM.in.conf"
+  "${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}/fsm/FSM.conf"
+)
+configure_file(
+  "${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}/lipm_stabilizer/LIPMStabilizer.in.yaml"
+  "${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}/lipm_stabilizer/LIPMStabilizer.yaml"
+)
 install(
-  DIRECTORY ${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}
+  DIRECTORY ${MC_RTC_SAMPLE_PYTHON_INSTALL_DIR}
   DESTINATION ${MC_RTC_PYTHON_INSTALL_DIR}
   FILES_MATCHING
   PATTERN "*.py"
   PATTERN "*.pyc"
+  PATTERN "*.yaml"
+  PATTERN "*.conf"
+  PATTERN "*.in.yaml" EXCLUDE
 )

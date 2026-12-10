@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import mc_control
+import mc_rtc
 import mc_solver
 import mc_tasks
 
@@ -11,7 +14,9 @@ class Text(mc_control.MCPythonController):
         self._tasks = []
 
     def configure(self, config):
-        self._config = config("Text") if config.has("Text") else config
+        package_config = mc_rtc.Configuration()
+        package_config.load(str(Path(__file__).with_name("Text.conf")))
+        self._config = package_config("Text")
 
     def reset_callback(self, reset_data):
         if self._config is None:

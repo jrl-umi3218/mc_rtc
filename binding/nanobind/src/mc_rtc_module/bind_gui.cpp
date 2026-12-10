@@ -1,5 +1,5 @@
-#include <mc_rtc/gui/StateBuilder.h>
 #include <mc_rtc/gui/Button.h>
+#include <mc_rtc/gui/StateBuilder.h>
 #include <mc_rtc/log/Logger.h>
 #include <mc_rtc_python/mc_rtc_module.h>
 #include <nanobind/nanobind.h>
@@ -93,14 +93,15 @@ void bind_gui(nb::module_ & m)
       .def("addElement", [](mc_rtc::gui::StateBuilder &, const std::vector<std::string> &, nb::args) {})
       .def(
           "addButton",
-          [](mc_rtc::gui::StateBuilder & builder, const std::vector<std::string> & category,
-             const std::string & name, nb::object callback)
+          [](mc_rtc::gui::StateBuilder & builder, const std::vector<std::string> & category, const std::string & name,
+             nb::object callback)
           {
-            builder.addElement(category, mc_rtc::gui::Button(name, [callback]()
-            {
-              nb::gil_scoped_acquire gil;
-              callback();
-            }));
+            builder.addElement(category, mc_rtc::gui::Button(name,
+                                                             [callback]()
+                                                             {
+                                                               nb::gil_scoped_acquire gil;
+                                                               callback();
+                                                             }));
           },
           "category"_a, "name"_a, "callback"_a)
       .def(

@@ -1,4 +1,5 @@
 import mc_control
+import mc_rtc
 
 
 class Door_Initial(mc_control.fsm.PythonState):
@@ -10,7 +11,10 @@ class Door_Initial(mc_control.fsm.PythonState):
         pass
 
     def start(self, ctl):
-        ctl.gui().addButton([], "Open door", self.open_door_callback)
+        print("[Python#Door_Initial] Starting state Door_Initial")
+        ctl.gui().addElement(
+            [], mc_rtc.gui.Button("Open door", self.open_door_callback)
+        )
 
     def open_door_callback(self):
         self.open_door = True

@@ -45,13 +45,9 @@ class UpdateForces(mc_control.fsm.PythonState):
             surface_names.append(task.surface())
             target_wrenches.append(target_wrench)
             gains.append(
-                sva.MotionVecd(
-                    np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0], dtype=float)
-                )
+                sva.MotionVecd(np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0], dtype=float))
             )
-        self.stabilizer_task.setExternalWrenches(
-            surface_names, target_wrenches, gains
-        )
+        self.stabilizer_task.setExternalWrenches(surface_names, target_wrenches, gains)
         return False
 
     def teardown(self, ctl):

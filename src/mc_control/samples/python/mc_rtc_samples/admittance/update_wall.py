@@ -14,19 +14,23 @@ class UpdateWall(mc_control.fsm.PythonState):
 
     def start(self, ctl):
         if not self.config.has("body"):
-            raise RuntimeError("[UpdateWall] Missing required configuration for \"body\"")
+            raise RuntimeError('[UpdateWall] Missing required configuration for "body"')
         if not self.config.has("moveRobot"):
-            raise RuntimeError("[UpdateWall] Missing required configuration for \"moveRobot\"")
+            raise RuntimeError(
+                '[UpdateWall] Missing required configuration for "moveRobot"'
+            )
 
         robot_name = self.config("robot", ctl.robot().name())
-        body_name = self.config("body")
-        move_robot_name = self.config("moveRobot")
+        body_name = self.config.get_str("body")
+        move_robot_name = self.config.get_str("moveRobot")
         if not ctl.realRobots().hasRobot(robot_name):
             raise RuntimeError("[UpdateWall] No robot named {}".format(robot_name))
         real_robot = ctl.realRobots().robot(robot_name)
         if not real_robot.hasBody(body_name):
             raise RuntimeError(
-                "[UpdateWall] No body named {} in robot {}".format(body_name, robot_name)
+                "[UpdateWall] No body named {} in robot {}".format(
+                    body_name, robot_name
+                )
             )
         if not ctl.robots().hasRobot(move_robot_name):
             raise RuntimeError("[UpdateWall] No robot named {}".format(move_robot_name))

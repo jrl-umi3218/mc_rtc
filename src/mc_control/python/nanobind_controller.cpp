@@ -4,6 +4,7 @@
 #include <mc_rtc/config.h>
 #include <mc_rtc/logging.h>
 #include <mc_rtc/mc_rtc_python.h>
+#include "nanobind_python_path.h"
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/shared_ptr.h>
 
@@ -20,9 +21,6 @@ namespace
 #ifndef MC_RTC_PYTHON_INSTALL_DIR
 #  define MC_RTC_PYTHON_INSTALL_DIR ""
 #endif
-
-void add_mc_rtc_python_paths()
-{ add_python_path(MC_RTC_PYTHON_INSTALL_DIR); }
 
 std::unordered_map<mc_control::MCController *, nb::object> & owners()
 {
@@ -77,9 +75,8 @@ extern "C"
     {
       mc_rtc::python::Initialize();
       nb::gil_scoped_acquire gil;
-      add_mc_rtc_python_paths();
       auto [module_name, class_name] = split_name(controller_name);
-      auto module = nb::module_::import_(module_name.c_str());
+      auto module = mc_control::python::import_module(module_name.c_str(), MC_RTC_PYTHON_INSTALL_DIR);
       auto cls = module.attr(class_name.c_str());
       auto robot_object = nb::cast(robot);
       auto mc_rbdyn = nb::module_::import_("mc_rbdyn");

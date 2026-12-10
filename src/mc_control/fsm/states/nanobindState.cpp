@@ -1,6 +1,7 @@
 #include <mc_control/fsm/PythonState.h>
 #include <mc_rtc/logging.h>
 #include <mc_rtc/mc_rtc_python.h>
+#include "../../python/nanobind_python_path.h"
 #include <nanobind/nanobind.h>
 
 #include <string>
@@ -12,19 +13,9 @@ namespace nb = nanobind;
 namespace
 {
 
-#ifndef MC_RTC_PYTHON_BUILD_DIR
-#  define MC_RTC_PYTHON_BUILD_DIR ""
-#endif
 #ifndef MC_RTC_PYTHON_INSTALL_DIR
 #  define MC_RTC_PYTHON_INSTALL_DIR ""
 #endif
-
-void add_python_path(const char * path)
-{
-  if(!path || !*path) { return; }
-  auto sys = nb::module_::import_("sys");
-  sys.attr("path").attr("insert")(0, path);
-}
 
 std::unordered_map<mc_control::fsm::State *, nb::object> & owners()
 {
@@ -67,10 +58,8 @@ extern "C"
     {
       mc_rtc::python::Initialize();
       nb::gil_scoped_acquire gil;
-      add_python_path(MC_RTC_PYTHON_BUILD_DIR);
-      add_python_path(MC_RTC_PYTHON_INSTALL_DIR);
       auto [module_name, class_name] = split_name(state_name);
-      auto module = nb::module_::import_(module_name.c_str());
+      auto module = mc_control::python::import_module(module_name.c_str(), MC_RTC_PYTHON_INSTALL_DIR);
       auto object = module.attr(class_name.c_str())();
       auto * state = static_cast<mc_control::fsm::State *>(nb::cast<mc_control::fsm::PythonState *>(object));
       owners().emplace(state, std::move(object));

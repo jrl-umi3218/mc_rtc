@@ -476,24 +476,6 @@ if(${BUILD_CONTROLLER_SAMPLES})
         "\"${PROJECT_BINARY_DIR}/tests/controllers/nanobind\""
     )
     foreach(
-      PYTHON_SAMPLE_CONFIG
-      Admittance
-      CoM
-      Door
-      EndEffector
-      ExternalForces
-      FSM
-      Impedance
-      LIPMStabilizer
-      Posture
-      Text
-    )
-      string(
-        APPEND PYTHON_SAMPLE_CONTROLLER_PATHS
-        ", \"${PROJECT_BINARY_DIR}/src/mc_control/samples/${PYTHON_SAMPLE_CONFIG}\""
-      )
-    endforeach()
-    foreach(
       PYTHON_SAMPLE
       AdmittanceSample
       CoM
@@ -516,12 +498,12 @@ if(${BUILD_CONTROLLER_SAMPLES})
         python_samples_mc_rtc.yaml.in "${PYTHON_SAMPLE_CONFIG_DIR}/mc_rtc.yaml" @ONLY
       )
       add_test(NAME "PythonSampleTicker_${PYTHON_SAMPLE}"
-               COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${PYTHON_SAMPLE_PYTHONPATH}"
-                       "$<TARGET_FILE:mc_rtc_ticker>" -f mc_rtc.yaml --run-for 0.1
+               COMMAND "$<TARGET_FILE:mc_rtc_ticker>" -f mc_rtc.yaml --run-for 0.1
       )
       set_tests_properties(
         "PythonSampleTicker_${PYTHON_SAMPLE}"
-        PROPERTIES WORKING_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}" TIMEOUT 30
+        PROPERTIES WORKING_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}" ENVIRONMENT
+                   "PYTHONPATH=${PYTHON_SAMPLE_PYTHONPATH}" TIMEOUT 30
       )
     endforeach()
   endif()

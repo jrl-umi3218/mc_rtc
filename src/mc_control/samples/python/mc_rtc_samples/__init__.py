@@ -10,19 +10,16 @@ sys.modules.setdefault("mc_tasks", mc_tasks)
 if not hasattr(mc_rbdyn, "get_robot_module"):
     mc_rbdyn.get_robot_module = mc_rbdyn.RobotLoader.get_robot_module
 
-from .admittance import AdmittanceSample
+from .admittance import AdmittanceSample, UpdateWall
 from .com import CoM
-from .door import DoorSample
-from .door_initial import Door_Initial
+from .door import DoorSample, Door_Initial
 from .end_effector import EndEffector
-from .external_forces import ExternalForces
+from .external_forces import ExternalForces, UpdateForces
 from .fsm import FSM
 from .impedance import Impedance
 from .lipm_stabilizer import LIPMStabilizer
 from .posture import Posture
 from .text import Text
-from .update_forces import UpdateForces
-from .update_wall import UpdateWall
 
 # Compatibility aliases for code that imported the shorter Python names.
 Admittance = AdmittanceSample
