@@ -13,7 +13,7 @@ set(fsm_controller_HDR
     ${fsm_controller_HDR_DIR}/Transition.h ${fsm_controller_HDR_DIR}/TransitionMap.h
 )
 
-if(${PYTHON_BINDING})
+if(PYTHON_BINDING OR NANOBIND_BINDINGS)
   list(APPEND fsm_controller_HDR ${fsm_controller_HDR_DIR}/PythonState.h)
   list(APPEND fsm_controller_SRC PythonState.cpp)
 endif()

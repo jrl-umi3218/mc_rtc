@@ -658,8 +658,118 @@ add_global_controller_test_run(
 set(TEST_PLUGINS "")
 set(PLUGINS_MODULE_PATH "")
 
+# Test nanobind bindings
+if(NANOBIND_BINDINGS AND NOT APPLE)
+  file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
+  set(LOG_ENABLED "true")
+  set(PYTHON nanobind)
+  set(TEST_CONTROLLER_NAME "Python#test_python_nanobind.TestPythonController")
+  set(PYTHON_CONTROLLER_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+  set(ROBOT_MODULE_PATH "${CMAKE_BINARY_DIR}/src/mc_robots")
+  set(TEST_CONTROLLER_PATH "${CMAKE_BINARY_DIR}/tests/controllers/nanobind")
+  if(ENABLE_FAST_TESTS)
+    set(NRITER 5)
+    set(NANOBIND_ACTUALITER 6)
+  else()
+    set(NRITER 400)
+    set(NANOBIND_ACTUALITER 401)
+  endif()
+  if(WIN32)
+    set(PATH_SEP ";")
+    set(LDPATH_VAR "PATH")
+  else()
+    set(PATH_SEP ":")
+    set(LDPATH_VAR "LD_LIBRARY_PATH")
+  endif()
+  set(PYTHONPATH
+      "${CMAKE_BINARY_DIR}/lib/site-packages${PATH_SEP}${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  set(CONFIG_OUT "${CMAKE_CURRENT_BINARY_DIR}/TestNanobind/mc_rtc-TestNanobind.conf")
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in" "${CONFIG_OUT}")
+  set(LDPATH "${CMAKE_BINARY_DIR}/lib")
+  set(LDPATH_CONTROL "$<TARGET_FILE_DIR:mc_control>")
+  add_global_controller_test_run(
+    TestNanobindController
+    ${CONFIG_OUT}
+    ${NANOBIND_ACTUALITER}
+    ""
+    ${CMAKE_COMMAND}
+    -E
+    env
+    "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
+    ${CMAKE_COMMAND}
+    -E
+    env
+    "${LDPATH_VAR}=${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
+  )
+  if(NOT DEFINED PYTHON_DEB_ROOT)
+    addlogtest(
+      TestNanobindLog "${TEST_CONTROLLER_NAME}" ${NANOBIND_ACTUALITER}
+      "${UTILS_BIN_DIR}"
+    )
+    setup_test_log_fixture(TestNanobindController TestNanobindLog)
+  endif()
+
+  add_library(TestNanobindState SHARED TestPythonState.cpp)
+  target_link_libraries(
+    TestNanobindState PUBLIC mc_control_fsm Boost::unit_test_framework
+  )
+  target_compile_definitions(TestNanobindState PRIVATE MC_RTC_NANOBIND_TEST)
+  if(NOT Boost_USE_STATIC_LIBS)
+    target_link_libraries(TestNanobindState PUBLIC Boost::dynamic_linking)
+  endif()
+  set_target_properties(
+    TestNanobindState
+    PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS"
+               PREFIX ""
+               ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+  )
+  jrl_target_set_output_directory(
+    TestNanobindState OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+  )
+  foreach(VARIANT "" "_TVM")
+    set(TEST_RUN_NAME "TestNanobindState${VARIANT}")
+    set(TEST_CONTROLLER_NAME "TestPythonState${VARIANT}")
+    set(PYTHON_STATE_CLASS "Python#test_python_nanobind.TestPythonState")
+    set(PYTHON_CONTROLLER_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+    set(TEST_CONTROLLER_PATH "${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState")
+    set(FSM_STATES_INSTALL_PREFIX
+        "${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state"
+    )
+    set(CTL_CFG_OUT
+        "${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState/etc/${TEST_CONTROLLER_NAME}.yaml"
+    )
+    set(CONFIG_OUT
+        "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}/nanobind/mc_rtc.cmake.conf"
+    )
+    set(NRITER 5)
+    configure_file(TestPythonState.in.yaml "${CTL_CFG_OUT}")
+    configure_file(mc_rtc.conf.in "${CONFIG_OUT}")
+    add_global_controller_test_run(
+      ${TEST_RUN_NAME}
+      ${CONFIG_OUT}
+      ${NRITER}
+      ""
+      ${CMAKE_COMMAND}
+      -E
+      env
+      "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
+      ${CMAKE_COMMAND}
+      -E
+      env
+      "${LDPATH_VAR}=${FSM_STATES_INSTALL_PREFIX}${PATH_SEP}${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
+    )
+  endforeach()
+  unset(OBSERVER_PIPELINES)
+endif()
+
 # Test Python bindings
-if(PYTHON_BINDING AND NOT APPLE)
+if(PYTHON_BINDING
+   AND NOT NANOBIND_BINDINGS
+   AND NOT APPLE
+)
   file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
   set(LOG_ENABLED "true")
   get_python_names(python_names)
@@ -680,6 +790,7 @@ if(PYTHON_BINDING AND NOT APPLE)
   )
   foreach(PYTHON ${python_names})
     set(TEST_CONTROLLER_NAME "${PYTHON}#test_python.TestPythonController")
+    set(PYTHON_STATE_CLASS "${PYTHON}#test_python.TestPythonState")
     set(PYTHON_CONTROLLER_PATH "${CMAKE_BINARY_DIR}/src/mc_control/python")
     set(ROBOT_MODULE_PATH "${CMAKE_BINARY_DIR}/src/mc_robots")
     set(TEST_CONTROLLER_PATH "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}")

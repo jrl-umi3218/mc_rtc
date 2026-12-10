@@ -6,6 +6,6 @@ self.handTask = mc_tasks.SurfaceTransformTask(
 self.qpsolver.addTask(self.handTask)
 # Set a target relative to the handle position
 self.handTask.target(
-    sva.PTransformd(eigen.Vector3d(0, 0, -0.025))
+    sva.PTransformd(np.array([0, 0, -0.025]))
     * self.robots().robot(1).surfacePose("Handle")
 )

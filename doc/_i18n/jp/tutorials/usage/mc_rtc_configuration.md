@@ -125,12 +125,12 @@ Pythonの場合、ユーザーが要求した要素の型をPythonに推測さ�
 c = config("key")
 # ブーリアン型を取得
 b = config("b", bool)
-# v は eigen.Vector3d オブジェクト
-v = config("v", eigen.Vector3d)
+# v は NumPy ベクトル
+v = config("v", np.zeros(3))
 # ブーリアン型をデフォルト値Falseとして取得
 b = config("b", False)
-# eigen.Vector3d のリストを取得
-vlist = config("vlist", [eigen.Vector3d])
+# NumPy ベクトルのリストを取得
+vlist = config("vlist", [np.zeros(3)])
 # floatのリストをデフォルト値を指定して取得
 flist = config("flist", [0., 1., 2.])
 ```

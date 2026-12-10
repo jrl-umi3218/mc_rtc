@@ -1,7 +1,10 @@
 #include <mc_control/MCController.h>
 #include <mc_solver/ConstraintSet.h>
+#include <mc_solver/ContactConstraint.h>
 #include <mc_solver/DynamicsConstraint.h>
 #include <mc_solver/QPSolver.h>
+#include <mc_tasks/PositionTask.h>
+#include <mc_tasks/PostureTask.h>
 
 #include <mc_rbdyn/Contact.h>
 #include <mc_rbdyn/Robot.h>
@@ -137,9 +140,17 @@ Constructor where the solver creates its own Robots.
   // --------------------------------
   cls.def("addConstraintSet", static_cast<void (mc_solver::QPSolver::*)(mc_solver::ConstraintSet &)>(
                                   &mc_solver::QPSolver::addConstraintSet));
+  cls.def("addConstraintSet", [](mc_solver::QPSolver & solver, mc_solver::DynamicsConstraint & constraint)
+          { solver.addConstraintSet(constraint); });
+  cls.def("addConstraintSet", [](mc_solver::QPSolver & solver, mc_solver::ContactConstraint & constraint)
+          { solver.addConstraintSet(constraint); });
 
   cls.def("removeConstraintSet", static_cast<void (mc_solver::QPSolver::*)(mc_solver::ConstraintSet &)>(
                                      &mc_solver::QPSolver::removeConstraintSet));
+  cls.def("removeConstraintSet", [](mc_solver::QPSolver & solver, mc_solver::DynamicsConstraint & constraint)
+          { solver.removeConstraintSet(constraint); });
+  cls.def("removeConstraintSet", [](mc_solver::QPSolver & solver, mc_solver::ContactConstraint & constraint)
+          { solver.removeConstraintSet(constraint); });
 
   // --------------------------------
   //  Task management
@@ -155,6 +166,10 @@ Does not take ownership.
           R"(
 Add a MetaTask using shared ownership.
 )");
+  cls.def("addTask", [](QPSolver & solver, mc_tasks::PostureTask & task)
+          { solver.addTask(static_cast<mc_tasks::MetaTask *>(&task)); });
+  cls.def("addTask", [](QPSolver & solver, mc_tasks::PositionTask & task)
+          { solver.addTask(static_cast<mc_tasks::MetaTask *>(&task)); });
 
   cls.def("removeTask", nb::overload_cast<mc_tasks::MetaTask *>(&QPSolver::removeTask), "task"_a,
           "Remove a MetaTask* from the solver.");

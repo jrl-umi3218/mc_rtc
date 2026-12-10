@@ -3,7 +3,7 @@ def switch_com_target(self):
     # reset関数内で以下のように取得される:
     # self.comZero = self.comTask.com()
     if self.comDown:
-        self.comTask.com(self.comZero - eigen.Vector3d(0, 0, 0.2))
+        self.comTask.com(self.comZero - np.array([0, 0, 0.2]))
     else:
         self.comTask.com(self.comZero)
     self.comDown = not self.comDown

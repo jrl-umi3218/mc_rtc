@@ -27,7 +27,7 @@ nanobind_add_module(
   #
   # If your project builds multiple extensions, you can replace this flag by NB_SHARED
   # to conserve space by reusing a shared libnanobind across libraries
-  NB_STATIC
+  NB_SHARED
   LTO
   # Main mc_rtc module
   src/mc_rtc_module/mc_rtc_module.cpp
@@ -82,10 +82,60 @@ target_link_libraries(
                   mc_rtc::mc_solver mc_rtc::mc_control mc_rtc::mc_control_fsm
 )
 target_include_directories(
-  _mc_rtc PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include>
+  _mc_rtc
+  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include>
 )
+
+add_library(
+  nanobind_controller SHARED
+  ${PROJECT_SOURCE_DIR}/src/mc_control/python/nanobind_controller.cpp
+)
+set_target_properties(
+  nanobind_controller
+  PROPERTIES PREFIX ""
+             OUTPUT_NAME nanobind
+             LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
+             RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
+)
+target_include_directories(
+  nanobind_controller PRIVATE ${PROJECT_SOURCE_DIR}/src
+                              ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
+)
+target_link_libraries(
+  nanobind_controller PRIVATE nanobind Python::Module mc_rtc::mc_control
+)
+jrl_target_set_output_directory(
+  nanobind_controller OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
+)
+add_dependencies(nanobind_controller _mc_rtc)
+
+add_library(
+  nanobindState SHARED
+  ${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/nanobindState.cpp
+)
+set_target_properties(
+  nanobindState
+  PROPERTIES PREFIX ""
+             OUTPUT_NAME nanobindState
+             LIBRARY_OUTPUT_DIRECTORY
+             ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+             RUNTIME_OUTPUT_DIRECTORY
+             ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+             COMPILE_DEFINITIONS MC_CONTROL_FSM_STATE_EXPORTS
+)
+target_include_directories(
+  nanobindState PRIVATE ${PROJECT_SOURCE_DIR}/src
+                        ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
+)
+target_link_libraries(
+  nanobindState PRIVATE nanobind Python::Module mc_rtc::mc_control_fsm
+)
+jrl_target_set_output_directory(
+  nanobindState OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+)
+add_dependencies(nanobindState _mc_rtc)
+
 # nanobind_add_stub imports the extension from the build tree. Keep that import
 # independent from the ambient environment's LD_LIBRARY_PATH.
 set_target_properties(

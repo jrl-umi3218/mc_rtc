@@ -40,7 +40,7 @@ def _run_ur5e(self):
     ):
         self._ur_state = ControllerState.RETURN
         self._urEndEffectorTask.add_ef_pose(sva.PTransformd(
-            sva.RotZ(0), eigen.Vector3d(0.0, -0.5, 0.0)
+            sva.RotZ(0), np.array([0.0, -0.5, 0.0])
         ))
     elif (
         self._ur_state == ControllerState.RETURN
@@ -49,7 +49,7 @@ def _run_ur5e(self):
     ):
         self._ur_state = ControllerState.GO
         self._urEndEffectorTask.add_ef_pose(sva.PTransformd(
-            sva.RotZ(0), eigen.Vector3d(0.0, 0.5, 0.0)
+            sva.RotZ(0), np.array([0.0, 0.5, 0.0])
         ))
 # In the run callback
 def run_callback(self):
