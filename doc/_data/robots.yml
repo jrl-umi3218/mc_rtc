@@ -140,3 +140,39 @@
     module:
       url: https://github.com/anastasiabolotnikova/mc_robogami
       name: mc_robogami
+- name: Miroki
+  icon: miroki.jpg
+  pkg:
+    desc:
+      url: https://github.com/isri-aist/miroki_description
+      name: miroki_description
+    module:
+      url: https://github.com/isri-aist/mc_miroki
+      name: mc_miroki
+- name: TriOrb
+  icon: triorb.png
+  pkg:
+    desc:
+      url: https://github.com/isri-aist/mc_triorb_description
+      name: triorb_description
+    module:
+      url: https://github.com/isri-aist/mc_triorb
+      name: mc_triorb
+- name: g1
+  icon: g1.jpeg
+  pkg:
+    desc:
+      url: https://github.com/isri-aist/g1_description
+      name: g1_description
+    module:
+      url: https://github.com/isri-aist/mc_g1
+      name: mc_g1
+- name: h1
+  icon: h1.jpeg
+  pkg:
+    desc:
+      url: https://github.com/isri-aist/h1_description
+      name: h1_description
+    module:
+      url: https://github.com/isri-aist/mc_h1
+      name: mc_h1
