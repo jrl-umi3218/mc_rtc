@@ -1,5 +1,16 @@
 このページでは、本フレームワークで用意されているサンプルコントローラーのリストに加えて、各コントローラーの実行方法と各コントローラーで実現できる内容について概説します。より複雑なコントローラーについては、各コントローラーのチュートリアルのページで詳しく説明されています。
 
+すべてのサンプルにはnanobind版もあり、Pythonパッケージ
+`mc_rtc_samples`から利用できます。`Enabled`で`Posture`の代わりに
+`Python#mc_rtc_samples.Posture`のように指定してください。Python版は
+C++版と同じ`Posture.yaml`（または`*.conf`）設定を再利用します。ソース
+ツリーのパッケージを使う場合は、実行前に`PYTHONPATH`へ追加します。
+
+```yaml
+MainRobot: JVRC1
+Enabled: Python#mc_rtc_samples.Posture
+```
+
 # Posture
 
 `Posture`（姿勢制御）コントローラー（[オンラインデモ](https://mc-rtc-demo.netlify.app/#robot=JVRC1&controller=EndEffector)を参照）は、本フレームワーク内で最もシンプルなコントローラーです。このコントローラーは、以下のタスクと制約条件を二次計画法ソルバーに追加します。

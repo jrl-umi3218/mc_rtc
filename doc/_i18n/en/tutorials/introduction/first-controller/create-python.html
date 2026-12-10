@@ -1,3 +1,7 @@
+<p>Python controllers use the nanobind bindings shipped with mc_rtc. They can be
+kept in any importable Python package; no Cython module or generated wrapper is
+required.</p>
+
 <p>We will start by creating a new Python package:</p>
 
 {% highlight bash %}
@@ -10,15 +14,14 @@ $ touch my_first_controller/__init__.py
 <p>Then we will create a file <code>my_first_controller.py</code> in the <code>my_first_controller</code> folder:</p>
 
 {% highlight python linenos %}
-import mc_control
-import mc_rbdyn
-import mc_rtc
+from mc_rtc import mc_control, mc_rbdyn, mc_rtc
 
 class MyFirstController(mc_control.MCPythonController):
     def __init__(self, rm, dt):
-        self.qpsolver.addConstraintSet(self.kinematicsConstraint)
-        self.qpsolver.addConstraintSet(self.contactConstraint)
-        self.qpsolver.addTask(self.postureTask)
+        super().__init__(rm, dt)
+        self.solver().addConstraintSet(self.kinematicsConstraint)
+        self.solver().addConstraintSet(self.contactConstraint)
+        self.solver().addTask(self.postureTask)
     def run_callback(self):
         return True
     def reset_callback(self, data):
@@ -46,15 +49,6 @@ from .my_first_controller import MyFirstController
 }
 {% endhighlight %}
 
-<p><em>Note: if you have enforced Python 2 or Python 3 or if you have installed both then you should explicitly choose <code>Python2</code> or <code>Python3</code>. E.g for Python3 use:</em></p>
-
-{% highlight json %}
-{
-  "MainRobot": "JVRC1",
-  "Enabled": ["Python3#my_first_controller.MyFirstController"]
-}
-{% endhighlight %}
-
 <p>For this to work, we need to make sure the <code>my_first_controller</code> folder is on the Python path.</p>
 
 {% highlight bash %}
@@ -75,6 +69,11 @@ return controller
 {% highlight bash %}
 $ PYTHONPATH=$HOME/my_python_controllers:$PYTHONPATH mc_rtc_ticker
 {% endhighlight %}
+
+<p>The same rule applies to the installed sample controllers. For example,
+<code>Python#mc_rtc_samples.Posture</code> selects the nanobind version of the
+<code>Posture</code> sample and reuses its existing <code>Posture.yaml</code>
+configuration.</p>
 
 <h4>Key difference with C++</h4>
 

@@ -1,3 +1,4 @@
+#include <mc_rtc/config.h>
 #include <mc_rtc_python/mc_control/mc_control_module.h>
 #include <mc_rtc_python/mc_rbdyn/mc_rbdyn_module.h>
 #include <mc_rtc_python/mc_rtc_module.h>
@@ -17,6 +18,7 @@ NB_MODULE(_mc_rtc, m)
   m.doc() = "Python bindings for mc_rtc";
 
   nb::module_ mc_rtc_submodule = m.def_submodule("mc_rtc", "mc_rtc submodule of 'mc_rtc'");
+  mc_rtc_submodule.attr("MC_ENV_DESCRIPTION_PATH") = mc_rtc::MC_ENV_DESCRIPTION_PATH;
   mc_rtc_python::bind_configuration(mc_rtc_submodule);
   mc_rtc_python::bind_Loader(mc_rtc_submodule);
   mc_rtc_python::bind_gui(mc_rtc_submodule);

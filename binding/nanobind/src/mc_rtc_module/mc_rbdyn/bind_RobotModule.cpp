@@ -56,6 +56,14 @@ void bind_RobotLoader(nanobind::module_ & m)
                "Load robot aliases from a JSON or YAML file.");
 
   c.def_static("clear", &mc_rbdyn::RobotLoader::clear, "Remove all loaded libraries.");
+
+  m.def("get_robot_module",
+        [](const std::string & name, nb::args args)
+        {
+          std::vector<std::string> v{name};
+          for(auto item : args) { v.push_back(nb::cast<std::string>(item)); }
+          return mc_rbdyn::RobotLoader::get_robot_module(v);
+        });
 }
 
 void bind_Mimic(nb::module_ & m)

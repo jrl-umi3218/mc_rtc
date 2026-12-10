@@ -1,5 +1,20 @@
 In this page you will find a list of all available sample controllers provided with the framework, along with a brief description of how to run them and what to expect. More complex controllers will be further detailed in their own tutorial page.
 
+Every sample is also available through the nanobind Python package
+`mc_rtc_samples`. Replace a C++ sample name such as `Posture` with
+`Python#mc_rtc_samples.Posture` in `Enabled`; the Python implementation uses
+the same installed `Posture.yaml` (or `*.conf`) configuration as the C++
+sample. The package must be on `PYTHONPATH` when using a source-tree build.
+For example:
+
+```yaml
+MainRobot: JVRC1
+Enabled: Python#mc_rtc_samples.Posture
+```
+
+Run it with the same interface as a C++ controller, for example
+`PYTHONPATH=/path/to/site-packages:$PYTHONPATH mc_rtc_ticker`.
+
 # Posture
 
 The `Posture` controller (see [online demonstration](https://mc-rtc-demo.netlify.app/#robot=JVRC1&controller=EndEffector)) is the simplest controller in the framework. It adds the following tasks and constraints to the QP solver.

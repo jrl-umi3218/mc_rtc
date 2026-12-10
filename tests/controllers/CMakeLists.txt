@@ -467,6 +467,65 @@ if(${BUILD_CONTROLLER_SAMPLES})
     INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
   )
 
+  if(NANOBIND_BINDINGS)
+    set(PYTHON_SAMPLE_PYTHONPATH "${PROJECT_BINARY_DIR}/lib/site-packages")
+    if(DEFINED ENV{PYTHONPATH})
+      string(APPEND PYTHON_SAMPLE_PYTHONPATH ":$ENV{PYTHONPATH}")
+    endif()
+    set(PYTHON_SAMPLE_CONTROLLER_PATHS
+        "\"${PROJECT_BINARY_DIR}/tests/controllers/nanobind\""
+    )
+    foreach(
+      PYTHON_SAMPLE_CONFIG
+      Admittance
+      CoM
+      Door
+      EndEffector
+      ExternalForces
+      FSM
+      Impedance
+      LIPMStabilizer
+      Posture
+      Text
+    )
+      string(
+        APPEND PYTHON_SAMPLE_CONTROLLER_PATHS
+        ", \"${PROJECT_BINARY_DIR}/src/mc_control/samples/${PYTHON_SAMPLE_CONFIG}\""
+      )
+    endforeach()
+    foreach(
+      PYTHON_SAMPLE
+      AdmittanceSample
+      CoM
+      DoorSample
+      EndEffector
+      ExternalForces
+      FSM
+      Impedance
+      LIPMStabilizer
+      Posture
+      Text
+    )
+      set(PYTHON_SAMPLE_CONTROLLER "Python#mc_rtc_samples.${PYTHON_SAMPLE}")
+      set(CONTROLLER_MODULE_PATHS "${PYTHON_SAMPLE_CONTROLLER_PATHS}")
+      set(PYTHON_SAMPLE_CONFIG_DIR
+          "${CMAKE_CURRENT_BINARY_DIR}/python_samples/${PYTHON_SAMPLE}"
+      )
+      file(MAKE_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}")
+      configure_file(
+        python_samples_mc_rtc.yaml.in "${PYTHON_SAMPLE_CONFIG_DIR}/mc_rtc.yaml" @ONLY
+      )
+      add_test(NAME "PythonSampleTicker_${PYTHON_SAMPLE}"
+               COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${PYTHON_SAMPLE_PYTHONPATH}"
+                       "$<TARGET_FILE:mc_rtc_ticker>" -f mc_rtc.yaml --run-for 0.1
+      )
+      set_tests_properties(
+        "PythonSampleTicker_${PYTHON_SAMPLE}"
+        PROPERTIES WORKING_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}" TIMEOUT 30
+      )
+    endforeach()
+  endif()
+
   # Test sample FSM controller
   controller_sample_test_run(FSM "/src" 8000)
   set(AROBASE "@")

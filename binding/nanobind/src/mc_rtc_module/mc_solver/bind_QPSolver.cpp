@@ -10,6 +10,7 @@
 #include <mc_rbdyn/Robot.h>
 #include <mc_rbdyn/Robots.h>
 
+#include <mc_tasks/ImpedanceTask.h>
 #include <mc_tasks/MetaTask.h>
 
 #include <mc_rtc/gui/StateBuilder.h>
@@ -169,6 +170,8 @@ Add a MetaTask using shared ownership.
   cls.def("addTask", [](QPSolver & solver, mc_tasks::PostureTask & task)
           { solver.addTask(static_cast<mc_tasks::MetaTask *>(&task)); });
   cls.def("addTask", [](QPSolver & solver, mc_tasks::PositionTask & task)
+          { solver.addTask(static_cast<mc_tasks::MetaTask *>(&task)); });
+  cls.def("addTask", [](QPSolver & solver, mc_tasks::force::ImpedanceTask & task)
           { solver.addTask(static_cast<mc_tasks::MetaTask *>(&task)); });
 
   cls.def("removeTask", nb::overload_cast<mc_tasks::MetaTask *>(&QPSolver::removeTask), "task"_a,

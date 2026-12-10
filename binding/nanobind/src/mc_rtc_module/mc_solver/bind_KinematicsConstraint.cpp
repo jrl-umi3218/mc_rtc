@@ -1,3 +1,4 @@
+#include <mc_solver/ConstraintSet.h>
 #include <mc_solver/KinematicsConstraint.h>
 #include <mc_solver/TVMKinematicsConstraint.h>
 #include <mc_solver/TVMQPSolver.h>
@@ -56,8 +57,8 @@ velocityPercent : float
   // ------------------------------------------------------------------
   // KinematicsConstraint
   // ------------------------------------------------------------------
-  nb::class_<KinematicsConstraint>(m, "KinematicsConstraint",
-                                   R"(
+  nb::class_<KinematicsConstraint, mc_solver::ConstraintSet>(m, "KinematicsConstraint",
+                                                             R"(
 High-level kinematic limits constraint (joint pos/vel/acc and mimic joints).
 
 This class dispatches internally to either:

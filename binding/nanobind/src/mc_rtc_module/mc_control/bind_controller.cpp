@@ -4,8 +4,11 @@
 #include <mc_control/fsm/PythonState.h>
 #include <mc_control/mc_python_controller.h>
 #include <mc_observers/ObserverPipeline.h>
+#include <mc_solver/CompoundJointConstraint.h>
 #include <mc_solver/ContactConstraint.h>
+#include <mc_solver/DistanceConstraint.h>
 #include <mc_solver/DynamicsConstraint.h>
+#include <mc_solver/KinematicsConstraint.h>
 #include <mc_tasks/PostureTask.h>
 #include <mc_rtc_python/mc_control/mc_control_module.h>
 #include <nanobind/nanobind.h>
@@ -14,6 +17,7 @@
 #include <nanobind/stl/vector.h>
 
 #include <memory>
+#include <stdexcept>
 #include <utility>
 
 namespace nb = nanobind;
@@ -80,6 +84,15 @@ void bind_mc_controller(nb::module_ & m)
           "contactConstraint", [](mc_control::MCController & self) -> mc_solver::ContactConstraint &
           { return *self.contactConstraint; }, nb::rv_policy::reference_internal)
       .def_prop_ro(
+          "kinematicsConstraint", [](mc_control::MCController & self) -> mc_solver::KinematicsConstraint &
+          { return *self.kinematicsConstraint; }, nb::rv_policy::reference_internal)
+      .def_prop_ro(
+          "selfCollisionConstraint", [](mc_control::MCController & self) -> mc_solver::DistanceConstraint &
+          { return *self.selfCollisionConstraint; }, nb::rv_policy::reference_internal)
+      .def_prop_ro(
+          "compoundJointConstraint", [](mc_control::MCController & self) -> mc_solver::CompoundJointConstraint &
+          { return *self.compoundJointConstraint; }, nb::rv_policy::reference_internal)
+      .def_prop_ro(
           "postureTask", [](mc_control::MCController & self) -> mc_tasks::PostureTask & { return *self.postureTask; },
           nb::rv_policy::reference_internal)
       .def("logger", &mc_control::MCController::logger, nb::rv_policy::reference_internal)
@@ -122,6 +135,24 @@ void bind_mc_controller(nb::module_ & m)
              const std::string & s2) { self.removeContact(mc_control::Contact(r1, r2, s1, s2)); },
           "r1"_a, "r2"_a, "r1Surface"_a, "r2Surface"_a)
       .def_prop_ro("timeStep", [](const mc_control::MCController & self) { return self.timeStep; });
+  controller
+      .def(
+          "addAnchorFrameCallback",
+          [](mc_control::MCController & self, const std::string & name, nb::object callback)
+          {
+            auto callback_holder = std::make_shared<PythonCallback>(std::move(callback));
+            self.datastore().make_call(name,
+                                       [callback_holder](const mc_rbdyn::Robot & robot)
+                                       {
+                                         nb::gil_scoped_acquire gil;
+                                         return nb::cast<sva::PTransformd>(
+                                             callback_holder->callback(nb::cast(&robot, nb::rv_policy::reference)));
+                                       });
+          },
+          "name"_a, "callback"_a)
+      .def(
+          "removeAnchorFrameCallback",
+          [](mc_control::MCController & self, const std::string & name) { self.datastore().remove(name); }, "name"_a);
 }
 
 void bind_python_controller(nb::module_ & m)
@@ -154,24 +185,6 @@ void bind_python_controller(nb::module_ & m)
         };
       },
       "robots"_a, "dt"_a);
-  controller
-      .def(
-          "addAnchorFrameCallback",
-          [](mc_control::MCPythonController & self, const std::string & name, nb::object callback)
-          {
-            auto callback_holder = std::make_shared<PythonCallback>(std::move(callback));
-            self.datastore().make_call(name,
-                                       [callback_holder](const mc_rbdyn::Robot & robot)
-                                       {
-                                         nb::gil_scoped_acquire gil;
-                                         return nb::cast<sva::PTransformd>(
-                                             callback_holder->callback(nb::cast(&robot, nb::rv_policy::reference)));
-                                       });
-          },
-          "name"_a, "callback"_a)
-      .def(
-          "removeAnchorFrameCallback", [](mc_control::MCPythonController & self, const std::string & name)
-          { self.datastore().remove(name); }, "name"_a);
 }
 
 void bind_python_state(nb::module_ & m)
@@ -247,7 +260,16 @@ void bind_controller(nb::module_ & m)
 void bind_fsm(nb::module_ & m)
 {
   nb::module_ fsm = m.def_submodule("fsm", "mc_control FSM bindings");
-  nb::class_<mc_control::fsm::Controller, mc_control::MCController>(fsm, "Controller");
+  nb::class_<mc_control::fsm::Controller, mc_control::MCController> controller(fsm, "Controller");
+  controller.def(
+      "__init__",
+      [](mc_control::fsm::Controller * self, const std::vector<std::shared_ptr<mc_rbdyn::RobotModule>> & robots,
+         double dt, const mc_rtc::Configuration & config)
+      {
+        if(robots.empty()) { throw std::invalid_argument("mc_control.fsm.Controller requires one robot"); }
+        new(self) mc_control::fsm::Controller(robots.front(), dt, config);
+      },
+      "robots"_a, "dt"_a, "config"_a);
   bind_python_state(fsm);
 }
 

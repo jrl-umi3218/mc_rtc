@@ -1,0 +1,18 @@
+MainRobot: JVRC1
+Timestep: 0.005
+Enabled: [@PYTHON_SAMPLE_CONTROLLER@]
+LoadUserConfiguration: false
+
+ClearControllerModulePath: true
+ControllerModulePaths: [@CONTROLLER_MODULE_PATHS@]
+
+ClearRobotModulePath: true
+RobotModulePaths: ["@ROBOT_MODULE_PATH@"]
+
+ClearObserverModulePath: true
+ObserverModulePaths: ["@OBSERVER_MODULE_PATH@"]
+ObserverPipelines: []
+
+ClearGlobalPluginPath: true
+GlobalPluginPaths: []
+Plugins: []

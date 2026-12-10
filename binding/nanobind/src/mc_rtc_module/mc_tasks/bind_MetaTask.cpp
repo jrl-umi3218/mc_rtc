@@ -1,4 +1,5 @@
 #include <mc_tasks/MetaTask.h>
+#include <mc_tasks/MetaTaskLoader.h>
 #include <nanobind/eigen/dense.h>
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/shared_ptr.h>
@@ -32,6 +33,10 @@ void bind_MetaTask(nb::module_ & m)
       .def("backend", &mc_tasks::MetaTask::backend, "Get the QPSolver backend used by this task")
 
       .def("resetJointsSelector", &mc_tasks::MetaTask::resetJointsSelector, "solver"_a);
+
+  m.def(
+      "loadMetaTask", [](mc_solver::QPSolver & solver, const mc_rtc::Configuration & config)
+      { return mc_tasks::MetaTaskLoader::load(solver, config); }, "solver"_a, "config"_a);
 }
 
 } // namespace mc_rtc_python

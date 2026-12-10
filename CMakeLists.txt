@@ -42,6 +42,17 @@ set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
 set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
 include(GNUInstallDirs)
+# CMake can leave the GNUInstallDirs "full" variables relative when the
+# install prefix was initially provided as a relative path. The generated
+# mc_rtc macros are consumed by downstream projects, where such paths would
+# be interpreted relative to the install prefix a second time.
+get_filename_component(
+  CMAKE_INSTALL_FULL_BINDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}" ABSOLUTE
+)
+get_filename_component(
+  CMAKE_INSTALL_FULL_LIBDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}" ABSOLUTE
+)
+get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 

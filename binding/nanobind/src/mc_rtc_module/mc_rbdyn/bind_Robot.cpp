@@ -113,6 +113,7 @@ void bind_Robot(nb::module_ & m)
 
   robot.def("hasJoint", &Robot::hasJoint, "name"_a, ":returns: True if the robot has a joint named **name**")
       .def("hasBody", &Robot::hasBody, "name"_a, ":returns: True if the robot has a body named **name**")
+      .def("hasSurface", &Robot::hasSurface, "name"_a, ":returns: True if the robot has a surface named **name**")
       .def("hasFrame", &Robot::hasFrame, "name"_a, ":returns: True if the robot has a frame named **name**");
   robot.def("surfacePose", &Robot::surfacePose, "name"_a, ":returns: the pose of a robot surface in the world frame");
 

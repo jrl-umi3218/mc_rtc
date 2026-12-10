@@ -1,3 +1,4 @@
+#include <mc_control/fsm/Controller.h>
 #include <mc_control/mc_python_controller.h>
 #include <mc_rbdyn/RobotModule.h>
 #include <mc_rtc/config.h>
@@ -15,6 +16,13 @@ namespace nb = nanobind;
 
 namespace
 {
+
+#ifndef MC_RTC_PYTHON_INSTALL_DIR
+#  define MC_RTC_PYTHON_INSTALL_DIR ""
+#endif
+
+void add_mc_rtc_python_paths()
+{ add_python_path(MC_RTC_PYTHON_INSTALL_DIR); }
 
 std::unordered_map<mc_control::MCController *, nb::object> & owners()
 {
@@ -43,22 +51,33 @@ extern "C"
   MC_CONTROL_DLLAPI void destroy(mc_control::MCController * ptr)
   {
     nb::gil_scoped_acquire gil;
-    auto * controller = static_cast<mc_control::MCPythonController *>(ptr);
-    controller->run_callback = {};
-    controller->reset_callback = {};
-    controller->handle_python_error = {};
+    auto it = owners().find(ptr);
+    if(it == owners().end()) { return; }
+    auto object = it->second;
+    auto mc_control = nb::module_::import_("mc_control");
+    auto fsm_controller = mc_control.attr("fsm").attr("Controller");
+    auto builtins = nb::module_::import_("builtins");
+    if(!nb::cast<bool>(builtins.attr("isinstance")(object, fsm_controller)))
+    {
+      auto * controller = static_cast<mc_control::MCPythonController *>(ptr);
+      controller->run_callback = {};
+      controller->reset_callback = {};
+      controller->handle_python_error = {};
+    }
+    owners().erase(it);
   }
 
   MC_CONTROL_DLLAPI mc_control::MCController * create(const std::string &,
                                                       const std::string & controller_name,
                                                       const std::shared_ptr<mc_rbdyn::RobotModule> & robot,
                                                       const double & dt,
-                                                      const mc_control::Configuration &)
+                                                      const mc_control::Configuration & config)
   {
     try
     {
       mc_rtc::python::Initialize();
       nb::gil_scoped_acquire gil;
+      add_mc_rtc_python_paths();
       auto [module_name, class_name] = split_name(controller_name);
       auto module = nb::module_::import_(module_name.c_str());
       auto cls = module.attr(class_name.c_str());
@@ -67,8 +86,20 @@ extern "C"
       auto environment =
           mc_rbdyn.attr("RobotLoader").attr("get_robot_module")("env", mc_rtc::MC_ENV_DESCRIPTION_PATH, "ground");
       auto robots = nb::make_tuple(robot_object, environment);
-      auto object = cls(robots, dt);
-      auto * controller = static_cast<mc_control::MCController *>(nb::inst_ptr<mc_control::MCPythonController>(object));
+      auto mc_control = nb::module_::import_("mc_control");
+      auto fsm_controller = mc_control.attr("fsm").attr("Controller");
+      auto builtins = nb::module_::import_("builtins");
+      const bool is_fsm = nb::cast<bool>(builtins.attr("issubclass")(cls, fsm_controller));
+      nb::object object;
+      if(is_fsm) { object = cls(robots, dt, nb::cast(&config, nb::rv_policy::reference)); }
+      else
+      {
+        object = cls(robots, dt);
+        if(nb::hasattr(object, "configure")) { object.attr("configure")(nb::cast(&config, nb::rv_policy::reference)); }
+      }
+      auto * controller =
+          is_fsm ? static_cast<mc_control::MCController *>(nb::inst_ptr<mc_control::fsm::Controller>(object))
+                 : static_cast<mc_control::MCController *>(nb::inst_ptr<mc_control::MCPythonController>(object));
       owners().emplace(controller, std::move(object));
       return controller;
     }

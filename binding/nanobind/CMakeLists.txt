@@ -2,6 +2,16 @@ message(STATUS "[${PROJECT_NAME}] Building Python bindings")
 jrl_find_python(3.8 REQUIRED COMPONENTS Interpreter Development.Module)
 jrl_find_nanobind(2.4.0 CONFIG REQUIRED)
 jrl_find_package(nanoeigenpy CONFIG REQUIRED)
+jrl_python_compute_install_dir(MC_RTC_PYTHON_INSTALL_DIR)
+
+if(IS_ABSOLUTE "${MC_RTC_PYTHON_INSTALL_DIR}")
+  set(MC_RTC_PYTHON_INSTALL_PATH "${MC_RTC_PYTHON_INSTALL_DIR}")
+else()
+  get_filename_component(
+    MC_RTC_PYTHON_INSTALL_PATH "${CMAKE_INSTALL_PREFIX}/${MC_RTC_PYTHON_INSTALL_DIR}"
+    ABSOLUTE
+  )
+endif()
 
 # Adds a target to build docs using Sphinx The sphinx mode is any mode supported by
 # Sphinx, e.g., html, latexpdf, etc.
@@ -69,6 +79,7 @@ nanobind_add_module(
   src/mc_rtc_module/mc_solver/bind_QPSolver.cpp
   src/mc_rtc_module/mc_solver/bind_KinematicsConstraint.cpp
   src/mc_rtc_module/mc_solver/bind_DynamicsConstraint.cpp
+  src/mc_rtc_module/mc_solver/bind_DistanceConstraint.cpp
   src/mc_rtc_module/mc_solver/bind_ContactConstraint.cpp
   src/mc_rtc_module/mc_solver/bind_CompoundJointConstraint.cpp
   src/mc_rtc_module/mc_solver/bind_CoMIncPlaneConstr.cpp
@@ -97,6 +108,7 @@ set_target_properties(
              OUTPUT_NAME nanobind
              LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
              RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
+             INSTALL_RPATH "$ORIGIN/.."
 )
 target_include_directories(
   nanobind_controller PRIVATE ${PROJECT_SOURCE_DIR}/src
@@ -105,10 +117,19 @@ target_include_directories(
 target_link_libraries(
   nanobind_controller PRIVATE nanobind Python::Module mc_rtc::mc_control
 )
+target_compile_definitions(
+  nanobind_controller PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
+)
 jrl_target_set_output_directory(
   nanobind_controller OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
 )
 add_dependencies(nanobind_controller _mc_rtc)
+install(
+  TARGETS nanobind_controller
+  LIBRARY DESTINATION "${MC_CONTROLLER_LIBRARY_INSTALL_PREFIX}"
+  RUNTIME DESTINATION "${MC_CONTROLLER_RUNTIME_INSTALL_PREFIX}"
+)
+install(FILES "$<TARGET_FILE:nanobind>" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 
 add_library(
   nanobindState SHARED
@@ -122,6 +143,7 @@ set_target_properties(
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
              RUNTIME_OUTPUT_DIRECTORY
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+             INSTALL_RPATH "$ORIGIN/.."
              COMPILE_DEFINITIONS MC_CONTROL_FSM_STATE_EXPORTS
 )
 target_include_directories(
@@ -135,6 +157,11 @@ jrl_target_set_output_directory(
   nanobindState OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
 )
 add_dependencies(nanobindState _mc_rtc)
+install(
+  TARGETS nanobindState
+  LIBRARY DESTINATION "${MC_STATES_LIBRARY_INSTALL_PREFIX}"
+  RUNTIME DESTINATION "${MC_STATES_RUNTIME_INSTALL_PREFIX}"
+)
 
 # nanobind_add_stub imports the extension from the build tree. Keep that import
 # independent from the ambient environment's LD_LIBRARY_PATH.
@@ -185,10 +212,9 @@ endforeach()
 
 jrl_python_compile_all(DIRECTORY ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc VERBOSE)
 
-jrl_python_compute_install_dir(python_install_dir)
 install(
   DIRECTORY ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc
-  DESTINATION ${python_install_dir}
+  DESTINATION ${MC_RTC_PYTHON_INSTALL_DIR}
   FILES_MATCHING
   PATTERN "*.py"
   PATTERN "*.pyc"
@@ -196,4 +222,20 @@ install(
   PATTERN "*.typed"
   PATTERN "*.so"
   PATTERN "*.pyd"
+)
+
+set(MC_RTC_SAMPLE_PYTHON_SOURCE_DIR
+    ${PROJECT_SOURCE_DIR}/src/mc_control/samples/python/mc_rtc_samples
+)
+set(MC_RTC_SAMPLE_PYTHON_BUILD_DIR ${MC_RTC_PYTHON_BUILD_DIR}/mc_rtc_samples)
+file(COPY ${MC_RTC_SAMPLE_PYTHON_SOURCE_DIR}
+     DESTINATION ${CMAKE_BINARY_DIR}/lib/site-packages
+)
+jrl_python_compile_all(DIRECTORY ${MC_RTC_SAMPLE_PYTHON_BUILD_DIR} VERBOSE)
+install(
+  DIRECTORY ${MC_RTC_SAMPLE_PYTHON_BUILD_DIR}
+  DESTINATION ${MC_RTC_PYTHON_INSTALL_DIR}
+  FILES_MATCHING
+  PATTERN "*.py"
+  PATTERN "*.pyc"
 )

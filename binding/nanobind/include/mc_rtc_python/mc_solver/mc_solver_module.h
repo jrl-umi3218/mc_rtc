@@ -8,6 +8,7 @@ void bind_mc_solver_module(nanobind::module_ & m);
 void bind_QPSolver(nanobind::module_ & m);
 void bind_KinematicsConstraint(nanobind::module_ & m);
 void bind_DynamicsConstraint(nanobind::module_ & m);
+void bind_DistanceConstraint(nanobind::module_ & m);
 void bind_ContactConstraint(nanobind::module_ & m);
 void bind_CompoundJointConstraint(nanobind::module_ & m);
 void bind_CoMIncPlaneConstr(nanobind::module_ & m);

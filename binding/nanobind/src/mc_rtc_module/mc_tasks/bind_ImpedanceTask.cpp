@@ -16,8 +16,8 @@ void bind_ImpedanceTask(nb::module_ & m)
   using mc_tasks::force::ImpedanceGains;
   using mc_tasks::force::ImpedanceTask;
 
-  nb::class_<ImpedanceTask>(m, "ImpedanceTask",
-                            R"(Impedance control of an end-effector.
+  nb::class_<ImpedanceTask, mc_tasks::TransformTask>(m, "ImpedanceTask",
+                                                     R"(Impedance control of an end-effector.
 
 This task wraps TransformTask and applies impedance control to the end-effector,
 allowing compliance, force control, and hold modes.)")

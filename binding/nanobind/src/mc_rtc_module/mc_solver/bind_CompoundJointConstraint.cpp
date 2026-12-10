@@ -1,4 +1,5 @@
 #include <mc_solver/CompoundJointConstraint.h>
+#include <mc_solver/ConstraintSet.h>
 #include <mc_solver/QPSolver.h>
 
 #include <mc_rbdyn/CompoundJointConstraintDescription.h>
@@ -22,8 +23,8 @@ void bind_CompoundJointConstraint(nb::module_ & m)
   // ------------------------------------------------------------------
   // CompoundJointConstraint
   // ------------------------------------------------------------------
-  nb::class_<CompoundJointConstraint>(m, "CompoundJointConstraint",
-                                      R"(
+  nb::class_<CompoundJointConstraint, mc_solver::ConstraintSet>(m, "CompoundJointConstraint",
+                                                                R"(
 Enforces compound joint constraints for a robot.
 
 This constraint allows specifying relationships between multiple joints in a robot.

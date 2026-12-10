@@ -1,3 +1,6 @@
+<p>Pythonコントローラーはmc_rtcに含まれるnanobindバインディングを使用します。
+Cythonモジュールや生成されたラッパーは必要ありません。</p>
+
 <p>まず、新しいPythonパッケージを作成します。</p>
 
 {% highlight bash %}
@@ -10,15 +13,14 @@ $ touch my_first_controller/__init__.py
 <p>次に、<code>my_first_controller.py</code>フォルダーに<code>my_first_controller</code>というファイルを作成します。</p>
 
 {% highlight python linenos %}
-import mc_control
-import mc_rbdyn
-import mc_rtc
+from mc_rtc import mc_control, mc_rbdyn, mc_rtc
 
 class MyFirstController(mc_control.MCPythonController):
     def __init__(self, rm, dt):
-        self.qpsolver.addConstraintSet(self.kinematicsConstraint)
-        self.qpsolver.addConstraintSet(self.contactConstraint)
-        self.qpsolver.addTask(self.postureTask)
+        super().__init__(rm, dt)
+        self.solver().addConstraintSet(self.kinematicsConstraint)
+        self.solver().addConstraintSet(self.contactConstraint)
+        self.solver().addTask(self.postureTask)
     def run_callback(self):
         return True
     def reset_callback(self, data):
@@ -46,8 +48,6 @@ from .my_first_controller import MyFirstController
 }
 {% endhighlight %}
 
-<p><em>Python 2とPython 3のどちらかを強制的に使用したい場合や、この両方がインストールされている場合は、<code>Python2</codeまたは<code>Python3</code>を明示的に指定する必要があります。</em></p>
-
 <p>これを行うには、<code>my_first_controller</code>フォルダーがPythonのパス上に存在している必要があります。実際、この設定を使用すると、mc_rtcによってコントローラーが以下のように作成されます。</p>
 
 {% highlight python %}
@@ -61,6 +61,10 @@ return controller
 {% highlight bash %}
 $ PYTHONPATH=$HOME/my_python_controllers:$PYTHONPATH mc_rtc_ticker
 {% endhighlight %}
+
+<p>インストール済みサンプルは、例えば
+<code>Python#mc_rtc_samples.Posture</code>で選択できます。この場合も
+既存の<code>Posture.yaml</code>設定が再利用されます。</p>
 
 <h4>C++との主な違い</h4>
 
