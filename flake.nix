@@ -20,12 +20,16 @@
     sch-core-python.url = "github:jrl-umi3218/sch-core-python";
     sch-core-python.flake = false;
 
+    mesh-sampling.url = "github:jrl-umi3218/mesh_sampling";
+    mesh-sampling.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
+
     # For nanobind
     spacevecalg.url = "github:jrl-umi3218/SpaceVecAlg/pull/74/head";
     spacevecalg.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
     rbdyn.url = "github:jrl-umi3218/RBDyn/pull/143/head";
     rbdyn.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
     # rbdyn.url = "/home/arnaud/devel/mc-rtc-nix/workspace/RBDyn";
+
   };
 
   outputs =
@@ -35,7 +39,7 @@
       {
         mc-rtc-nix = {
           with-ros = inputs.with-ros-trigger.value;
-          overlays.ccache = inputs.ccache-trigger.value;
+          overlays.ccache = false; # inputs.ccache-trigger.value;
         };
         mc-rtc-superbuild =
           { ... }:
@@ -90,6 +94,14 @@
                 hash = "sha256-afZbxXd2uQVpDL97sXyxIrbFqa76JGc0s0ZAPzHcpsQ=";
               };
             };
+            overrideAttrs.mesh-sampling = { drv-prev, ... }: {
+              pname = "mesh-sampling-no-legacy";
+              src = inputs.mesh-sampling;
+              cmakeFlags = (drv-prev.mesh-sampling.cmakeFlags or [ ]) ++ [
+                (lib.cmakeBool "USE_LEGACY_QHULL_STREAM" true)
+                (lib.cmakeBool "USE_SYSTEM_QHULL" true)
+              ];
+            };
 
             overrideAttrs.mc-rtc =
               { pkgs-final, drv-prev, ... }:
@@ -118,10 +130,10 @@
                 # - testRobotModule fails in nix devel
                 doCheck = false;
                 cmakeFlags = [
-                  (lib.cmakeBool "BUILD_TESTING" false)
+                  (lib.cmakeBool "BUILD_TESTING" true)
                   (lib.cmakeBool "NANOBIND_BINDINGS" true)
                   "-GNinja"
-                  "-DUSE_SYSTEM_QHULL=ON"
+                  (lib.cmakeBool "USE_SYSTEM_QHULL" true)
                 ];
                 nativeCheckInputs = [
                   # workaround for some tests trying to write to /homeless-shelter
