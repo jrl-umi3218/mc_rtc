@@ -52,7 +52,7 @@ extern "C"
     auto it = owners().find(ptr);
     if(it == owners().end()) { return; }
     auto object = it->second;
-    auto mc_control = nb::module_::import_("mc_control");
+    auto mc_control = nb::module_::import_("mc_rtc.mc_control");
     auto fsm_controller = mc_control.attr("fsm").attr("Controller");
     auto builtins = nb::module_::import_("builtins");
     if(!nb::cast<bool>(builtins.attr("isinstance")(object, fsm_controller)))
@@ -79,11 +79,11 @@ extern "C"
       auto module = mc_control::python::import_module(module_name.c_str(), MC_RTC_PYTHON_INSTALL_DIR);
       auto cls = module.attr(class_name.c_str());
       auto robot_object = nb::cast(robot);
-      auto mc_rbdyn = nb::module_::import_("mc_rbdyn");
+      auto mc_rbdyn = nb::module_::import_("mc_rtc.mc_rbdyn");
       auto environment =
           mc_rbdyn.attr("RobotLoader").attr("get_robot_module")("env", mc_rtc::MC_ENV_DESCRIPTION_PATH, "ground");
       auto robots = nb::make_tuple(robot_object, environment);
-      auto mc_control = nb::module_::import_("mc_control");
+      auto mc_control = nb::module_::import_("mc_rtc.mc_control");
       auto fsm_controller = mc_control.attr("fsm").attr("Controller");
       auto builtins = nb::module_::import_("builtins");
       const bool is_fsm = nb::cast<bool>(builtins.attr("issubclass")(cls, fsm_controller));

@@ -1,7 +1,8 @@
-import mc_control
+from mc_rtc import mc_control
 
 
 class Posture(mc_control.MCPythonController):
+
     def __init__(self, robots, dt):
         super().__init__(robots, dt)
         self.solver().addConstraintSet(self.kinematicsConstraint)

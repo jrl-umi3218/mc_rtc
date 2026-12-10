@@ -67,24 +67,6 @@ repos:
           .cmake-format.py|
           utils/mc_log_gui/.*
       )$
-- repo: https://github.com/PyCQA/flake8
-  rev: 7.4.1
-  hooks:
-  - id: flake8
-    args:
-      - "--max-line-length=88"
-      - "--extend-ignore=E203,E501"
-    exclude: |
-      (?x)^(
-          .cmake-format.py|
-          binding/python/.*__init__.py|
-          binding/tests/nanobind/.*|
-          doc/.*.py|
-          utils/mc_rtc_new_controller.in.py|
-          utils/mc_rtc_new_fsm_controller.in.py|
-          utils/mc_log_gui/.*|
-          binding/python/.*
-      )$
 - repo: https://github.com/cheshirekow/cmake-format-precommit
   rev: v0.6.13
   hooks:

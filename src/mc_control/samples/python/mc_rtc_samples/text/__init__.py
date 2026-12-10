@@ -1,12 +1,10 @@
 from pathlib import Path
 
-import mc_control
-import mc_rtc
-import mc_solver
-import mc_tasks
+from mc_rtc import mc_control, mc_rtc, mc_solver, mc_tasks
 
 
 class Text(mc_control.MCPythonController):
+
     def __init__(self, robots, dt):
         super().__init__(robots, dt)
         self._config = None

@@ -36,10 +36,7 @@ inline std::string python_error_string(const nb::python_error & error)
     result = type_string;
     if(!value_string.empty()) { result += ": " + value_string; }
   }
-  else if(!value_string.empty())
-  {
-    result = value_string;
-  }
+  else if(!value_string.empty()) { result = value_string; }
   return result;
 }
 
@@ -81,11 +78,8 @@ inline nb::object import_module(const char * module_name, const char * install_p
   {
     auto install_path_error = detail::python_error_string(error);
     auto path = detail::python_path();
-    mc_rtc::log::error(
-        "[nanobind] failed to import '{}' from PYTHONPATH ({}) or MC_RTC_PYTHON_INSTALL_DIR ({})",
-        module_name,
-        python_path_error,
-        install_path_error);
+    mc_rtc::log::error("[nanobind] failed to import '{}' from PYTHONPATH ({}) or MC_RTC_PYTHON_INSTALL_DIR ({})",
+                       module_name, python_path_error, install_path_error);
     mc_rtc::log::error("[nanobind] Python sys.path: {}", path);
     throw std::runtime_error("Unable to import Python module '" + std::string(module_name) + "'");
   }

@@ -1,8 +1,8 @@
-import mc_control
-import mc_rtc
+from mc_rtc import mc_control, mc_rtc
 
 
 class Door_Initial(mc_control.fsm.PythonState):
+
     def __init__(self):
         super().__init__()
         self.open_door = False

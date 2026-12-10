@@ -1,12 +1,13 @@
 import math
 
-import mc_control
-import mc_tasks
 import numpy as np
 import sva
 
+from mc_rtc import mc_control, mc_tasks
+
 
 class UpdateForces(mc_control.fsm.PythonState):
+
     def __init__(self):
         super().__init__()
         self.impedance_tasks = []

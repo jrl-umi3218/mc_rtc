@@ -1,9 +1,10 @@
-import mc_tasks
-import mc_control
 import sva
+
+from mc_rtc import mc_control, mc_tasks
 
 
 class CoM(mc_control.MCPythonController):
+
     def __init__(self, robots, dt):
         super().__init__(robots, dt)
         self.solver().addConstraintSet(self.contactConstraint)
@@ -27,10 +28,8 @@ class CoM(mc_control.MCPythonController):
         elif robot.hasSurface("MobileBase"):
             surfaces = ("MobileBase",)
         else:
-            raise RuntimeError(
-                "CoM sample does not support robot {}".format(robot.name())
-            )
-        anchor = "KinematicAnchorFrame::{}".format(robot.name())
+            raise RuntimeError(f"CoM sample does not support robot {robot.name()}")
+        anchor = f"KinematicAnchorFrame::{robot.name()}"
         if len(surfaces) == 2:
             self.addAnchorFrameCallback(
                 anchor,
