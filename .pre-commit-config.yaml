@@ -65,7 +65,7 @@ repos:
     exclude: |
       (?x)^(
           .cmake-format.py|
-          utils/mc_log_gui/mc_log_ui/ui/.*
+          utils/mc_log_gui/.*
       )$
 - repo: https://github.com/PyCQA/flake8
   rev: 7.4.1
@@ -82,7 +82,8 @@ repos:
           doc/.*.py|
           utils/mc_rtc_new_controller.in.py|
           utils/mc_rtc_new_fsm_controller.in.py|
-          utils/mc_log_gui/mc_log_ui/ui/.*
+          utils/mc_log_gui/.*|
+          binding/python/.*
       )$
 - repo: https://github.com/cheshirekow/cmake-format-precommit
   rev: v0.6.13

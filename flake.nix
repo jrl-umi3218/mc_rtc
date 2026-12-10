@@ -68,6 +68,7 @@
 
             extraPackages = [
               "ninja"
+              "ccache"
             ];
             extraPyPackages = [
               "spacevecalg"
