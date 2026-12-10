@@ -345,3 +345,39 @@ def test_configuration_writing():
     assert np.array_equal(mc_rtc.Configuration(tmpF).to_VectorXd(), ref_double_v)
 
     os.remove(tmpF)
+
+
+def test_configuration_recursive_python_values():
+    value = {
+        "waypoints": [
+            {"name": "left", "position": np.array([0.1, 0.2, 0.3])},
+            {"name": "right", "position": (0.4, 0.5, 0.6)},
+        ],
+        "metadata": {"enabled": True, "count": 2, "optional": None},
+    }
+    config = mc_rtc.Configuration.from_python(value)
+
+    assert config["waypoints"][0]["name"] == "left"
+    assert np.array_equal(config["waypoints"][0]["position"], [0.1, 0.2, 0.3])
+    assert config.to_python()["metadata"] == {
+        "enabled": True,
+        "count": 2,
+        "optional": None,
+    }
+
+    waypoints = config.node("waypoints")
+    assert np.array_equal(
+        waypoints.at_node(0).get_Vector3d("position"), [0.1, 0.2, 0.3]
+    )
+    waypoints.at_node(0).set("name", "updated")
+    assert config["waypoints"][0]["name"] == "updated"
+
+    assert config.get("missing", {"fallback": [1, {"nested": True}]}) == {
+        "fallback": [1, {"nested": True}]
+    }
+
+    with pytest.raises(TypeError, match=r"items.*object"):
+        mc_rtc.Configuration.from_python({"items": [object()]})
+
+    with pytest.raises(TypeError):
+        mc_rtc.Configuration.from_python({1: "not a string key"})

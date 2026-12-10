@@ -16,6 +16,7 @@ documentation for details.
    :caption: contents:
 
    introduction
+   configuration-migration
    api
 
 indices and tables

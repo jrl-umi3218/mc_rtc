@@ -13,6 +13,9 @@
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 
+#include <cstdint>
+#include <string>
+
 // Helper to call a visitor function for a list of types
 // used here to specify bindings for all supported overloads of mc_rtc::Configuration
 #include <state-observation/tools/definitions.hpp>
@@ -139,8 +142,127 @@ std::string explicit_type_name()
 namespace mc_rtc_python
 {
 
+namespace
+{
+
+std::string conversion_path(const std::string & path, size_t index)
+{ return path + "[" + std::to_string(index) + "]"; }
+
+std::string conversion_path(const std::string & path, const std::string & key)
+{ return path + "[" + std::string{"'"} + key + "']"; }
+
+[[noreturn]] void conversion_error(const std::string & path, const nb::handle & value)
+{ throw nb::type_error(fmt::format("unsupported value at {}: {}", path, nb::str(value.type()).c_str()).c_str()); }
+
 template<typename T>
-void f(T && parameter); // purposefully not defined
+Configuration make_configuration_value(const T & value)
+{
+  Configuration ret;
+  ret.add("value", value);
+  return ret("value");
+}
+
+Configuration configuration_from_python(const nb::handle & value, const std::string & path = "$");
+
+Configuration configuration_from_python_mapping(const nb::handle & mapping, const std::string & path)
+{
+  Configuration ret;
+  for(auto item : nb::iter(mapping.attr("items")()))
+  {
+    auto pair = nb::borrow<nb::tuple>(item);
+    auto key = pair[0];
+    auto value = pair[1];
+    if(!nb::isinstance<nb::str>(key)) { conversion_error(conversion_path(path, "<non-string-key>"), key); }
+    auto key_string = nb::cast<std::string>(key);
+    ret.add(key_string, configuration_from_python(value, conversion_path(path, key_string)));
+  }
+  return ret;
+}
+
+template<typename Sequence>
+Configuration configuration_from_python_sequence(const Sequence & sequence, const std::string & path)
+{
+  Configuration ret = Configuration::rootArray();
+  for(size_t i = 0; i < nb::len(sequence); ++i)
+  {
+    ret.push(configuration_from_python(sequence[i], conversion_path(path, i)));
+  }
+  return ret;
+}
+
+Configuration configuration_from_python(const nb::handle & value, const std::string & path)
+{
+  if(value.is_none())
+  {
+    Configuration ret;
+    ret.add_null("value");
+    return ret("value");
+  }
+  if(nb::isinstance<Configuration>(value)) { return nb::cast<Configuration>(value); }
+  if(nb::isinstance<nb::bool_>(value)) { return make_configuration_value(nb::cast<bool>(value)); }
+  if(nb::isinstance<nb::int_>(value)) { return make_configuration_value(nb::cast<std::int64_t>(value)); }
+  if(nb::isinstance<nb::float_>(value)) { return make_configuration_value(nb::cast<double>(value)); }
+  if(nb::isinstance<nb::str>(value)) { return make_configuration_value(nb::cast<std::string>(value)); }
+
+  if(nb::isinstance<Eigen::Vector2d>(value)) { return make_configuration_value(nb::cast<Eigen::Vector2d>(value)); }
+  if(nb::isinstance<Eigen::Vector3d>(value)) { return make_configuration_value(nb::cast<Eigen::Vector3d>(value)); }
+  if(nb::isinstance<Eigen::Vector4d>(value)) { return make_configuration_value(nb::cast<Eigen::Vector4d>(value)); }
+  if(nb::isinstance<Eigen::Vector6d>(value)) { return make_configuration_value(nb::cast<Eigen::Vector6d>(value)); }
+  if(nb::isinstance<Eigen::VectorXd>(value)) { return make_configuration_value(nb::cast<Eigen::VectorXd>(value)); }
+  if(nb::isinstance<Eigen::Quaterniond>(value))
+  {
+    return make_configuration_value(nb::cast<Eigen::Quaterniond>(value));
+  }
+  if(nb::isinstance<Eigen::Matrix3d>(value)) { return make_configuration_value(nb::cast<Eigen::Matrix3d>(value)); }
+  if(nb::isinstance<Eigen::Matrix6d>(value)) { return make_configuration_value(nb::cast<Eigen::Matrix6d>(value)); }
+  if(nb::isinstance<Eigen::MatrixXd>(value)) { return make_configuration_value(nb::cast<Eigen::MatrixXd>(value)); }
+  if(nb::isinstance<sva::PTransformd>(value)) { return make_configuration_value(nb::cast<sva::PTransformd>(value)); }
+  if(nb::isinstance<sva::ForceVecd>(value)) { return make_configuration_value(nb::cast<sva::ForceVecd>(value)); }
+  if(nb::isinstance<sva::MotionVecd>(value)) { return make_configuration_value(nb::cast<sva::MotionVecd>(value)); }
+  if(nb::isinstance<sva::ImpedanceVecd>(value))
+  {
+    return make_configuration_value(nb::cast<sva::ImpedanceVecd>(value));
+  }
+
+  if(nb::isinstance<nb::bytes>(value)) { conversion_error(path, value); }
+  static nb::object mapping_type = nb::module_::import_("collections.abc").attr("Mapping");
+  if(nb::isinstance<nb::dict>(value) || nb::isinstance(value, mapping_type))
+  {
+    return configuration_from_python_mapping(value, path);
+  }
+  if(nb::isinstance<nb::sequence>(value))
+  {
+    return configuration_from_python_sequence(nb::borrow<nb::sequence>(value), path);
+  }
+  conversion_error(path, value);
+}
+
+nb::object configuration_to_python(const Configuration & value)
+{
+  if(value.isObject())
+  {
+    nb::dict ret;
+    for(const auto & key : value.keys()) { ret[nb::str(key.c_str())] = configuration_to_python(value(key)); }
+    return ret;
+  }
+  if(value.isArray())
+  {
+    nb::list ret;
+    for(size_t i = 0; i < value.size(); ++i) { ret.append(configuration_to_python(value[i])); }
+    return ret;
+  }
+  if(value.isString()) { return nb::cast(static_cast<std::string>(value)); }
+  const auto json = value.dump(false, false);
+  if(json == "true" || json == "false") { return nb::cast(json == "true"); }
+  if(value.isNumeric())
+  {
+    if(value.isInteger()) { return nb::cast(static_cast<std::int64_t>(value)); }
+    if(value.isDouble()) { return nb::cast(static_cast<double>(value)); }
+  }
+  return nb::none();
+}
+
+} // namespace
 
 struct AddVisitor
 {
@@ -328,6 +450,21 @@ If the path extension is yaml or yml then save in YAML format
 )")
       .def("add_null", &Configuration::add_null, "key"_a,
            "Add a null element. Overrides the existing value if it holds one for the given key.")
+      .def_static(
+          "from_python", [](nb::handle value) { return configuration_from_python(value); }, "value"_a,
+          "Create a configuration recursively from Python scalars, mappings, sequences, and registered native types.")
+      .def(
+          "add", [](Configuration & self, const std::string & key, nb::handle value)
+          { self.add(key, configuration_from_python(value, conversion_path("$", key))); }, "key"_a, "value"_a,
+          "Add a Python value recursively. Mappings and sequences may be nested to arbitrary depth.")
+      .def(
+          "set", [](Configuration & self, const std::string & key, nb::handle value)
+          { self.add(key, configuration_from_python(value, conversion_path("$", key))); }, "key"_a, "value"_a,
+          "Replace a key with a Python value recursively.")
+      .def(
+          "push", [](Configuration & self, nb::handle value)
+          { self.push(configuration_from_python(value, conversion_path("$", self.size()))); }, "value"_a,
+          "Append a Python value recursively to an array.")
       .def("array", nb::overload_cast<const std::string &, size_t>(&Configuration::array), "key"_a, "reserve"_a = 0,
            "Create an empty array")
       .def("array", nb::overload_cast<size_t>(&Configuration::array), "reserve"_a = 0, "Push an empty array")
@@ -341,15 +478,34 @@ See push(bool))")
       .def("isObject", &Configuration::isObject, "Returns true if the underlying value is an object")
       .def("isString", &Configuration::isString, "Returns true if the underlying value is a string")
       .def("isNumeric", &Configuration::isNumeric, "Returns true if the underlying value is numeric")
+      .def(
+          "node", [](Configuration & self, const std::string & key) { return self(key); }, "key"_a,
+          "Return a structural Configuration view for a key.")
+      .def(
+          "at_node", [](Configuration & self, size_t i) { return self[i]; }, "i"_a,
+          "Return a structural Configuration view for an array element.")
+      .def(
+          "to_python", [](const Configuration & self) { return configuration_to_python(self); },
+          "Convert this configuration node recursively to ordinary Python values.")
+      .def(
+          "get",
+          [](const Configuration & self, const std::string & key, nb::handle default_value)
+          {
+            if(!self.has(key)) { return nb::object{nb::borrow<nb::object>(default_value)}; }
+            return configuration_to_python(self(key));
+          },
+          "key"_a, "default"_a = nb::none(),
+          "Read a key as ordinary Python values, returning default only when the key is absent.")
       // operator[]
       .def(
-          "__getitem__", [](Configuration & self, size_t i) { return self[i]; }, "i"_a,
-          R"(If the stored value is an array, returns a Configuration element for the i-th element.
-
-:param i: Access i-th element
-
-Throws: if i >= size())")
-      .def("__getitem__", [](Configuration & self, const std::string & key) { return self(key); });
+          "__getitem__", [](Configuration & self, size_t i) { return configuration_to_python(self[i]); }, "i"_a,
+          "Return an array element as ordinary Python values.")
+      .def("__getitem__",
+           [](Configuration & self, const std::string & key) { return configuration_to_python(self(key)); })
+      .def(
+          "__setitem__", [](Configuration & self, const std::string & key, nb::handle value)
+          { self.add(key, configuration_from_python(value, conversion_path("$", key))); }, "key"_a, "value"_a,
+          "Set a key from a recursively convertible Python value.");
 
   // All overload types supported by Configuration
   // TODO: missing quaternion and sva types
