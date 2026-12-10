@@ -13,6 +13,7 @@ if not hasattr(mc_rbdyn, "get_robot_module"):
 from .admittance import AdmittanceSample
 from .com import CoM
 from .door import DoorSample
+from .door_initial import Door_Initial
 from .end_effector import EndEffector
 from .external_forces import ExternalForces
 from .fsm import FSM
@@ -20,6 +21,8 @@ from .impedance import Impedance
 from .lipm_stabilizer import LIPMStabilizer
 from .posture import Posture
 from .text import Text
+from .update_forces import UpdateForces
+from .update_wall import UpdateWall
 
 # Compatibility aliases for code that imported the shorter Python names.
 Admittance = AdmittanceSample
@@ -31,6 +34,7 @@ __all__ = [
     "CoM",
     "Door",
     "DoorSample",
+    "Door_Initial",
     "EndEffector",
     "ExternalForces",
     "FSM",
@@ -38,4 +42,6 @@ __all__ = [
     "LIPMStabilizer",
     "Posture",
     "Text",
+    "UpdateForces",
+    "UpdateWall",
 ]

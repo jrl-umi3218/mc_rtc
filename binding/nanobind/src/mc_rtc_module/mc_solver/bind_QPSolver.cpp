@@ -179,6 +179,8 @@ Add a MetaTask using shared ownership.
 
   cls.def("removeTask", nb::overload_cast<std::shared_ptr<mc_tasks::MetaTask>>(&QPSolver::removeTask), "task"_a,
           "Remove a shared MetaTask from the solver.");
+  cls.def("tasks", [](const QPSolver & solver) { return solver.tasks(); },
+          "Return the tasks currently registered in the solver.");
 
   // --------------------------------
   // Contacts

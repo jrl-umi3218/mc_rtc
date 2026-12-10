@@ -12,6 +12,20 @@ namespace nb = nanobind;
 namespace
 {
 
+#ifndef MC_RTC_PYTHON_BUILD_DIR
+#  define MC_RTC_PYTHON_BUILD_DIR ""
+#endif
+#ifndef MC_RTC_PYTHON_INSTALL_DIR
+#  define MC_RTC_PYTHON_INSTALL_DIR ""
+#endif
+
+void add_python_path(const char * path)
+{
+  if(!path || !*path) { return; }
+  auto sys = nb::module_::import_("sys");
+  sys.attr("path").attr("insert")(0, path);
+}
+
 std::unordered_map<mc_control::fsm::State *, nb::object> & owners()
 {
   static auto * value = new std::unordered_map<mc_control::fsm::State *, nb::object>;
@@ -53,6 +67,8 @@ extern "C"
     {
       mc_rtc::python::Initialize();
       nb::gil_scoped_acquire gil;
+      add_python_path(MC_RTC_PYTHON_BUILD_DIR);
+      add_python_path(MC_RTC_PYTHON_INSTALL_DIR);
       auto [module_name, class_name] = split_name(state_name);
       auto module = nb::module_::import_(module_name.c_str());
       auto object = module.attr(class_name.c_str())();

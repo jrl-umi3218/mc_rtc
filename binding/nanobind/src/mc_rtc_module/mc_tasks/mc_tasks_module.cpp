@@ -21,6 +21,7 @@ void bind_mc_tasks_module(nb::module_ & m)
   bind_OrientationTask(m);
   bind_EndEffectorTask(m);
   bind_ImpedanceTask(m);
+  bind_StabilizerTask(m);
   bind_CoMTask(m);
   bind_CoPTask(m);
   bind_ComplianceTask(m);

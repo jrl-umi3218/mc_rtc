@@ -303,6 +303,10 @@ Create new frames attached to this robot.
                          R"(Equivalent to :py:attr:`mbc().jointTorque`)");
   bind_ref_cref_accessor(robot, "controlTorque", &Robot::controlTorque, &Robot::controlTorque,
                          R"(Access the desired control torque)");
+  robot.def_prop_rw(
+      "posW", [](const Robot & self) { return self.posW(); },
+      [](Robot & self, const sva::PTransformd & value) { self.posW(value); },
+      R"(Access or modify the robot position in the world frame)");
 
   // --- Per-body accessors (vector) ---
   bind_ref_cref_accessor(robot, "bodyPosW", &Robot::bodyPosW, &Robot::bodyPosW,

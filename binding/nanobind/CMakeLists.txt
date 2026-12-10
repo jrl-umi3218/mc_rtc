@@ -70,6 +70,7 @@ nanobind_add_module(
   src/mc_rtc_module/mc_tasks/bind_OrientationTask.cpp
   src/mc_rtc_module/mc_tasks/bind_EndEffectorTask.cpp
   src/mc_rtc_module/mc_tasks/bind_ImpedanceTask.cpp
+  src/mc_rtc_module/mc_tasks/bind_StabilizerTask.cpp
   src/mc_rtc_module/mc_tasks/bind_CoMTask.cpp
   src/mc_rtc_module/mc_tasks/bind_CoPTask.cpp
   src/mc_rtc_module/mc_tasks/bind_ComplianceTask.cpp
@@ -152,6 +153,11 @@ target_include_directories(
 )
 target_link_libraries(
   nanobindState PRIVATE nanobind Python::Module mc_rtc::mc_control_fsm
+)
+target_compile_definitions(
+  nanobindState PRIVATE
+  MC_RTC_PYTHON_BUILD_DIR="${MC_RTC_PYTHON_BUILD_DIR}"
+  MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
 )
 jrl_target_set_output_directory(
   nanobindState OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
