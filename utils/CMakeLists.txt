@@ -111,6 +111,9 @@ if(BUILD_MC_RTC_PYTHON_UTILS)
   if(NOT PYTHON_PGM)
     return()
   endif()
+  if(NOT DEFINED MC_STATES_RUNTIME_INSTALL_PREFIX)
+    set(MC_STATES_RUNTIME_INSTALL_PREFIX "${MC_RTC_LIBDIR}/mc_controller/fsm/states")
+  endif()
 
   configure_file(
     mc_rtc_new_controller.in.py "${CMAKE_CURRENT_BINARY_DIR}/mc_rtc_new_controller"
