@@ -28,6 +28,14 @@ $ export MC_RTC_JEKYLL_PLUGINS=<mc_rtc_install_prefix>/share/doc/jekyll/plugins
 $ bundle exec jekyll serve --trace --plugins $MC_RTC_JEKYLL_PLUGINS
 ```
 
+To serve the site without generating the JSON schema pages, set
+`MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS=1`. This is useful for faster iteration on unrelated
+documentation changes:
+
+```bash
+$ MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS=1 bundle exec jekyll serve --trace --plugins $MC_RTC_JEKYLL_PLUGINS
+```
+
 Then point your browser to localhost:4000
 
 The site will be rebuilt every time you make changes to the source files so you only need to refresh your browser to see the changes.
