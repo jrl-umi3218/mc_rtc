@@ -15,6 +15,10 @@ Enabled: Python#mc_rtc_samples.Posture
 Run it with the same interface as a C++ controller, for example
 `PYTHONPATH=/path/to/site-packages:$PYTHONPATH mc_rtc_ticker`.
 
+The moving-contact tutorial has an additional runnable Python controller:
+`Python#mc_rtc_samples.TutorialMovingContact`. It is kept in the sample
+package and exercised by the Python sample ticker tests.
+
 # Posture
 
 The `Posture` controller (see [online demonstration](https://mc-rtc-demo.netlify.app/#robot=JVRC1&controller=EndEffector)) is the simplest controller in the framework. It adds the following tasks and constraints to the QP solver.

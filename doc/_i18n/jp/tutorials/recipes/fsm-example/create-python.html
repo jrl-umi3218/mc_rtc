@@ -1,1 +1,10 @@
-<p>近日公開</p>
+<p>FSMコントローラーは、nanobindのPythonバインディングを使用して、
+コントローラー用の共有ライブラリをコンパイルせずに実装できます。
+独自の状態は<code>mc_control.fsm.PythonState</code>を継承して作成します。</p>
+
+<p>このチュートリアルの実行可能なPython版は
+<code>Python#mc_rtc_samples.DoorSample</code>です。初期状態は
+<code>mc_rtc_samples/door/door_initial.py</code>で実装されています。
+FSM設定では<code>Python#mc_rtc_samples.door.Door_Initial</code>として
+指定し、通常のPythonコントローラーと同じように
+<code>PYTHONPATH</code>を設定して実行します。</p>

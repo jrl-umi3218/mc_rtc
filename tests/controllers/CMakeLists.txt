@@ -497,6 +497,7 @@ if(${BUILD_CONTROLLER_SAMPLES})
       LIPMStabilizer
       Posture
       Text
+      TutorialMovingContact
     )
       set(PYTHON_SAMPLE_CONTROLLER "Python#mc_rtc_samples.${PYTHON_SAMPLE}")
       set(CONTROLLER_MODULE_PATHS "${PYTHON_SAMPLE_CONTROLLER_PATHS}")

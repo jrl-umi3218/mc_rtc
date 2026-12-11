@@ -26,12 +26,11 @@ mc\_rtc also has a ROS plugin that enables automated robot's status publication 
  * [mc_rtc_msgs](https://github.com/jrl-umi3218/mc_rtc_msgs)
 
 If you wish to get Python bindings you will also need the following:
- * [Cython](http://cython.org/) >= 0.2
+ * [nanobind](https://nanobind.readthedocs.io/)
  * [python-pip]()
  * [python-numpy]()
  * [python-pytest]()
  * [python-coverage]()
- * [Eigen3ToPython](https://github.com/jrl-umi3218/Eigen3ToPython)
  * [sch-core-python](https://github.com/jrl-umi3218/sch-core-python)
 
 Additional Python libraries are required to run mc\_rtc tools:

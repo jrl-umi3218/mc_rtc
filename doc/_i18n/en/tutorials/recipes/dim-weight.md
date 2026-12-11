@@ -16,6 +16,22 @@ comTask = std::make_shared<mc_tasks::CoMTask>(robots, robots().robotIndex(), 5.0
 comTask->dimWeight(dimWeight);
 ```
 
+## Python
+
+The nanobind task API exposes the same dimensional-weight operation:
+
+```python
+import numpy as np
+
+weights = self.postureTask.dimWeight()
+weights[:] = 1.0
+weights[self.robot().jointIndexByName("RARM_JOINT3")] = 0.25
+self.postureTask.dimWeight(weights)
+```
+
+`EndEffectorTask`, `MetaTask`, and trajectory tasks expose the corresponding
+`dimWeight` accessors as well.
+
 `EndEffectorTask` is composed of two tasks in order to control the orientation and the position of the end-effector. As such, its `dimWeight` method excepts a 6d vector, the first three dimensions control the orientation dimension weight while the last three control the position dimension weight. To ignore the `x` and `y` translations on an `EndEffectorTask`:
 ```cpp
 Eigen::VectorXd dimWeight(6);

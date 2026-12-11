@@ -1,1 +1,42 @@
-<p>Upcoming description...</p>
+<p>FSM controllers can use the nanobind Python bindings without compiling a
+controller library. The framework-provided FSM states remain available, and
+custom states can be written as subclasses of
+<code>mc_control.fsm.PythonState</code>.</p>
+
+<p>The runnable Python version of this tutorial is the
+<code>Python#mc_rtc_samples.DoorSample</code> sample. Its custom initial state
+is implemented in
+<code>mc_rtc_samples/door/door_initial.py</code>:</p>
+
+{% highlight python %}
+from mc_rtc import mc_control, mc_rtc
+
+
+class Door_Initial(mc_control.fsm.PythonState):
+    def __init__(self):
+        super().__init__()
+        self.open_door = False
+
+    def configure(self, config):
+        pass
+
+    def start(self, controller):
+        controller.gui().addElement(
+            [], mc_rtc.gui.Button("Open door", self.open_door_callback)
+        )
+
+    def open_door_callback(self):
+        self.open_door = True
+
+    def run(self, controller):
+        if self.open_door:
+            self.output("OpenDoor")
+            return True
+        return False
+{% endhighlight %}
+
+<p>The FSM configuration refers to the state with
+<code>Python#mc_rtc_samples.door.Door_Initial</code>. Select
+<code>Python#mc_rtc_samples.DoorSample</code> in <code>Enabled</code> and put
+the source package on <code>PYTHONPATH</code>. The corresponding Python sample
+ticker test runs this configuration in CI.</p>

@@ -1,6 +1,5 @@
-<p>Python controllers use the nanobind bindings shipped with mc_rtc. They can be
-kept in any importable Python package; no Cython module or generated wrapper is
-required.</p>
+<p>Python controllers use the nanobind bindings shipped with mc_rtc. Keep the
+controller in any importable Python package.</p>
 
 <p>We will start by creating a new Python package:</p>
 
@@ -8,8 +7,6 @@ required.</p>
 $ mkdir -p my_first_controller
 $ touch my_first_controller/__init__.py
 {% endhighlight %}
-
-<p><em>Note: this assumes you are using a posix shell</em></p>
 
 <p>Then we will create a file <code>my_first_controller.py</code> in the <code>my_first_controller</code> folder:</p>
 

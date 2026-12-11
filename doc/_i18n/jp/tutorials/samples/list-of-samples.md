@@ -11,6 +11,9 @@ MainRobot: JVRC1
 Enabled: Python#mc_rtc_samples.Posture
 ```
 
+移動する接触のチュートリアルには、CIで実行されるPython版
+`Python#mc_rtc_samples.TutorialMovingContact`も用意されています。
+
 # Posture
 
 `Posture`（姿勢制御）コントローラー（[オンラインデモ](https://mc-rtc-demo.netlify.app/#robot=JVRC1&controller=EndEffector)を参照）は、本フレームワーク内で最もシンプルなコントローラーです。このコントローラーは、以下のタスクと制約条件を二次計画法ソルバーに追加します。

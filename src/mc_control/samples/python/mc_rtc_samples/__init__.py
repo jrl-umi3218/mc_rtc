@@ -8,6 +8,7 @@ from .impedance import Impedance
 from .lipm_stabilizer import LIPMStabilizer
 from .posture import Posture
 from .text import Text
+from .tutorials import TutorialMovingContact
 
 __all__ = [
     "FSM",
@@ -21,6 +22,7 @@ __all__ = [
     "LIPMStabilizer",
     "Posture",
     "Text",
+    "TutorialMovingContact",
     "UpdateForces",
     "UpdateWall",
 ]

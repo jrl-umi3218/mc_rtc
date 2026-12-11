@@ -241,3 +241,47 @@ bool MyController::run()
   return ret;
 }
 ```
+
+## Python
+
+The standard contact operations are also available from nanobind Python
+controllers through `addContact` and `removeContact`. The runnable
+`Python#mc_rtc_samples.TutorialMovingContact` sample adds both foot contacts
+during reset and removes the right-foot contact on its first control cycle. It
+is covered by the `PythonSampleTicker_TutorialMovingContact` CTest test.
+
+```python
+from mc_rtc import mc_control
+
+
+class TutorialMovingContact(mc_control.MCPythonController):
+    def __init__(self, robots, dt):
+        super().__init__(robots, dt)
+        self.solver().addConstraintSet(self.kinematicsConstraint)
+        self.solver().addConstraintSet(self.contactConstraint)
+        self.solver().addConstraintSet(self.selfCollisionConstraint)
+        self.solver().addConstraintSet(self.compoundJointConstraint)
+        self.solver().addTask(self.postureTask)
+        self._steps = 0
+
+    def reset_callback(self, reset_data):
+        self._steps = 0
+        robot = self.robot().name()
+        environment = self.env().name()
+        self.addContact(robot, environment, "LeftFoot", "AllGround")
+        self.addContact(robot, environment, "RightFoot", "AllGround")
+
+    def run_callback(self):
+        if self._steps == 0:
+            self.removeContact(
+                self.robot().name(), self.env().name(), "RightFoot", "AllGround"
+            )
+        self._steps += 1
+        return True
+```
+
+Use `Enabled: Python#mc_rtc_samples.TutorialMovingContact` as with the other
+Python samples. The C++ example remains the reference when custom DoF
+selection or `AddRemoveContactTask` is required; the current Python
+`addContact` binding exposes the standard contact operation, not the C++
+`Eigen::Vector6d` DoF overload.
