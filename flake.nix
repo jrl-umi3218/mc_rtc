@@ -125,10 +125,8 @@
                     python3Packages.nanobind
                   ]
                   ++ drv-prev.propagatedBuildInputs;
-                # FIXME: enable testing:
-                # - testing fails in nix build
-                # - testRobotModule fails in nix devel
-                doCheck = false;
+                doCheck = true;
+                enableParallelChecking = false;
                 cmakeFlags = [
                   (lib.cmakeBool "BUILD_TESTING" true)
                   (lib.cmakeBool "NANOBIND_BINDINGS" true)

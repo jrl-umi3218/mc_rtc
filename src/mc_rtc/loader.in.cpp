@@ -104,8 +104,7 @@ bool LTDLHandle::open()
   {
     std::unique_lock<std::mutex> lock{LTDLMutex::MTX};
     const char * error = lt_dlerror();
-    /* Discard the "file not found" error as it only indicates that we tried to load something other than a library */
-    if(strcmp(error, "file not found") != 0) { mc_rtc::log::warning("Failed to load {}\n{}", path_, error); }
+    mc_rtc::log::warning("Failed to load {}\n{}", path_, error);
   }
 #  ifdef WIN32
   SetEnvironmentVariable("PATH", getPATH());

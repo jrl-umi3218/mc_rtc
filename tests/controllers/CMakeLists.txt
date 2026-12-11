@@ -49,6 +49,9 @@ macro(controller_test_common NAME)
                ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
                LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
+               BUILD_RPATH "$ORIGIN/../../../lib"
+               SKIP_BUILD_RPATH FALSE
+               BUILD_RPATH_USE_ORIGIN TRUE
   )
   if(ENABLE_FAST_TESTS)
     target_compile_definitions(${NAME} PRIVATE "-DMC_RTC_FAST_TESTS")
@@ -468,7 +471,14 @@ if(${BUILD_CONTROLLER_SAMPLES})
   )
 
   if(NANOBIND_BINDINGS)
-    set(PYTHON_SAMPLE_PYTHONPATH "${PROJECT_BINARY_DIR}/lib/site-packages")
+    if(WIN32)
+      set(PYTHON_SAMPLE_PATH_SEP ";")
+    else()
+      set(PYTHON_SAMPLE_PATH_SEP ":")
+    endif()
+    set(PYTHON_SAMPLE_PYTHONPATH
+        "${PROJECT_BINARY_DIR}/lib/site-packages${PYTHON_SAMPLE_PATH_SEP}${PROJECT_SOURCE_DIR}/src/mc_control/samples/python"
+    )
     if(DEFINED ENV{PYTHONPATH})
       string(APPEND PYTHON_SAMPLE_PYTHONPATH ":$ENV{PYTHONPATH}")
     endif()
@@ -727,8 +737,6 @@ if(NANOBIND_BINDINGS AND NOT APPLE)
   )
   set(CONFIG_OUT "${CMAKE_CURRENT_BINARY_DIR}/TestNanobind/mc_rtc-TestNanobind.conf")
   configure_file("${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in" "${CONFIG_OUT}")
-  set(LDPATH "${CMAKE_BINARY_DIR}/lib")
-  set(LDPATH_CONTROL "$<TARGET_FILE_DIR:mc_control>")
   add_global_controller_test_run(
     TestNanobindController
     ${CONFIG_OUT}
@@ -738,10 +746,6 @@ if(NANOBIND_BINDINGS AND NOT APPLE)
     -E
     env
     "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
-    ${CMAKE_COMMAND}
-    -E
-    env
-    "${LDPATH_VAR}=${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
   )
   if(NOT DEFINED PYTHON_DEB_ROOT)
     addlogtest(
@@ -766,6 +770,9 @@ if(NANOBIND_BINDINGS AND NOT APPLE)
                ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
                LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               BUILD_RPATH "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm"
+               SKIP_BUILD_RPATH FALSE
+               BUILD_RPATH_USE_ORIGIN TRUE
   )
   jrl_target_set_output_directory(
     TestNanobindState OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
@@ -797,10 +804,6 @@ if(NANOBIND_BINDINGS AND NOT APPLE)
       -E
       env
       "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "${LDPATH_VAR}=${FSM_STATES_INSTALL_PREFIX}${PATH_SEP}${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
     )
   endforeach()
   unset(OBSERVER_PIPELINES)

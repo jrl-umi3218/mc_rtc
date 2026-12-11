@@ -109,6 +109,9 @@ set_target_properties(
              OUTPUT_NAME nanobind
              LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
              RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
+             BUILD_RPATH "$ORIGIN/../../../lib"
+             SKIP_BUILD_RPATH FALSE
+             BUILD_RPATH_USE_ORIGIN TRUE
              INSTALL_RPATH "$ORIGIN/.."
 )
 target_include_directories(
@@ -146,6 +149,9 @@ set_target_properties(
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
              RUNTIME_OUTPUT_DIRECTORY
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+             BUILD_RPATH "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm"
+             SKIP_BUILD_RPATH FALSE
+             BUILD_RPATH_USE_ORIGIN TRUE
              # The installed state plugin lives below
              # lib/mc_controller/fsm/states, while mc_rtc libraries live in
              # lib.

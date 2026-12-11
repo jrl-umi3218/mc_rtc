@@ -4,6 +4,23 @@
 
 find_package(Boost REQUIRED COMPONENTS unit_test_framework timer)
 
+# Test executables run before installation and must be able to locate the
+# libraries and dynamically loaded plugins built in this tree.
+set(CMAKE_SKIP_BUILD_RPATH FALSE)
+set(CMAKE_SKIP_RPATH FALSE)
+set(CMAKE_BUILD_RPATH_USE_ORIGIN TRUE)
+set(CMAKE_BUILD_RPATH
+    "${CMAKE_BINARY_DIR}/lib"
+    "${CMAKE_BINARY_DIR}/src/mc_observers"
+    "${CMAKE_BINARY_DIR}/src/mc_control/python"
+    "${CMAKE_BINARY_DIR}/src/mc_control/fsm"
+    "${CMAKE_BINARY_DIR}/src/mc_control/samples/FSM/src"
+    "${CMAKE_BINARY_DIR}/src/mc_control/samples/LIPMStabilizer/src"
+    "${CMAKE_BINARY_DIR}/tests/controllers/nanobind"
+    "${CMAKE_BINARY_DIR}/tests/controllers/TestNanobindState"
+    "${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state"
+)
+
 # ######################################################################################
 # -- Compile-time tests -- #
 # ######################################################################################

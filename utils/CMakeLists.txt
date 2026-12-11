@@ -26,7 +26,13 @@ if(BUILD_MC_RTC_CPP_UTILS)
     jrl_target_set_output_directory(
       ${NAME} OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     )
-    set_target_properties(${NAME} PROPERTIES FOLDER utils)
+    set_target_properties(
+      ${NAME}
+      PROPERTIES FOLDER utils
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH "${CMAKE_BINARY_DIR}/lib"
+                 BUILD_RPATH_USE_ORIGIN TRUE
+    )
     target_link_libraries(${NAME} PUBLIC mc_control)
     install(TARGETS ${NAME} DESTINATION bin)
   endfunction()

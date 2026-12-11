@@ -19,6 +19,12 @@ macro(add_observer observer_base)
     target_link_libraries(
       ${observer_base} PUBLIC mc_rbdyn mc_rtc_gui mc_control mc_filter
     )
+    set_target_properties(
+      ${observer_base}
+      PROPERTIES BUILD_RPATH "${CMAKE_BINARY_DIR}/lib;${CMAKE_CURRENT_BINARY_DIR}"
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH_USE_ORIGIN TRUE
+    )
     target_include_directories(
       ${observer_base}
       PUBLIC $<INSTALL_INTERFACE:include>

@@ -11,7 +11,13 @@ macro(add_controller controller_name)
     jrl_target_set_output_directory(
       ${controller_name} OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
     )
-    set_target_properties(${controller_name} PROPERTIES FOLDER controllers)
+    set_target_properties(
+      ${controller_name}
+      PROPERTIES FOLDER controllers
+                 BUILD_RPATH "${CMAKE_BINARY_DIR}/lib"
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH_USE_ORIGIN TRUE
+    )
     set_target_properties(
       ${controller_name} PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS" PREFIX ""
     )
@@ -40,7 +46,12 @@ macro(add_fsm_controller controller_name controller_SRC controller_HDR)
   else()
     add_library(${controller_name} SHARED ${controller_SRC} ${controller_HDR})
     set_target_properties(
-      ${controller_name} PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS"
+      ${controller_name}
+      PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS"
+                 BUILD_RPATH
+                 "${CMAKE_BINARY_DIR}/lib;${CMAKE_BINARY_DIR}/src/mc_control/fsm"
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH_USE_ORIGIN TRUE
     )
     target_link_libraries(${controller_name} PUBLIC mc_control_fsm)
     install(
@@ -52,7 +63,12 @@ macro(add_fsm_controller controller_name controller_SRC controller_HDR)
 
     add_controller(${controller_name}_controller ${CMAKE_CURRENT_SOURCE_DIR}/lib.cpp "")
     set_target_properties(
-      ${controller_name}_controller PROPERTIES FOLDER controllers/fsm
+      ${controller_name}_controller
+      PROPERTIES FOLDER controllers/fsm
+                 BUILD_RPATH
+                 "${CMAKE_BINARY_DIR}/lib;${CMAKE_BINARY_DIR}/src/mc_control/fsm"
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH_USE_ORIGIN TRUE
     )
     target_link_libraries(${controller_name}_controller PUBLIC mc_control_fsm)
     target_link_libraries(${controller_name}_controller PUBLIC ${controller_name})

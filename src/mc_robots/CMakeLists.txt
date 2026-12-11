@@ -22,7 +22,13 @@ macro(add_robot robot_base)
     jrl_target_headers(
       ${lib_name} PRIVATE HEADERS ${robot_HDR} BASE_DIR ${PROJECT_DIR}/src
     )
-    set_target_properties(${lib_name} PROPERTIES FOLDER robots)
+    set_target_properties(
+      ${lib_name}
+      PROPERTIES FOLDER robots
+                 BUILD_RPATH "$ORIGIN/../../lib"
+                 SKIP_BUILD_RPATH FALSE
+                 BUILD_RPATH_USE_ORIGIN TRUE
+    )
     target_link_libraries(${lib_name} PUBLIC mc_rbdyn)
     target_include_directories(${lib_name} PRIVATE "../../include/mc_robots")
     install(
