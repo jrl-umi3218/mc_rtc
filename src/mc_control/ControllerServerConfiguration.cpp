@@ -3,6 +3,7 @@
  */
 
 #include <mc_control/ControllerServerConfiguration.h>
+#include <mc_rtc/logging.h>
 
 namespace mc_control
 {

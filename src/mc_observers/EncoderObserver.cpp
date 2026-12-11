@@ -54,9 +54,10 @@ void EncoderObserver::configure(const mc_control::MCController & ctl, const mc_r
   else if(torque == "none") { torqueUpdate_ = TorqueUpdate::None; }
   else
   {
-    mc_rtc::log::error_and_throw("[EncoderObserver::{}] Invalid configuration value \"{}\" for field \"torque\" (valid "
-                                 "values are [control, jointTorques, none])",
-                                 name_, torque);
+    mc_rtc::log::error_and_throw(
+        "[EncoderObserver::{}] Invalid configuration value \"{}\" for field \"torque\" (valid "
+        "values are [control, jointTorques, none])",
+        name_, torque);
   }
 
   config("computeFK", computeFK_);

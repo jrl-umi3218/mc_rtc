@@ -15,6 +15,14 @@ bSpeedCstr = std::make_shared<mc_solver::BoundedSpeedConstr>(robots(),
                                                              timeStep);
 ```
 
+## Python
+
+The nanobind API exposes `mc_solver.BoundedSpeedConstr` with
+`addToSolver`, `removeFromSolver`, `addBoundedSpeed`, `removeBoundedSpeed`, and
+`reset`. It can therefore be managed from a Python controller; use the
+generated binding documentation for the overload that matches the frame or
+joint vector you want to constrain.
+
 Out of this parameter, the only one that you might change is `robotIndex` that will dictate upon which robot the constraint will act.
 
 

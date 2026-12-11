@@ -7,6 +7,7 @@
 #include <mc_tasks/MetaTaskLoader.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {

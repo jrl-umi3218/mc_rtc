@@ -8,7 +8,11 @@ foreach(PYTHON_NAME ${PYTHON_BINDING_VERSIONS})
   configure_file(python_controller.cpp "${SRC}")
   add_controller(${PYTHON_NAME_LOWER}_controller "${SRC}" "python_controller.h")
   set_target_properties(
-    ${PYTHON_NAME_LOWER}_controller PROPERTIES OUTPUT_NAME ${PYTHON_NAME_LOWER}
+    ${PYTHON_NAME_LOWER}_controller
+    PROPERTIES OUTPUT_NAME ${PYTHON_NAME_LOWER}
+               BUILD_RPATH "$ORIGIN/../../../lib"
+               SKIP_BUILD_RPATH FALSE
+               BUILD_RPATH_USE_ORIGIN TRUE
   )
   add_dependencies(
     ${PYTHON_NAME_LOWER}_controller mc_control_${PYTHON_NAME} mc_rbdyn_${PYTHON_NAME}

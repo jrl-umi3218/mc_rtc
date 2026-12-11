@@ -1,1 +1,14 @@
 <p>このチュートリアルでは、mc_rtcで用意されているインターフェイスを使用してコントローラーを実行する方法について説明します。これはあくまで入門にすぎません。使用できるオプションの詳細については、各インターフェイスのドキュメントを参照してください。</p>
+
+<p>Pythonコントローラーは<code>Python#module.Class</code>という識別子で
+選択します。ソースツリーのコントローラーを使う場合は、実行プロセスから
+モジュールをインポートできるように<code>PYTHONPATH</code>を設定します。</p>
+
+{% highlight bash %}
+$ PYTHONPATH=$HOME/my_python_controllers:$PYTHONPATH mc_rtc_ticker
+{% endhighlight %}
+
+<p>例えば、nanobind版のサンプルは
+<code>Enabled: Python#mc_rtc_samples.Posture</code>で選択できます。
+Pythonコントローラーは、識別子とPythonのインポートパスを除けば、C++の
+コントローラーと同じインターフェイスで実行できます。</p>

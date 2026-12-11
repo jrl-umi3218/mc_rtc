@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <mc_rtc/deprecated.h>
+#include <mc_rtc/deprecated.hh>
 
 MC_RTC_DEPRECATED_HEADER("This header is deprecated, please use mc_rtc_ros/ros.h instead")
 

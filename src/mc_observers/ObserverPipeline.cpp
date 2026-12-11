@@ -3,12 +3,11 @@
 #include <mc_observers/ObserverLoader.h>
 
 #include <mc_rtc/ConfigurationHelpers.h>
+#include <mc_rtc/deprecated.h>
 #include <mc_rtc/io_utils.h>
 #include <mc_rtc/path.h>
 
 #include <mc_control/MCController.h>
-
-#include "mc_rtc/deprecated.h"
 #include <filesystem>
 namespace fs = std::filesystem;
 

@@ -8,6 +8,11 @@ on:
   push:
     branches:
     - "master"
+    - "**"
+    # XXX: temporarily skip packaging ci for nanobind pr
+    #  https://github.com/jrl-umi3218/mc_rtc/pull/530
+    branches-ignore:
+      - topic/nanobind
     tags:
     - v*
   pull_request:

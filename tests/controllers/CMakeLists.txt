@@ -32,6 +32,9 @@ macro(controller_test_common NAME)
     set(${NAME}_SRC ${NAME}.cpp)
   endif()
   add_library(${NAME} SHARED ${${NAME}_SRC})
+  jrl_target_set_output_directory(
+    ${NAME} OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
+  )
   target_link_libraries(${NAME} PUBLIC mc_control Boost::unit_test_framework)
   if(NOT Boost_USE_STATIC_LIBS)
     target_link_libraries(${NAME} PUBLIC Boost::dynamic_linking)
@@ -46,6 +49,9 @@ macro(controller_test_common NAME)
                ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
                LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${NAME}
+               BUILD_RPATH "$ORIGIN/../../../lib"
+               SKIP_BUILD_RPATH FALSE
+               BUILD_RPATH_USE_ORIGIN TRUE
   )
   if(ENABLE_FAST_TESTS)
     target_compile_definitions(${NAME} PRIVATE "-DMC_RTC_FAST_TESTS")
@@ -71,6 +77,10 @@ macro(controller_test_common NAME)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/${NAME}.cpp")
     set(TEST_PLUGINS "\"${NAME}\"")
     add_library(${NAME}Plugin SHARED "${CMAKE_CURRENT_SOURCE_DIR}/plugins/${NAME}.cpp")
+    jrl_target_set_output_directory(
+      ${NAME}Plugin OUTPUT_DIRECTORY
+      ${CMAKE_CURRENT_BINARY_DIR}/controllers/plugins/${NAME}
+    )
     set_target_properties(${NAME}Plugin PROPERTIES FOLDER tests/controllers/plugins)
     target_link_libraries(${NAME}Plugin PUBLIC Boost::unit_test_framework mc_control)
     set(PLUGINS_MODULE_PATH "${CMAKE_CURRENT_BINARY_DIR}/controllers/plugins/${NAME}")
@@ -246,6 +256,10 @@ if(NOT DEFINED PYTHON_DEB_ROOT)
 
   # Test controller switch and threaded log policy
   add_library(TestPostureController2 SHARED TestPostureController2.cpp)
+  jrl_target_set_output_directory(
+    TestPostureController2 OUTPUT_DIRECTORY
+    ${CMAKE_CURRENT_BINARY_DIR}/TestPostureController
+  )
   set_target_properties(TestPostureController2 PROPERTIES FOLDER tests/controllers/run)
   target_link_libraries(TestPostureController2 PUBLIC ${Boost_LIBRARIES} mc_control)
   set_target_properties(
@@ -316,6 +330,9 @@ controller_test_run(TestRobotConfigurationController 1)
 
 # Create a test observer
 add_library(TestObserver SHARED observers/TestObserver.cpp)
+jrl_target_set_output_directory(
+  TestObserver OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/observers/TestObserver
+)
 set_target_properties(TestObserver PROPERTIES FOLDER tests/controllers/observers)
 target_link_libraries(
   TestObserver PUBLIC mc_control Boost::unit_test_framework
@@ -373,148 +390,199 @@ controller_test_run(TestObserverController 2001)
 target_link_libraries(TestObserverController PUBLIC BodySensorObserver)
 unset(OBSERVER_PIPELINES)
 
-# Test run of sample controllers
-macro(controller_sample_test_run NAME PATH_SUFFIX NRITER)
-  set(TEST_CONTROLLER_NAME ${NAME})
-  set(OBSERVER_MODULE_PATH "${PROJECT_BINARY_DIR}/src/mc_observers")
-  set(PYTHON_CONTROLLER_PATH "${PROJECT_BINARY_DIR}/src/mc_control/python")
-  set(ROBOT_MODULE_PATH "${PROJECT_BINARY_DIR}/src/mc_robots")
-  if("${NAME}" MATCHES "_TVM$")
-    string(REGEX REPLACE "_TVM$" "" ACTUAL_NAME "${NAME}")
-    set(TEST_CONTROLLER_PATH
-        "${PROJECT_BINARY_DIR}/src/mc_control/samples/${ACTUAL_NAME}${PATH_SUFFIX}"
+if(${BUILD_CONTROLLER_SAMPLES})
+  # Test run of sample controllers
+  macro(controller_sample_test_run NAME PATH_SUFFIX NRITER)
+    set(TEST_CONTROLLER_NAME ${NAME})
+    set(OBSERVER_MODULE_PATH "${PROJECT_BINARY_DIR}/src/mc_observers")
+    set(PYTHON_CONTROLLER_PATH "${PROJECT_BINARY_DIR}/src/mc_control/python")
+    set(ROBOT_MODULE_PATH "${PROJECT_BINARY_DIR}/src/mc_robots")
+    if("${NAME}" MATCHES "_TVM$")
+      string(REGEX REPLACE "_TVM$" "" ACTUAL_NAME "${NAME}")
+      set(TEST_CONTROLLER_PATH
+          "${PROJECT_BINARY_DIR}/src/mc_control/samples/${ACTUAL_NAME}${PATH_SUFFIX}"
+      )
+    else()
+      set(TEST_CONTROLLER_PATH
+          "${PROJECT_BINARY_DIR}/src/mc_control/samples/${NAME}${PATH_SUFFIX}"
+      )
+    endif()
+    if(CMAKE_CONFIGURATION_TYPES)
+      set(OBSERVER_MODULE_PATH "${OBSERVER_MODULE_PATH}/$<CONFIGURATION>")
+      set(PYTHON_CONTROLLER_PATH "${PYTHON_CONTROLLER_PATH}/$<CONFIGURATION>")
+      set(ROBOT_MODULE_PATH "${ROBOT_MODULE_PATH}/$<CONFIGURATION>")
+      set(TEST_CONTROLLER_PATH "${TEST_CONTROLLER_PATH}/$<CONFIGURATION>")
+    endif()
+    configure_file(
+      ${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in
+      ${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf
     )
-  else()
-    set(TEST_CONTROLLER_PATH
-        "${PROJECT_BINARY_DIR}/src/mc_control/samples/${NAME}${PATH_SUFFIX}"
-    )
-  endif()
-  if(CMAKE_CONFIGURATION_TYPES)
-    set(OBSERVER_MODULE_PATH "${OBSERVER_MODULE_PATH}/$<CONFIGURATION>")
-    set(PYTHON_CONTROLLER_PATH "${PYTHON_CONTROLLER_PATH}/$<CONFIGURATION>")
-    set(ROBOT_MODULE_PATH "${ROBOT_MODULE_PATH}/$<CONFIGURATION>")
-    set(TEST_CONTROLLER_PATH "${TEST_CONTROLLER_PATH}/$<CONFIGURATION>")
-  endif()
-  configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in
-    ${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf
-  )
 
-  if(CMAKE_CONFIGURATION_TYPES)
-    set(CONFIG_OUT
-        "${CMAKE_CURRENT_BINARY_DIR}/${NAME}/$<CONFIGURATION>/mc_rtc-${NAME}.conf"
+    if(CMAKE_CONFIGURATION_TYPES)
+      set(CONFIG_OUT
+          "${CMAKE_CURRENT_BINARY_DIR}/${NAME}/$<CONFIGURATION>/mc_rtc-${NAME}.conf"
+      )
+      file(
+        GENERATE
+        OUTPUT ${CONFIG_OUT}
+        INPUT ${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf
+      )
+    else()
+      set(CONFIG_OUT "${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf")
+    endif()
+    if(ENABLE_FAST_TESTS)
+      set(ACTUALITER 5)
+    else()
+      set(ACTUALITER ${NRITER})
+    endif()
+    add_global_controller_test_run(
+      SampleController_${NAME} ${CONFIG_OUT} ${ACTUALITER} ""
     )
-    file(
-      GENERATE
-      OUTPUT ${CONFIG_OUT}
-      INPUT ${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf
-    )
-  else()
-    set(CONFIG_OUT "${CMAKE_CURRENT_BINARY_DIR}/${NAME}/mc_rtc-${NAME}.conf")
-  endif()
+  endmacro()
+
+  controller_sample_test_run(CoM "" 1000)
+  controller_sample_test_run(EndEffector "" 1000)
+  controller_sample_test_run(Posture "" 1000)
+
   if(ENABLE_FAST_TESTS)
     set(ACTUALITER 5)
   else()
-    set(ACTUALITER ${NRITER})
+    set(ACTUALITER 20)
   endif()
-  add_global_controller_test_run(
-    SampleController_${NAME} ${CONFIG_OUT} ${ACTUALITER} ""
+  add_test(NAME "test_controller_restart" COMMAND test_controller_restart ${CONFIG_OUT}
+                                                  ${ACTUALITER}
   )
-endmacro()
 
-controller_sample_test_run(CoM "" 1000)
-controller_sample_test_run(EndEffector "" 1000)
-controller_sample_test_run(Posture "" 1000)
+  controller_sample_test_run(CoM_TVM "" 1000)
+  controller_sample_test_run(EndEffector_TVM "" 1000)
+  controller_sample_test_run(Posture_TVM "" 1000)
 
-if(ENABLE_FAST_TESTS)
-  set(ACTUALITER 5)
-else()
-  set(ACTUALITER 20)
-endif()
-add_test(NAME "test_controller_restart" COMMAND test_controller_restart ${CONFIG_OUT}
-                                                ${ACTUALITER}
-)
+  controller_sample_test_run(Text "" 1000)
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/Text.conf"
+    INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
+  )
+  controller_sample_test_run(Text_TVM "" 1000)
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/Text_TVM.conf"
+    INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
+  )
 
-controller_sample_test_run(CoM_TVM "" 1000)
-controller_sample_test_run(EndEffector_TVM "" 1000)
-controller_sample_test_run(Posture_TVM "" 1000)
+  if(NANOBIND_BINDINGS)
+    if(WIN32)
+      set(PYTHON_SAMPLE_PATH_SEP ";")
+    else()
+      set(PYTHON_SAMPLE_PATH_SEP ":")
+    endif()
+    set(PYTHON_SAMPLE_PYTHONPATH
+        "${PROJECT_BINARY_DIR}/lib/site-packages${PYTHON_SAMPLE_PATH_SEP}${PROJECT_SOURCE_DIR}/src/mc_control/samples/python"
+    )
+    if(DEFINED ENV{PYTHONPATH})
+      string(APPEND PYTHON_SAMPLE_PYTHONPATH ":$ENV{PYTHONPATH}")
+    endif()
+    set(PYTHON_SAMPLE_CONTROLLER_PATHS
+        "\"${PROJECT_BINARY_DIR}/tests/controllers/nanobind\""
+    )
+    foreach(
+      PYTHON_SAMPLE
+      AdmittanceSample
+      CoM
+      DoorSample
+      EndEffector
+      ExternalForces
+      FSM
+      Impedance
+      LIPMStabilizer
+      Posture
+      Text
+      TutorialMovingContact
+    )
+      set(PYTHON_SAMPLE_CONTROLLER "Python#mc_rtc_samples.${PYTHON_SAMPLE}")
+      set(CONTROLLER_MODULE_PATHS "${PYTHON_SAMPLE_CONTROLLER_PATHS}")
+      set(PYTHON_SAMPLE_CONFIG_DIR
+          "${CMAKE_CURRENT_BINARY_DIR}/python_samples/${PYTHON_SAMPLE}"
+      )
+      file(MAKE_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}")
+      configure_file(
+        python_samples_mc_rtc.yaml.in "${PYTHON_SAMPLE_CONFIG_DIR}/mc_rtc.yaml" @ONLY
+      )
+      add_test(NAME "PythonSampleTicker_${PYTHON_SAMPLE}"
+               COMMAND "$<TARGET_FILE:mc_rtc_ticker>" -f mc_rtc.yaml --run-for 0.1
+      )
+      set_tests_properties(
+        "PythonSampleTicker_${PYTHON_SAMPLE}"
+        PROPERTIES WORKING_DIRECTORY "${PYTHON_SAMPLE_CONFIG_DIR}" ENVIRONMENT
+                   "PYTHONPATH=${PYTHON_SAMPLE_PYTHONPATH}" TIMEOUT 30
+      )
+    endforeach()
+  endif()
 
-controller_sample_test_run(Text "" 1000)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/Text.conf"
-  INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
-)
-controller_sample_test_run(Text_TVM "" 1000)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/Text_TVM.conf"
-  INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
-)
-
-# Test sample FSM controller
-controller_sample_test_run(FSM "/src" 8000)
-set(AROBASE "@")
-set(MC_FSM_STATES_RUNTIME_DESTINATION_PREFIX
-    "${PROJECT_BINARY_DIR}/src/mc_control/fsm/states/"
-)
-if(CMAKE_CONFIGURATION_TYPES)
+  # Test sample FSM controller
+  controller_sample_test_run(FSM "/src" 8000)
+  set(AROBASE "@")
   set(MC_FSM_STATES_RUNTIME_DESTINATION_PREFIX
-      "${MC_FSM_STATES_RUNTIME_DESTINATION_PREFIX}/$<CONFIGURATION>"
+      "${PROJECT_BINARY_DIR}/src/mc_control/fsm/states/"
   )
-endif()
-set(MC_FSM_STATES_DATA_DESTINATION_PREFIX
-    "${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/data/"
-)
-configure_file(
-  "${PROJECT_SOURCE_DIR}/src/mc_control/samples/FSM/etc/FSM.in.conf"
-  "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
-)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/FSM.conf"
-  INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
-)
-controller_sample_test_run(FSM_TVM "/src" 8000)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/FSM_TVM.conf"
-  INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
-)
-unset(AROBASE)
+  if(CMAKE_CONFIGURATION_TYPES)
+    set(MC_FSM_STATES_RUNTIME_DESTINATION_PREFIX
+        "${MC_FSM_STATES_RUNTIME_DESTINATION_PREFIX}/$<CONFIGURATION>"
+    )
+  endif()
+  set(MC_FSM_STATES_DATA_DESTINATION_PREFIX
+      "${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/data/"
+  )
+  configure_file(
+    "${PROJECT_SOURCE_DIR}/src/mc_control/samples/FSM/etc/FSM.in.conf"
+    "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
+  )
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/FSM.conf"
+    INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
+  )
+  controller_sample_test_run(FSM_TVM "/src" 8000)
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/FSM_TVM.conf"
+    INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/FSM.conf"
+  )
+  unset(AROBASE)
 
-# Test LIPMStabilizer controller execution Runs open-loop, does not check stability,
-# only that it is runnable
-controller_sample_test_run(LIPMStabilizer "/src" 1000)
-set(AROBASE "@")
-set(LIPMStabilizer_STATES_DESTINATION_PREFIX
-    "${PROJECT_BINARY_DIR}/src/mc_control/fsm/states/"
-)
-if(CMAKE_CONFIGURATION_TYPES)
+  # Test LIPMStabilizer controller execution Runs open-loop, does not check stability,
+  # only that it is runnable
+  controller_sample_test_run(LIPMStabilizer "/src" 1000)
+  set(AROBASE "@")
   set(LIPMStabilizer_STATES_DESTINATION_PREFIX
-      "${LIPMStabilizer_STATES_DESTINATION_PREFIX}/$<CONFIGURATION>"
+      "${PROJECT_BINARY_DIR}/src/mc_control/fsm/states/"
   )
-endif()
-set(LIPMStabilizer_STATES_DATA_DESTINATION_PREFIX
-    "${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/data/"
-)
-set(LIPMStabilizer_INIT_STATE "LIPMStabilizer::Standing")
-configure_file(
-  "${PROJECT_SOURCE_DIR}/src/mc_control/samples/LIPMStabilizer/etc/LIPMStabilizer.in.yaml"
-  "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
-)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/LIPMStabilizer.yaml"
-  INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
-)
-controller_sample_test_run(LIPMStabilizer_TVM "/src" 1000)
-file(
-  GENERATE
-  OUTPUT "${TEST_CONTROLLER_PATH}/etc/LIPMStabilizer_TVM.yaml"
-  INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
-)
-unset(AROBASE)
+  if(CMAKE_CONFIGURATION_TYPES)
+    set(LIPMStabilizer_STATES_DESTINATION_PREFIX
+        "${LIPMStabilizer_STATES_DESTINATION_PREFIX}/$<CONFIGURATION>"
+    )
+  endif()
+  set(LIPMStabilizer_STATES_DATA_DESTINATION_PREFIX
+      "${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/data/"
+  )
+  set(LIPMStabilizer_INIT_STATE "LIPMStabilizer::Standing")
+  configure_file(
+    "${PROJECT_SOURCE_DIR}/src/mc_control/samples/LIPMStabilizer/etc/LIPMStabilizer.in.yaml"
+    "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
+  )
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/LIPMStabilizer.yaml"
+    INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
+  )
+  controller_sample_test_run(LIPMStabilizer_TVM "/src" 1000)
+  file(
+    GENERATE
+    OUTPUT "${TEST_CONTROLLER_PATH}/etc/LIPMStabilizer_TVM.yaml"
+    INPUT "${CMAKE_CURRENT_BINARY_DIR}/etc/LIPMStabilizer.yaml"
+  )
+  unset(AROBASE)
+endif() # BUILD_CONTROLLER_SAMPLES
 
 set(ENABLED_OBSERVERS "")
 set(RUN_OBSERVERS "")
@@ -522,6 +590,9 @@ set(UPDATE_OBSERVERS "")
 
 # Create a test plugin
 add_library(TestPlugin SHARED plugins/TestPlugin.cpp)
+jrl_target_set_output_directory(
+  TestPlugin OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestPlugin
+)
 set_target_properties(TestPlugin PROPERTIES FOLDER tests/controllers/plugins)
 target_link_libraries(TestPlugin PUBLIC mc_control)
 set_target_properties(
@@ -538,6 +609,10 @@ set_target_properties(
 # Plugin3 are used in the second controller - Plugin0 and Plugin2 are the same instance
 # of the plugin
 add_library(TestPluginController SHARED TestPluginController.cpp)
+jrl_target_set_output_directory(
+  TestPluginController OUTPUT_DIRECTORY
+  ${CMAKE_CURRENT_BINARY_DIR}/TestPluginController
+)
 set_target_properties(TestPluginController PROPERTIES FOLDER tests/controllers/plugins)
 target_link_libraries(TestPluginController PUBLIC Boost::unit_test_framework mc_control)
 set_target_properties(
@@ -635,8 +710,111 @@ add_global_controller_test_run(
 set(TEST_PLUGINS "")
 set(PLUGINS_MODULE_PATH "")
 
+# Test nanobind bindings
+if(NANOBIND_BINDINGS AND NOT APPLE)
+  file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
+  set(LOG_ENABLED "true")
+  set(PYTHON nanobind)
+  set(TEST_CONTROLLER_NAME "Python#test_python_nanobind.TestPythonController")
+  set(PYTHON_CONTROLLER_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+  set(ROBOT_MODULE_PATH "${CMAKE_BINARY_DIR}/src/mc_robots")
+  set(TEST_CONTROLLER_PATH "${CMAKE_BINARY_DIR}/tests/controllers/nanobind")
+  if(ENABLE_FAST_TESTS)
+    set(NRITER 5)
+    set(NANOBIND_ACTUALITER 6)
+  else()
+    set(NRITER 400)
+    set(NANOBIND_ACTUALITER 401)
+  endif()
+  if(WIN32)
+    set(PATH_SEP ";")
+    set(LDPATH_VAR "PATH")
+  else()
+    set(PATH_SEP ":")
+    set(LDPATH_VAR "LD_LIBRARY_PATH")
+  endif()
+  set(PYTHONPATH
+      "${CMAKE_BINARY_DIR}/lib/site-packages${PATH_SEP}${CMAKE_CURRENT_SOURCE_DIR}"
+  )
+  set(CONFIG_OUT "${CMAKE_CURRENT_BINARY_DIR}/TestNanobind/mc_rtc-TestNanobind.conf")
+  configure_file("${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in" "${CONFIG_OUT}")
+  add_global_controller_test_run(
+    TestNanobindController
+    ${CONFIG_OUT}
+    ${NANOBIND_ACTUALITER}
+    ""
+    ${CMAKE_COMMAND}
+    -E
+    env
+    "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
+  )
+  if(NOT DEFINED PYTHON_DEB_ROOT)
+    addlogtest(
+      TestNanobindLog "${TEST_CONTROLLER_NAME}" ${NANOBIND_ACTUALITER}
+      "${UTILS_BIN_DIR}"
+    )
+    setup_test_log_fixture(TestNanobindController TestNanobindLog)
+  endif()
+
+  add_library(TestNanobindState SHARED TestPythonState.cpp)
+  target_link_libraries(
+    TestNanobindState PUBLIC mc_control_fsm Boost::unit_test_framework
+  )
+  target_compile_definitions(TestNanobindState PRIVATE MC_RTC_NANOBIND_TEST)
+  if(NOT Boost_USE_STATIC_LIBS)
+    target_link_libraries(TestNanobindState PUBLIC Boost::dynamic_linking)
+  endif()
+  set_target_properties(
+    TestNanobindState
+    PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS"
+               PREFIX ""
+               ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+               BUILD_RPATH "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm"
+               SKIP_BUILD_RPATH FALSE
+               BUILD_RPATH_USE_ORIGIN TRUE
+  )
+  jrl_target_set_output_directory(
+    TestNanobindState OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState
+  )
+  foreach(VARIANT "" "_TVM")
+    set(TEST_RUN_NAME "TestNanobindState${VARIANT}")
+    set(TEST_CONTROLLER_NAME "TestPythonState${VARIANT}")
+    set(PYTHON_STATE_CLASS "Python#test_python_nanobind.TestPythonState")
+    set(PYTHON_CONTROLLER_PATH "${CMAKE_CURRENT_SOURCE_DIR}")
+    set(TEST_CONTROLLER_PATH "${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState")
+    set(FSM_STATES_INSTALL_PREFIX
+        "${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state"
+    )
+    set(CTL_CFG_OUT
+        "${CMAKE_CURRENT_BINARY_DIR}/TestNanobindState/etc/${TEST_CONTROLLER_NAME}.yaml"
+    )
+    set(CONFIG_OUT
+        "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}/nanobind/mc_rtc.cmake.conf"
+    )
+    set(NRITER 5)
+    configure_file(TestPythonState.in.yaml "${CTL_CFG_OUT}")
+    configure_file(mc_rtc.conf.in "${CONFIG_OUT}")
+    add_global_controller_test_run(
+      ${TEST_RUN_NAME}
+      ${CONFIG_OUT}
+      ${NRITER}
+      ""
+      ${CMAKE_COMMAND}
+      -E
+      env
+      "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
+    )
+  endforeach()
+  unset(OBSERVER_PIPELINES)
+endif()
+
 # Test Python bindings
-if(PYTHON_BINDING AND NOT APPLE)
+if(PYTHON_BINDING
+   AND NOT NANOBIND_BINDINGS
+   AND NOT APPLE
+)
   file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
   set(LOG_ENABLED "true")
   get_python_names(python_names)
@@ -657,6 +835,7 @@ if(PYTHON_BINDING AND NOT APPLE)
   )
   foreach(PYTHON ${python_names})
     set(TEST_CONTROLLER_NAME "${PYTHON}#test_python.TestPythonController")
+    set(PYTHON_STATE_CLASS "${PYTHON}#test_python.TestPythonState")
     set(PYTHON_CONTROLLER_PATH "${CMAKE_BINARY_DIR}/src/mc_control/python")
     set(ROBOT_MODULE_PATH "${CMAKE_BINARY_DIR}/src/mc_robots")
     set(TEST_CONTROLLER_PATH "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}")

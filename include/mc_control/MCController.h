@@ -6,14 +6,15 @@
 
 #include <mc_control/Configuration.h>
 #include <mc_control/Contact.h>
+#include <mc_control/deprecated.hh>
 
 #include <mc_observers/ObserverPipeline.h>
 
 #include <mc_rbdyn/RobotConverter.h>
 #include <mc_rbdyn/Robots.h>
 
+#include <mc_control/deprecated.hh>
 #include <mc_rtc/DataStore.h>
-#include <mc_rtc/deprecated.h>
 #include <mc_rtc/gui.h>
 #include <mc_rtc/log/Logger.h>
 #include <mc_rtc/unique_ptr.h>
@@ -241,7 +242,7 @@ public:
                          const std::vector<mc_rbdyn::DistanceLimit> & limits);
 
   /** \deprecated Use addDistanceLimits */
-  MC_RTC_DEPRECATED_MESSAGE("use addDistanceLimits")
+  MC_CONTROL_DEPRECATED_MESSAGE("use addDistanceLimits")
   void addCollisions(const std::string & r1,
                      const std::string & r2,
                      const std::vector<mc_rbdyn::DistanceLimit> & collisions);
@@ -252,7 +253,7 @@ public:
                         const mc_rbdyn::DistanceLimit & dl) const noexcept;
 
   /** \deprecated Use hasDistanceLimit */
-  MC_RTC_DEPRECATED_MESSAGE("use hasDistanceLimit")
+  MC_CONTROL_DEPRECATED_MESSAGE("use hasDistanceLimit")
   bool hasCollision(const std::string & r1, const std::string & r2, const mc_rbdyn::DistanceLimit & col) const noexcept;
 
   /** Returns true if the given distance limit is active */
@@ -262,7 +263,7 @@ public:
                         const std::string & c2) const noexcept;
 
   /** \deprecated Use hasDistanceLimit */
-  MC_RTC_DEPRECATED_MESSAGE("use addDistanceLimits")
+  MC_CONTROL_DEPRECATED_MESSAGE("use addDistanceLimits")
   bool hasCollision(const std::string & r1,
                     const std::string & r2,
                     const std::string & c1,
@@ -278,7 +279,7 @@ public:
                             const std::vector<mc_rbdyn::DistanceLimit> & limits);
 
   /** \deprecated Use removeDistanceLimits */
-  MC_RTC_DEPRECATED_MESSAGE("use removeDistanceLimits")
+  MC_CONTROL_DEPRECATED_MESSAGE("use removeDistanceLimits")
   void removeCollisions(const std::string & r1,
                         const std::string & r2,
                         const std::vector<mc_rbdyn::DistanceLimit> & collisions);
@@ -291,7 +292,7 @@ public:
   void removeDistanceLimits(const std::string & r1, const std::string & r2);
 
   /** \deprecated Use removeDistanceLimits */
-  MC_RTC_DEPRECATED_MESSAGE("use removeDistanceLimits")
+  MC_CONTROL_DEPRECATED_MESSAGE("use removeDistanceLimits")
   void removeCollisions(const std::string & r1, const std::string & r2);
 
   /** Add a contact between two robots
@@ -551,11 +552,12 @@ public:
   template<typename T = void> // void for shorter error message
   inline void anchorFrame(const sva::PTransformd &)
   {
-    static_assert(DeprecatedAnchorFrame<T>::value,
-                  "[MC_RTC_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
-                  "remove calls to these functions from your code and replace it with a datastore callback. For "
-                  "further information please refer to the observer's tutorial: "
-                  "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
+    static_assert(
+        DeprecatedAnchorFrame<T>::value,
+        "[MC_CONTROL_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
+        "remove calls to these functions from your code and replace it with a datastore callback. For "
+        "further information please refer to the observer's tutorial: "
+        "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
   }
 
   /** @deprecated The observer's anchor frame is now provided by a callback on
@@ -565,11 +567,12 @@ public:
   template<typename T = void> // void for shorter error message
   inline void anchorFrameReal(const sva::PTransformd &)
   {
-    static_assert(DeprecatedAnchorFrame<T>::value,
-                  "[MC_RTC_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
-                  "remove calls to these functions from your code and replace it with a datastore callback. For "
-                  "further information please refer to the observer's tutorial: "
-                  "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
+    static_assert(
+        DeprecatedAnchorFrame<T>::value,
+        "[MC_CONTROL_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
+        "remove calls to these functions from your code and replace it with a datastore callback. For "
+        "further information please refer to the observer's tutorial: "
+        "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
   }
   /** @deprecated The observer's anchor frame is now provided by a callback on
    * the datastore. For further information, please refer to the observer's
@@ -578,11 +581,12 @@ public:
   template<typename T = void> // void for shorter error message
   inline const sva::PTransformd & anchorFrame() const
   {
-    static_assert(DeprecatedAnchorFrame<T>::value,
-                  "[MC_RTC_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
-                  "remove calls to these functions from your code and replace it with a datastore callback. For "
-                  "further information please refer to the observer's tutorial: "
-                  "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
+    static_assert(
+        DeprecatedAnchorFrame<T>::value,
+        "[MC_CONTROL_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
+        "remove calls to these functions from your code and replace it with a datastore callback. For "
+        "further information please refer to the observer's tutorial: "
+        "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
     return robot().posW();
   }
 
@@ -593,11 +597,12 @@ public:
   template<typename T = void> // void for shorter error message
   inline const sva::PTransformd & anchorFrameReal() const
   {
-    static_assert(DeprecatedAnchorFrame<T>::value,
-                  "[MC_RTC_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
-                  "remove calls to these functions from your code and replace it with a datastore callback. For "
-                  "further information please refer to the observer's tutorial: "
-                  "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
+    static_assert(
+        DeprecatedAnchorFrame<T>::value,
+        "[MC_CONTROL_DEPRECATED] The anchorFrame and anchorFrameReal accessors are no longer supported, please "
+        "remove calls to these functions from your code and replace it with a datastore callback. For "
+        "further information please refer to the observer's tutorial: "
+        "https://jrl-umi3218.github.io/mc_rtc/tutorials/recipes/observers.html");
     return robot().posW();
   }
 

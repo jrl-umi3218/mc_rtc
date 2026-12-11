@@ -37,3 +37,20 @@ std::vector<tasks::qp::JointGains> gains = {{"RARM_JOINT3", 4., 10.},
 postureTask.jointsGains(solver(), gain);
 {% endraw %}
 ```
+
+## Python
+
+Python controllers can set the posture task's global stiffness, damping, and
+weight directly:
+
+```python
+self.postureTask.stiffness(1.0)
+self.postureTask.damping(2.0)
+self.postureTask.weight(5.0)
+```
+
+The `JointStiffness` and `JointGains` vector overloads shown above are not
+currently exposed by the nanobind API. For per-joint gains in a Python
+controller, put the posture-task configuration in YAML and load it with
+`mc_tasks.loadMetaTask`, or use the `Posture`/`Impedance` Python samples as
+maintained runnable examples.

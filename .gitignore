@@ -10,6 +10,11 @@ compile_commands.json
 .vscode/
 utils/build_and_install_user_config.sh
 .cache/
+
+build*
+binding/nanobind/build/
+binding/nanobind/dist/
+
 .direnv/
 result
-/build*
+result-doc

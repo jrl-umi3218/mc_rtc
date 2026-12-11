@@ -1,4 +1,4 @@
-import eigen
+import numpy as np
 import math
 import mc_control
 import mc_rbdyn
@@ -31,7 +31,7 @@ class MyFirstController(mc_control.MCPythonController):
     def reset_callback(self, data):
         self.comTask.reset()
         self.robots().robot(1).posW(
-            sva.PTransformd(sva.RotZ(math.pi), eigen.Vector3d(0.7, 0.5, 0))
+            sva.PTransformd(sva.RotZ(math.pi), np.array([0.7, 0.5, 0]))
         )
         self.doorKinematics = mc_solver.KinematicsConstraint(
             self.robots(), 1, self.qpsolver.timeStep
@@ -44,7 +44,7 @@ class MyFirstController(mc_control.MCPythonController):
         )
         self.qpsolver.addTask(self.handTask)
         self.handTask.target(
-            sva.PTransformd(eigen.Vector3d(0, 0, -0.025))
+            sva.PTransformd(np.array([0, 0, -0.025]))
             * self.robots().robot(1).surfacePose("Handle")
         )
 

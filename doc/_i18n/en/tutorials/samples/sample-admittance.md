@@ -207,3 +207,12 @@ The remainder of the FSM is dedicated to getting the robot back to its initial c
 ## See also
 
 For a more advanced example featuring stabilization based on the linear inverted pendulum model and external force compensation, please see the [ExternalForces]({{site.baseurl}}/tutorials/samples/list-of-samples.html#externalforces) sample controller.
+
+## Python version
+
+The complete sample is also available as
+`Python#mc_rtc_samples.AdmittanceSample`. Its FSM configuration uses the
+Python `UpdateWall` state from
+`mc_rtc_samples.admittance.update_wall`, while the framework-provided FSM
+states and YAML task descriptions are shared with the C++ version. The
+`PythonSampleTicker_AdmittanceSample` test executes it in CI.

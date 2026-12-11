@@ -213,6 +213,12 @@ This state aims at demonstrating a simple example of:
 
 This state is defined in `src/states/Door_Initial.cpp` and overrides the required virtual functions `configure`, `start` and `run` and `teardown` function (see the API documentation of {% doxygen mc_control::fsm::State %}). Here, we add a button to the GUI when the state starts. When clicked, this button is used to change the state of a boolean `openDoor_`, which is later used to trigger an "OpenDoor" transition. This is achieved by calling `output("OpenDoor")` and returning `true` in the `bool Door_Initial::run` function, which signifies that we consider the state to be completed and that the next transition can occur. Note that the the configuration of the transition map determines how this transition occurs (see {% doxygen mc_control::fsm::TransitionMap %}).
 
+The Python equivalent uses `mc_control.fsm.PythonState` and is implemented by
+the runnable `mc_rtc_samples.door.Door_Initial` state. Its loader name is
+`Python#mc_rtc_samples.door.Door_Initial`; the FSM transition map and the
+framework-provided `Meta`, `MetaTasks`, `Parallel`, and `Posture` states are
+otherwise unchanged. See the Python tab above for the complete state class.
+
 ```cpp
 #include <mc_control/fsm/Controller.h>
 

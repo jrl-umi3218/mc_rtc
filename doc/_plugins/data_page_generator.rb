@@ -190,6 +190,8 @@ module Jekyll
     end
 
     def generate(site)
+      return if ENV['MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS'] == '1'
+
       site.data["schemas"].each { |category, schemas|
         if category != "common"
           schemas.each { |name, schema|

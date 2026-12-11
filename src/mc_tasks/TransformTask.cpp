@@ -2,6 +2,8 @@
  * Copyright 2015-2022 CNRS-UM LIRMM, CNRS-AIST JRL
  */
 
+#include <mc_rtc/deprecated.h>
+
 #include <mc_tasks/TransformTask.h>
 
 #include <mc_tvm/TransformFunction.h>
@@ -14,9 +16,9 @@
 
 #include <mc_rbdyn/hat.h>
 #include <mc_rtc/ConfigurationHelpers.h>
-#include <mc_rtc/deprecated.h>
 #include <mc_rtc/gui/Checkbox.h>
 #include <mc_rtc/gui/Transform.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {
@@ -211,9 +213,10 @@ std::function<bool(const mc_tasks::MetaTask &, std::string &)> TransformTask::bu
   {
     if(!frame_->hasForceSensor())
     {
-      mc_rtc::log::error_and_throw<std::invalid_argument>("[{}] Attempted to use \"wrench\" as completion criteria but "
-                                                          "frame \"{}\" is not attached to a force sensor",
-                                                          name(), frame_->name());
+      mc_rtc::log::error_and_throw<std::invalid_argument>(
+          "[{}] Attempted to use \"wrench\" as completion criteria but "
+          "frame \"{}\" is not attached to a force sensor",
+          name(), frame_->name());
     }
     sva::ForceVecd target_w = config("wrench");
     Eigen::Vector6d target = target_w.vector();

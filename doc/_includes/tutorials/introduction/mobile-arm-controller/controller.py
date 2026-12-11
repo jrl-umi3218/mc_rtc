@@ -1,7 +1,7 @@
 import os
 import sva
 import math
-import eigen
+import numpy as np
 import mc_tasks
 import mc_rbdyn
 import mc_solver
@@ -21,7 +21,7 @@ class MobileArmController(mc_control.MCPythonController):
         self.qpsolver.addConstraintSet(self.selfCollisionConstraint)
         self.qpsolver.addTask(self.postureTask)
 
-        dof = eigen.Vector6d.Zero()
+        dof = np.zeros(6)
         dof[0] = 1.0
         dof[1] = 1.0
         dof[5] = 1.0
@@ -54,7 +54,7 @@ class MobileArmController(mc_control.MCPythonController):
             self._handTask.reset()
             self.qpsolver.addTask(self._handTask)
             self._handTask.target(
-                sva.PTransformd(eigen.Vector3d(0.0, 0.0, -0.05))
+                sva.PTransformd(np.array([0.0, 0.0, -0.05]))
                 * self.robots().robot(2).surfacePose("Handle")
             )
             self._phase = ControllerPhase.HANDLE
@@ -99,13 +99,13 @@ class MobileArmController(mc_control.MCPythonController):
         )
         self.qpsolver.addConstraintSet(self.doorKinematics)
         self.robots().robot(0).posW(
-            sva.PTransformd(sva.RotZ(0), eigen.Vector3d(0.0, 0.0, 0.5))
+            sva.PTransformd(sva.RotZ(0), np.array([0.0, 0.0, 0.5]))
         )
         self.robots().robot(1).posW(
-            sva.PTransformd(sva.RotZ(0), eigen.Vector3d(-0.25, 0.0, 0))
+            sva.PTransformd(sva.RotZ(0), np.array([-0.25, 0.0, 0]))
         )
         self.robots().robot(2).posW(
-            sva.PTransformd(sva.RotZ(math.pi), eigen.Vector3d(2.0, 1.0, 0))
+            sva.PTransformd(sva.RotZ(math.pi), np.array([2.0, 1.0, 0]))
         )
         self.addContact(mc_control.Contact("dingo", "ur5e", "Base", "Base"))
 
@@ -125,7 +125,7 @@ class MobileArmController(mc_control.MCPythonController):
             }
         )
         self._dingoBaseTask.add_ef_pose(
-            sva.PTransformd(sva.RotZ(0), eigen.Vector3d(1.5, 0.0, 0.0))
+            sva.PTransformd(sva.RotZ(0), np.array([1.5, 0.0, 0.0]))
         )
 
     @staticmethod
