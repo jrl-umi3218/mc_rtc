@@ -464,7 +464,7 @@ inline bool ros_init([[maybe_unused]] const std::string & name)
 {
   if(rclcpp::ok()) { return true; }
   int argc = 0;
-  rclcpp::init(argc, nullptr, rclcpp::InitOptions(), rclcpp::SignalHandlerOptions::SigTerm);
+  rclcpp::init(argc, nullptr, rclcpp::InitOptions(), rclcpp::SignalHandlerOptions::None);
   return true;
 }
 
