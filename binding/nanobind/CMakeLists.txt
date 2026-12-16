@@ -1,8 +1,27 @@
 message(STATUS "[${PROJECT_NAME}] Building Python bindings")
 jrl_find_python(3.8 REQUIRED COMPONENTS Interpreter Development.Module)
-jrl_find_nanobind(CONFIG REQUIRED)
 jrl_find_package(nanoeigenpy CONFIG REQUIRED)
 jrl_python_compute_install_dir(MC_RTC_PYTHON_INSTALL_DIR)
+
+jrl_find_nanobind(CONFIG QUIET)
+if(NOT nanobind_FOUND)
+  set(nanobind_GIT_REPOSITORY "https://github.com/wjakob/nanobind.git")
+  set(nanobind_GIT_TAG "v2.10.2")
+
+  message(
+    STATUS
+      "nanobind: fallback to FetchContent from ${nanobind_GIT_REPOSITORY} (tag: ${nanobind_GIT_TAG})"
+  )
+
+  include(FetchContent)
+  FetchContent_Declare(
+    nanobind
+    GIT_REPOSITORY ${nanobind_GIT_REPOSITORY}
+    GIT_TAG ${nanobind_GIT_TAG}
+    GIT_SHALLOW True
+  )
+  FetchContent_MakeAvailable(nanobind)
+endif()
 
 if(IS_ABSOLUTE "${MC_RTC_PYTHON_INSTALL_DIR}")
   set(MC_RTC_PYTHON_INSTALL_PATH "${MC_RTC_PYTHON_INSTALL_DIR}")
