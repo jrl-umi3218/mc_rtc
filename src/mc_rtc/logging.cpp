@@ -167,8 +167,7 @@ static inline void do_notify(const std::string & message)
 
 #endif
 
-#if !defined(MC_RTC_HAS_LIBNOTIFY) && !defined(MC_RTC_HAS_WINTOAST) && \
-    !defined(MC_RTC_HAS_WSL_NOTIFY_SEND)
+#if !defined(MC_RTC_HAS_LIBNOTIFY) && !defined(MC_RTC_HAS_WINTOAST) && !defined(MC_RTC_HAS_WSL_NOTIFY_SEND)
 static inline void do_notify(const std::string &) {}
 #endif
 

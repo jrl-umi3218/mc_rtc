@@ -247,7 +247,10 @@ endif()
 
 option(MC_RTC_USE_LIBNOTIFY "Use libnotify for desktop notifications" ON)
 
-if(MC_RTC_USE_LIBNOTIFY AND NOT HOST_IS_WSL AND NOT WIN32)
+if(MC_RTC_USE_LIBNOTIFY
+   AND NOT HOST_IS_WSL
+   AND NOT WIN32
+)
   find_package(mc_rtc_3rd_party_libnotify REQUIRED)
   message("-- Use libnotify for notifications")
 elseif(WIN32)
@@ -286,9 +289,8 @@ else()
   message("-- Using RapidJSON fetched from ${rapidjson_SOURCE_DIR}")
   add_library(mc_rtc_3rd_party::RapidJSON INTERFACE IMPORTED)
   set_target_properties(
-    mc_rtc_3rd_party::RapidJSON
-    PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
-               ${rapidjson_SOURCE_DIR}/include
+    mc_rtc_3rd_party::RapidJSON PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
+                                           ${rapidjson_SOURCE_DIR}/include
   )
 endif()
 
