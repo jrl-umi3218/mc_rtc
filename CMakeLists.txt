@@ -245,11 +245,15 @@ if(HOST_IS_WSL)
   message("-- Use wsl-notify-send for notifications at ${WSL_NOTIFY_SEND_LOCATION}")
 endif()
 
-if(NOT HOST_IS_WSL AND NOT WIN32)
+option(MC_RTC_USE_LIBNOTIFY "Use libnotify for desktop notifications" ON)
+
+if(MC_RTC_USE_LIBNOTIFY AND NOT HOST_IS_WSL AND NOT WIN32)
   find_package(mc_rtc_3rd_party_libnotify REQUIRED)
   message("-- Use libnotify for notifications")
-elseif(NOT HOST_IS_WSL AND WIN32)
+elseif(WIN32)
   message("-- Use WinToast for notifications")
+else()
+  message("-- Desktop notifications disabled")
 endif()
 
 # mpack (build static version)
@@ -272,14 +276,19 @@ if(RapidJSON_FOUND)
                                            "${RapidJSON_INCLUDE_DIRS}"
   )
 else()
-  message("-- Using bundled RapidJSON")
-  # RapidJSON The code was copied from the 1.1.0 release tarball for RapidJSON
-  # https://github.com/miloyip/rapidjson
+  include(FetchContent)
+  FetchContent_Declare(
+    rapidjson
+    GIT_REPOSITORY https://github.com/Tencent/rapidjson.git
+    GIT_TAG master
+  )
+  FetchContent_Populate(rapidjson)
+  message("-- Using RapidJSON fetched from ${rapidjson_SOURCE_DIR}")
   add_library(mc_rtc_3rd_party::RapidJSON INTERFACE IMPORTED)
   set_target_properties(
     mc_rtc_3rd_party::RapidJSON
     PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
-               ${CMAKE_CURRENT_SOURCE_DIR}/3rd-party/RapidJSON
+               ${rapidjson_SOURCE_DIR}/include
   )
 endif()
 

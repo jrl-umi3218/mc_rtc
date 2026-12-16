@@ -210,7 +210,7 @@ elseif(HOST_IS_WSL)
     "${CMAKE_CURRENT_BINARY_DIR}/mc_rtc/internals/logging.h"
   )
   target_include_directories(mc_rtc_utils PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mc_rtc")
-else()
+elseif(WIN32)
   set(WinToast_DIR "${PROJECT_SOURCE_DIR}/3rd-party/WinToast/src")
   target_sources(
     mc_rtc_utils PRIVATE ${WinToast_DIR}/wintoastlib.cpp ${WinToast_DIR}/wintoastlib.h
