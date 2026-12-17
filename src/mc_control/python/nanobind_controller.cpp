@@ -93,10 +93,7 @@ extern "C"
       else
       {
         object = cls(robots, dt);
-        if(nb::hasattr(object, "configure"))
-        {
-          object.attr("configure")(nb::cast(config, nb::rv_policy::copy));
-        }
+        if(nb::hasattr(object, "configure")) { object.attr("configure")(nb::cast(config, nb::rv_policy::copy)); }
       }
       auto * controller =
           is_fsm ? static_cast<mc_control::MCController *>(nb::inst_ptr<mc_control::fsm::Controller>(object))

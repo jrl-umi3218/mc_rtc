@@ -1,5 +1,7 @@
 message(STATUS "[${PROJECT_NAME}] Building Python bindings")
-jrl_find_python(3.8 REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
+jrl_find_python(
+  3.8 REQUIRED COMPONENTS Interpreter Development.Module Development.Embed
+)
 jrl_find_package(nanoeigenpy CONFIG REQUIRED)
 jrl_python_compute_install_dir(MC_RTC_PYTHON_INSTALL_DIR)
 
@@ -155,21 +157,20 @@ mc_rtc_set_prefix(STATES mc_controller/fsm/states)
 set(MC_RTC_PYTHON_STATE_INSTALL_PATH "${MC_STATES_RUNTIME_INSTALL_PREFIX}")
 set_target_properties(
   nanobindState
-  PROPERTIES PREFIX ""
-             OUTPUT_NAME nanobindState
-             LIBRARY_OUTPUT_DIRECTORY
-             ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
-             RUNTIME_OUTPUT_DIRECTORY
-             ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
-             BUILD_RPATH
-             "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm;${CMAKE_INSTALL_FULL_LIBDIR}"
-             SKIP_BUILD_RPATH FALSE
-             BUILD_RPATH_USE_ORIGIN TRUE
-             # The installed state plugin lives below
-             # lib/mc_controller/fsm/states, while mc_rtc libraries live in
-             # lib.
-             INSTALL_RPATH "$ORIGIN/../../.."
-             COMPILE_DEFINITIONS MC_CONTROL_FSM_STATE_EXPORTS
+  PROPERTIES
+    PREFIX ""
+    OUTPUT_NAME nanobindState
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
+    BUILD_RPATH
+    "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm;${CMAKE_INSTALL_FULL_LIBDIR}"
+    SKIP_BUILD_RPATH FALSE
+    BUILD_RPATH_USE_ORIGIN TRUE
+    # The installed state plugin lives below
+    # lib/mc_controller/fsm/states, while mc_rtc libraries live in
+    # lib.
+    INSTALL_RPATH "$ORIGIN/../../.."
+    COMPILE_DEFINITIONS MC_CONTROL_FSM_STATE_EXPORTS
 )
 target_include_directories(
   nanobindState PRIVATE ${PROJECT_SOURCE_DIR}/src
