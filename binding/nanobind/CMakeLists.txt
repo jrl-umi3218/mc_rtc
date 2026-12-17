@@ -48,15 +48,8 @@ add_sphinx_target(html)
 nanobind_add_module(
   # Name of the extension
   _mc_rtc
-  # Target the stable ABI for Python 3.12+, which reduces the number of binary wheels
-  # that must be built. This does nothing on older Python versions
-  STABLE_ABI
-  # Build libnanobind statically and merge it into the extension (which itself remains a
-  # shared library)
-  #
-  # If your project builds multiple extensions, you can replace this flag by NB_SHARED
-  # to conserve space by reusing a shared libnanobind across libraries
-  NB_SHARED
+  # Embed the regular nanobind runtime in the extension and plugins.
+  NB_STATIC
   LTO
   # Main mc_rtc module
   src/mc_rtc_module/mc_rtc_module.cpp
@@ -138,7 +131,7 @@ target_include_directories(
                               ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobind_controller PRIVATE nanobind Python::Module mc_rtc::mc_control
+  nanobind_controller PRIVATE nanobind-static Python::Module mc_rtc::mc_control
 )
 target_compile_definitions(
   nanobind_controller PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
@@ -152,8 +145,6 @@ install(
   LIBRARY DESTINATION "${MC_CONTROLLER_LIBRARY_INSTALL_PREFIX}"
   RUNTIME DESTINATION "${MC_CONTROLLER_RUNTIME_INSTALL_PREFIX}"
 )
-install(FILES "$<TARGET_FILE:nanobind>" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-
 add_library(
   nanobindState SHARED
   ${PROJECT_SOURCE_DIR}/src/mc_control/fsm/states/nanobindState.cpp
@@ -182,7 +173,7 @@ target_include_directories(
                         ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobindState PRIVATE nanobind Python::Module mc_rtc::mc_control_fsm
+  nanobindState PRIVATE nanobind-static Python::Module mc_rtc::mc_control_fsm
 )
 target_compile_definitions(
   nanobindState PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"

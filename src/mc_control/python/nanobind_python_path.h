@@ -9,11 +9,19 @@
 
 namespace nb = nanobind;
 
+namespace nanobind::detail
+{
+void nb_module_exec(const char * name, PyObject * module);
+}
+
 namespace mc_control::python
 {
 
 namespace detail
 {
+
+inline void initialize_domain()
+{ nanobind::detail::nb_module_exec(nullptr, nullptr); }
 
 inline std::string object_string(PyObject * object)
 {
