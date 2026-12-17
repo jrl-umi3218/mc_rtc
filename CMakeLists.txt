@@ -129,8 +129,8 @@ jrl_option(DISABLE_ROS "Build without ROS support (even if ROS was found)" OFF)
 
 option(BUILD_MC_RTC "Build the main mc_rtc library" ON)
 option(BUILD_MC_RTC_CPP_UTILS "Build cpp utilities (e.g mc_bin_utils, etc)" ON)
-option(BUILD_MC_RTC_PYTHON_UTILS
-       "Build python utilities (e.g mc_log_ui, mc_rtc_new_controller, etc)" ON
+option(BUILD_MC_RTC_PYTHON_UTILS "Build Python utilities (e.g. mc_rtc_new_controller)"
+       ON
 )
 jrl_option(USE_SYSTEM_QHULL "Use the system-provided Qhull" ON)
 if(NOT BUILD_MC_RTC)

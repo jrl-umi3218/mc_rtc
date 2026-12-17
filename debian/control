@@ -104,8 +104,6 @@ Architecture: any
 Depends: libmc-rtc (= ${binary:Version}),
          python3-git,
          python3-mc-rtc,
-         python3-matplotlib,
-         python3-pyqt5,
          ${shlibs:Depends},
          ${misc:Depends}
 Description: mc-rtc - Utilities

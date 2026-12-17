@@ -62,11 +62,7 @@ repos:
   rev: 26.10.0
   hooks:
   - id: black
-    exclude: |
-      (?x)^(
-          .cmake-format.py|
-          utils/mc_log_gui/.*
-      )$
+    exclude: '^\.cmake-format\.py$'
 - repo: https://github.com/cheshirekow/cmake-format-precommit
   rev: v0.6.13
   hooks:
