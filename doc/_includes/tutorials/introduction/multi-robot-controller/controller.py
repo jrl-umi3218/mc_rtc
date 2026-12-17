@@ -74,7 +74,10 @@ class MyFirstController(mc_control.MCPythonController):
     @staticmethod
     def create(robot, dt):
         door = mc_rbdyn.get_robot_module(
-            "env", mc_rtc.MC_ENV_DESCRIPTION_PATH.decode("utf-8") + "/../mc_int_obj_description", "door"
+            "env",
+            mc_rtc.MC_ENV_DESCRIPTION_PATH.decode("utf-8")
+            + "/../mc_int_obj_description",
+            "door",
         )
         ground = mc_rbdyn.get_robot_module(
             "env", mc_rtc.MC_ENV_DESCRIPTION_PATH, "ground"

@@ -1,1 +1,0 @@
-//In the Python version, run_callback() is executed when the error and speed values are already updated. Therefore, the transition conditions are evaluated correctly from the first cycle, preventing the premature transition observed in the C++ version.
