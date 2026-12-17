@@ -1,1 +1,1 @@
-from dual_arm_controller import DualArmController
+from my_first_controller import MyFirstController
