@@ -3,9 +3,7 @@
 #
 
 import mc_rtc
-
 import eigen
-
 import os
 import pytest
 import tempfile

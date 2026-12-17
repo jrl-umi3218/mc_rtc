@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include <mc_rtc/utils_api.h>
+#include <mc_rtc_utils/api.h>
 
 // Prevents a false positive in GCC
 // see https://github.com/fmtlib/fmt/issues/3481

@@ -93,3 +93,11 @@ efTask->add_ef_pose(sva::PTransformd(sva::RotX(1.)*sva::RotY(1.)*sva::RotZ(1.),E
 This time you will see that the contact stays horizontal, at the same height but moves in the plane and rotates around the vertical axis.
 
 Again, this may only work in kinematics mode.
+
+## Python
+
+The Python `addContact` binding supports the standard contact operation shown
+in the examples, but does not currently expose the C++ `Eigen::Vector6d`
+contact-DoF overload. Use the YAML contact configuration when a Python
+controller needs a fixed DoF selection, or keep this low-level contact
+specialization in a C++ controller.

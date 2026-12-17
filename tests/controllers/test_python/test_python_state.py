@@ -7,6 +7,7 @@ import mc_rtc
 
 
 class TestPythonState(mc_control.fsm.PythonState):
+
     def __init__(self):
         self.iter = 0
         self.config = mc_rtc.Configuration()
@@ -16,7 +17,7 @@ class TestPythonState(mc_control.fsm.PythonState):
 
     def start(self, ctl):
         self.value = self.config("value", 0)
-        self.output("Value={}".format(self.value))
+        self.output(f"Value={self.value}")
 
     def run(self, ctl):
         return True

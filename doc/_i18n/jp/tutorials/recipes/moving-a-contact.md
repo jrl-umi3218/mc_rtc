@@ -17,6 +17,12 @@
 $ mc_rtc_new_controller MyController MyController
 ```
 
+Pythonのnanobindコントローラーでは、`addContact`と`removeContact`を使って
+標準の接触を操作できます。実行可能な
+`Python#mc_rtc_samples.TutorialMovingContact`は、リセット時に両足の接触を
+追加し、最初の制御周期で右足の接触を削除します。このサンプルは
+`PythonSampleTicker_TutorialMovingContact`としてCIで実行されます。
+
 次に、コントローラーの構成要素を以下のように編集します。
 
 - `MyController.h`:

@@ -12,6 +12,20 @@ void selectUnactiveJoints(mc_solver::QPSolver & solver,
 void resetJointsSelector(mc_solver::QPSolver & solver);
 ```
 
+## Python
+
+`PostureTask.selectActiveJoints` and `selectUnactiveJoints` are available from
+Python. The solver is passed explicitly, just as in the C++ API:
+
+```python
+self.postureTask.selectActiveJoints(
+    self.solver(), ["RARM_JOINT3", "RARM_JOINT4"]
+)
+```
+
+The `active_dofs`/`inactive_dofs` mapping can be supplied when only selected
+DoFs of a joint should remain active.
+
 ## Examples
 
 A CoM task that only stimulates the legs:

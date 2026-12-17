@@ -1,4 +1,4 @@
-import eigen
+import numpy as np
 import mc_control
 import mc_rbdyn
 import mc_rtc
@@ -19,7 +19,7 @@ class MyFirstController(mc_control.MCPythonController):
         self.jointIndex = self.robot().jointIndexByName(self.jointName)
         self.goingLeft = True
         self.comDown = True
-        self.comZero = eigen.Vector3d.Zero()
+        self.comZero = np.zeros(3)
 
     def run_callback(self):
         if (
@@ -51,7 +51,7 @@ class MyFirstController(mc_control.MCPythonController):
 
     def switch_com_target(self):
         if self.comDown:
-            self.comTask.com(self.comZero - eigen.Vector3d(0, 0, 0.2))
+            self.comTask.com(self.comZero - np.array([0, 0, 0.2]))
         else:
             self.comTask.com(self.comZero)
         self.comDown = not self.comDown

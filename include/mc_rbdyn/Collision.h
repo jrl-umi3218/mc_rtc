@@ -5,7 +5,7 @@
 #pragma once
 
 #include <mc_rbdyn/DistanceLimit.h>
-#include <mc_rtc/deprecated.h>
+#include <mc_rbdyn/deprecated.hh>
 
 namespace mc_rbdyn
 {

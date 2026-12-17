@@ -1,5 +1,12 @@
-A simple GUI is provided in mc\_rtc to read the logs after an experiment
-has been performed. This tool is installed as `mc_log_ui`
+Use [mc_log_ui](https://github.com/mc-rtc/mc_log_ui) to read experiment logs in a GUI.
+
+If you installed mc_rtc with mc-rtc-superbuild, `mc_log_ui` is installed by default
+when Python bindings are enabled. If you installed mc_rtc another way, install
+the package with pip:
+
+```bash
+pip install mc_log_ui
+```
 
 Provided you have obtained a log (e.g. `~/my_log.bin`) then you can open it in the GUI with:
 
@@ -69,7 +76,7 @@ To create such a plot, you must setup the plot once manually. Then go the `User 
 
 After loading a new log, select this new entry in the `User plots` menu and it will redo the same selection and styling (it doesn't save axis limits or abscissa selection as they are likely to change).
 
-Such plots are saved in a JSON format under `$HOME/.config/mc_log_ui/custom_plots.json`. This file can be stored in your controller repository to setup the log ui quickly on a new machine. It can also be passed to the `mc_plot_logs` tool (see below).
+Such plots are saved in a JSON format under `$HOME/.config/mc_log_ui/custom_plots.json`. This file can be stored in your controller repository to setup the log ui quickly on a new machine. It can also be passed to the `plot_logs` tool (see below).
 
 ### Robot menu
 
@@ -116,7 +123,7 @@ You can choose to save as a variety of formats. If you save to SVG (Scalable Vec
 
 ### Automated figure plotting
 
-The final tool introduced here is `mc_plot_logs`. It expects a binary log and a JSON file describing the logs that you wish to plot (the format is the same as user plots from `mc_log_ui`). It will output a figure for each plot in the provided file.
+The final tool introduced here is `plot_logs`. It expects a binary log and a JSON file describing the logs that you wish to plot (the format is the same as user plots from `mc_log_ui`). It will output a figure for each plot in the provided file.
 
 ### Loading multiple logs
 

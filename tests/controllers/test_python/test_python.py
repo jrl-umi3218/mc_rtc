@@ -2,18 +2,20 @@
 # Copyright 2015-2019 CNRS-UM LIRMM, CNRS-AIST JRL
 #
 
+import sys
+from functools import partial
+
 import eigen
 import sva
-import mc_rbdyn
+
 import mc_control
+import mc_rbdyn
 import mc_rtc
 import mc_tasks
-import sys
-
-from functools import partial
 
 
 class TestPythonController(mc_control.MCPythonController):
+
     def __init__(self, rm, dt):
         self.qpsolver.addConstraintSet(self.dynamicsConstraint)
         self.qpsolver.addConstraintSet(self.contactConstraint)
@@ -43,10 +45,10 @@ class TestPythonController(mc_control.MCPythonController):
         assert self.observerPipeline("FirstPipeline").success()
         if abs(self.d_data - 2.0) < 1e-6:
             self.removeAnchorFrameCallback(
-                "KinematicAnchorFrame::{}".format(self.robot().name())
+                f"KinematicAnchorFrame::{self.robot().name()}"
             )
             self.addAnchorFrameCallback(
-                "KinematicAnchorFrame::{}".format(self.robot().name()),
+                f"KinematicAnchorFrame::{self.robot().name()}",
                 self.anchorFrameCallback,
             )
         return True
@@ -64,7 +66,7 @@ class TestPythonController(mc_control.MCPythonController):
         assert self.hasObserverPipeline("FirstPipeline")
         assert not self.hasObserverPipeline("NotAPipeline")
         self.addAnchorFrameCallback(
-            "KinematicAnchorFrame::{}".format(self.robot().name().decode()),
+            f"KinematicAnchorFrame::{self.robot().name().decode()}",
             lambda r: sva.interpolate(
                 r.surfacePose("LeftFoot"), r.surfacePose("RightFoot"), 0.5
             ),
@@ -191,7 +193,7 @@ class TestPythonController(mc_control.MCPythonController):
         )
 
     def addSelfDestructButton(self):
-        bname = "Self destruct {}".format(self._selfDestructId)
+        bname = f"Self destruct {self._selfDestructId}"
         self._selfDestructId += 1
         self.gui().addElement(
             ["Python", "Experiment"],
@@ -204,68 +206,68 @@ class TestPythonController(mc_control.MCPythonController):
         if s is None:
             return self.mystring_
         else:
-            print("Change mystring to {}".format(s))
+            print(f"Change mystring to {s}")
             self.mystring_ = s
 
     def myint(self, s=None):
         if s is None:
             return self.myint_
         else:
-            print("Change myint to {}".format(s))
+            print(f"Change myint to {s}")
             self.myint_ = s
 
     def mynumber(self, s=None):
         if s is None:
             return self.mynumber_
         else:
-            print("Change mynumber to {}".format(s))
+            print(f"Change mynumber to {s}")
             self.mynumber_ = s
 
     def myslider(self, s=None):
         if s is None:
             return self.myslider_
         else:
-            print("Change myslider to {}".format(s))
+            print(f"Change myslider to {s}")
             self.myslider_ = s
 
     def myarray(self, s=None):
         if s is None:
             return self.myarray_
         else:
-            print("Change myarray to {}".format(s))
+            print(f"Change myarray to {s}")
             self.myarray_ = s
 
     def mycombo(self, s=None):
         if s is None:
             return self.mycombo_
         else:
-            print("Change mycombo to {}".format(s))
+            print(f"Change mycombo to {s}")
             self.mycombo_ = s
 
     def mydatacombo(self, s=None):
         if s is None:
             return self.mydatacombo_
         else:
-            print("Change mydatacombo to {}".format(s))
+            print(f"Change mydatacombo to {s}")
             self.mydatacombo_ = s
 
     def mypoint3dro(self, s=None):
         if s is None:
             return self.mypoint3dro_
         else:
-            print("Change mypoint3dro to {}".format(s))
+            print(f"Change mypoint3dro to {s}")
             self.mypoint3dro_ = s
 
     def mypoint3d(self, s=None):
         if s is None:
             return self.mypoint3d_
         else:
-            print("Change mypoint3d to {}".format(s))
+            print(f"Change mypoint3d to {s}")
             self.mypoint3d_ = s
 
     def check(self):
         self.check_ = not self.check_
-        print("Change check to {}".format(self.check_))
+        print(f"Change check to {self.check_}")
 
     @staticmethod
     def create(robot, dt):

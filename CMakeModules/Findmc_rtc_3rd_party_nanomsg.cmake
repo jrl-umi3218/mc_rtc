@@ -15,6 +15,7 @@
 if(NOT TARGET nanomsg)
   find_package(nanomsg QUIET)
   if(NOT ${nanomsg_FOUND} OR NOT TARGET nanomsg)
+    include(FindPkgConfig)
     pkg_search_module(NANOMSG nanomsg libnanomsg)
     if(NOT NANOMSG_FOUND)
       message(

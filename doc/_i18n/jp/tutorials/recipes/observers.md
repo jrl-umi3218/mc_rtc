@@ -253,6 +253,11 @@ bool checkObserverPipeline(const std::string & observerPipelineName)
 
 `checkObserverPipeline("RequiredObserverPipeline");`を呼び出すと、このパイプラインが存在するかどうかの情報と、問題が発生している観測器とその原因が通知され、パイプライン内に観測器`MyObserver`が存在する場合はその観測器に固有のアクションが実行されます。その他の利用可能な機能については、{% doxygen mc_observers::ObserverPipeline %}のドキュメントを参照してください。
 
+Pythonのnanobind APIでも、`hasObserverPipeline`、`observerPipeline`、
+`observerPipelines`を使って同じようにパイプラインの状態を確認できます。
+観測器の作成や独自プラグインは引き続きC++の拡張ポイントですが、
+PythonコントローラーからYAMLで設定したパイプラインを照会できます。
+
 # 独自の観測器を作成する
 
 このフレームワークは、ライブラリから観測器を読み込みます。これを正しく機能させるには、観測器を{% doxygen mc_observers::Observer %}から継承し、以下のを実装する必要があります。

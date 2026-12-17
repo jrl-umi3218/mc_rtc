@@ -8,7 +8,7 @@
 #include <mc_rbdyn/RobotFrame.h>
 #include <mc_rbdyn/RobotModule.h>
 #include <mc_rbdyn/Surface.h>
-#include <mc_rtc/deprecated.h>
+#include <mc_rbdyn/deprecated.hh>
 
 #include <mc_control/generic_gripper.h>
 
@@ -69,6 +69,7 @@ public:
   using convex_pair_t = std::pair<std::string, S_ObjectPtr>;
 
 public:
+  Robot() = delete;
   Robot(Robot &&);
   Robot & operator=(Robot &&);
 
@@ -964,7 +965,7 @@ public:
   const std::vector<sva::PTransformd> & bodyTransforms() const;
 
   /** Access transformation between the collision mesh and the body */
-  MC_RTC_DEPRECATED const sva::PTransformd & collisionTransform(const std::string & cName) const;
+  MC_RBDYN_DEPRECATED const sva::PTransformd & collisionTransform(const std::string & cName) const;
 
   /** Access transformation between the convex mesh and the body */
   const sva::PTransformd & convexTransform(const std::string & cName) const;
@@ -1063,10 +1064,21 @@ public:
   /** Checks whether a gripper is part of this robot */
   bool hasGripper(const std::string & gripper) const;
 
+  /**
+   * Get a gripper by name
+   *
+   * \note: The grippers do not exist until :py:class:`mc_control.MCController` has been created. Use \ref
+   *mc_rbdyn::RobotModule::gripper instead.
+   **/
   inline const std::unordered_map<std::string, mc_control::GripperPtr> & grippersByName() const noexcept
   { return data_->grippers; }
 
-  /** Access all grippers */
+  /**
+   * \brief Access all grippers
+   *
+   * \note: The grippers do not exist until :py:class:`mc_control.MCController` has been created. Use \ref
+   *mc_rbdyn::RobotModule::gripper instead.
+   **/
   inline const std::vector<mc_control::GripperRef> & grippers() const noexcept { return data_->grippersRef; }
 
   /** Access the data associated to this object */
@@ -1170,7 +1182,7 @@ protected:
   void fixConvexTransforms();
 
   /** \deprecated Use fixConvexTransforms() instead */
-  MC_RTC_DEPRECATED void fixCollisionTransforms() { fixConvexTransforms(); }
+  MC_RBDYN_DEPRECATED void fixCollisionTransforms() { fixConvexTransforms(); }
 
   /**
    * @brief Finds the name of the body to which a force sensor is attached,

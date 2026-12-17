@@ -13,10 +13,10 @@
 #include <mc_rbdyn/SCHAddon.h>
 #include <mc_rbdyn/configuration_io.h>
 
-#include <mc_rtc/deprecated.h>
 #include <mc_rtc/gui/Arrow.h>
 #include <mc_rtc/gui/Checkbox.h>
 #include <mc_rtc/gui/Label.h>
+#include <mc_solver/deprecated.hh>
 
 #include <Tasks/QPConstr.h>
 
