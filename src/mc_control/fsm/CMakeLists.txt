@@ -23,6 +23,9 @@ add_library(mc_control_fsm SHARED ${fsm_controller_SRC} ${fsm_controller_HDR})
 jrl_target_set_output_directory(
   mc_control_fsm OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
 )
+set_target_properties(
+  mc_control_fsm PROPERTIES SKIP_BUILD_RPATH FALSE BUILD_RPATH_USE_ORIGIN TRUE
+)
 jrl_target_generate_config_header(
   mc_control_fsm PUBLIC VERSION "${PROJECT_VERSION}" FILENAME "mc_control/fsm/api.h"
 )

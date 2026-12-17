@@ -105,6 +105,7 @@ target_link_libraries(
   _mc_rtc PRIVATE mc_rtc::mc_rtc_utils mc_rtc::mc_rbdyn mc_rtc::mc_tasks
                   mc_rtc::mc_solver mc_rtc::mc_control mc_rtc::mc_control_fsm
 )
+target_link_options(_mc_rtc PRIVATE "LINKER:--disable-new-dtags")
 target_include_directories(
   _mc_rtc
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -133,6 +134,7 @@ target_include_directories(
 target_link_libraries(
   nanobind_controller PRIVATE nanobind-static Python::Module mc_rtc::mc_control
 )
+target_link_options(nanobind_controller PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
   nanobind_controller PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
 )
@@ -175,6 +177,7 @@ target_include_directories(
 target_link_libraries(
   nanobindState PRIVATE nanobind-static Python::Module mc_rtc::mc_control_fsm
 )
+target_link_options(nanobindState PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
   nanobindState PRIVATE MC_RTC_PYTHON_INSTALL_DIR="${MC_RTC_PYTHON_INSTALL_PATH}"
 )
