@@ -16,6 +16,7 @@
 #include <mc_rtc/gui/Transform.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {

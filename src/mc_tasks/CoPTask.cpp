@@ -14,6 +14,7 @@
 #include <mc_rtc/gui/Checkbox.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {

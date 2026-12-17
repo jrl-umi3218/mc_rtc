@@ -21,6 +21,7 @@ if(NOT TARGET GEOS::geos)
     if(NOT DEFINED GEOS_PREFIX)
       set(GEOS_PREFIX ${CMAKE_INSTALL_PREFIX})
     endif()
+
     # Find the GEOS-config program
     find_program(
       GEOS_CONFIG geos-config /usr/local/bin /usr/bin ${GEOS_PREFIX}/bin
@@ -65,4 +66,8 @@ if(NOT TARGET GEOS::geos)
                             INTERFACE_LINK_LIBRARIES ${GEOS_LIBRARY}
     )
   endif()
+endif()
+
+if(TARGET GEOS::geos)
+  set(mc_rtc_3rd_party_geos_FOUND TRUE)
 endif()

@@ -28,7 +28,7 @@
 #include <mc_rbdyn/PlanarSurface.h>
 
 /* Serialized/deserialized from/to shared pointers */
-#include <sch-core/S_Object.h>
+#include <sch/S_Object/S_Object.h>
 
 /* Require a Robots instance to be deserialized */
 #include <mc_rbdyn/Contact.h>

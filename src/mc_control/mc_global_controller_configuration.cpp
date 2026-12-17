@@ -369,9 +369,26 @@ inline void load_configs(const std::string & desc,
 void MCGlobalController::GlobalConfiguration::load_controllers_configs()
 {
   controllers_configs.clear();
-  // Load controller-specific configuration
-  load_configs("controller", enabled_controllers, controller_module_paths,
-               mc_rtc::user_config_directory_path("controllers"), controllers_configs, config, {"Plugins"});
+  const auto user_path = mc_rtc::user_config_directory_path("controllers");
+  for(const auto & name : enabled_controllers)
+  {
+    load_config("controller", name, controller_module_paths, user_path, controllers_configs, config, {"Plugins"});
+    const auto separator = name.find('#');
+    if(separator == std::string::npos) { continue; }
+    const auto qualified_name = name.substr(separator + 1);
+    const auto dot = qualified_name.rfind('.');
+    if(dot == std::string::npos || dot + 1 >= qualified_name.size()) { continue; }
+    const auto canonical_name = qualified_name.substr(dot + 1);
+    std::unordered_map<std::string, mc_rtc::Configuration> canonical_configs;
+    load_config("controller", canonical_name, controller_module_paths, user_path, canonical_configs, config,
+                {"Plugins"});
+    auto canonical_it = canonical_configs.find(canonical_name);
+    auto runtime_it = controllers_configs.find(name);
+    if(canonical_it == canonical_configs.end() || runtime_it == controllers_configs.end()) { continue; }
+    auto canonical_config = std::move(canonical_it->second);
+    canonical_config.load(runtime_it->second);
+    controllers_configs[name] = std::move(canonical_config);
+  }
 }
 
 void MCGlobalController::GlobalConfiguration::load_plugin_configs()

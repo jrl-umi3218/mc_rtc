@@ -256,6 +256,27 @@ bool checkObserverPipeline(const std::string & observerPipelineName)
 Now calling `checkObserverPipeline("RequiredObserverPipeline");` will inform you if this pipeline does not exist, show exactly which observer is failing and why, and do something specific with `MyObserver` if it is in the pipeline.
 For further available functionnalities, please refer to {% doxygen mc_observers::ObserverPipeline %} documentation.
 
+## Python
+
+The nanobind controller API exposes the same pipeline-level checks through
+`hasObserverPipeline`, `observerPipeline`, and `observerPipelines`. A Python
+controller can use them from `run_callback` or a helper method:
+
+```python
+def check_observer_pipeline(self, name):
+    if not self.hasObserverPipeline(name):
+        return False
+    pipeline = self.observerPipeline(name)
+    if not pipeline.success():
+        return False
+    return pipeline.run()
+```
+
+`ObserverPipeline` also provides `name`, `desc`, `hasObserver`, `run`,
+`runObservers`, and `success`. Observer creation and custom observer plugins
+remain C++ extension points; Python controllers should configure those
+pipelines in YAML and query their status from the controller.
+
 # Creating your own Observer
 
 The framework loads observers from libraries. For this to work, your observer must inherit from {% doxygen mc_observers::Observer %} and implement the following `virtual` functions:

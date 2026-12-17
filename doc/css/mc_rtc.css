@@ -61,6 +61,132 @@
 .highlight .vi { color: #19177C } /* Name.Variable.Instance */
 .highlight .il { color: #666666 } /* Literal.Number.Integer.Long */
 
+#tutorial-content figure.highlight
+{
+  margin: 1rem 0 !important;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #496a8a;
+  border-radius: 0.4rem;
+  background: #eef3f8;
+  box-shadow: 0 0.2rem 0.55rem rgba(15, 23, 42, 0.12);
+}
+
+#tutorial-content figure.highlight pre
+{
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  background: transparent;
+  color: #1e293b;
+}
+
+#tutorial-content figure.highlight code
+{
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+#tutorial-content div.highlighter-rouge
+{
+  margin-block-start: 1rem !important;
+  margin-block-end: 1rem !important;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #496a8a;
+  border-radius: 0.4rem;
+  background: #eef3f8;
+  box-shadow: 0 0.2rem 0.55rem rgba(15, 23, 42, 0.12);
+}
+
+#tutorial-content div.highlighter-rouge > .highlight
+{
+  margin: 0;
+}
+
+#tutorial-content div.highlighter-rouge pre
+{
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  background: transparent;
+  color: #1e293b;
+}
+
+#tutorial-content div.highlighter-rouge code
+{
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+#tutorial-content figure.highlight .rouge-table
+{
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+#tutorial-content figure.highlight .rouge-table td
+{
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: top;
+}
+
+#tutorial-content figure.highlight .rouge-table .gutter
+{
+  width: 1%;
+  min-width: 2.5rem;
+  padding-right: 1rem;
+  border-right: 1px solid #cbd5e1;
+  color: #64748b;
+  text-align: right;
+  white-space: nowrap;
+  user-select: none;
+}
+
+#tutorial-content figure.highlight .rouge-table .code
+{
+  width: 99%;
+  padding-left: 1rem;
+}
+
+#tutorial-content .card-body figure.highlight,
+#tutorial-content .tab-pane > figure.highlight:only-child
+{
+  box-sizing: border-box;
+  width: 100%;
+}
+
+#tutorial-content td figure.highlight,
+#tutorial-content .card-body td figure.highlight
+{
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  margin: 0.35rem 0 !important;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-left: 2px solid #7893ad;
+  border-radius: 0.25rem;
+  background: #f1f5f9;
+  box-shadow: none;
+  vertical-align: middle;
+}
+
+#tutorial-content td figure.highlight pre
+{
+  padding: 0.2rem 0.45rem;
+  overflow-x: auto;
+}
+
+#tutorial-content td figure.highlight code
+{
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
 body
 {
   background: #f8f9fa;
@@ -244,38 +370,38 @@ body
 
 #tutorial-content h1
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 #tutorial-content h2
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 #tutorial-content h3
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 #tutorial-content h4
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 #tutorial-content h5
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 #tutorial-content h6
 {
-  padding-top: 58px;
-  margin-top: -58px;
+  margin-top: 0;
+  scroll-margin-top: 58px;
   pointer-events: none;
 }
 .embed-responsive

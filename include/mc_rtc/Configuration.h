@@ -5,7 +5,7 @@
 #pragma once
 
 #include <mc_rtc/MessagePackBuilder.h>
-#include <mc_rtc/deprecated.h>
+#include <mc_rtc_utils/deprecated.hh>
 
 #include <mc_rbdyn/Gains.h>
 #include <mc_rbdyn/rpy_utils.h>
@@ -273,7 +273,7 @@ public:
    *
    * \returns True if key is part of the configuration
    */
-  MC_RTC_DEPRECATED bool isMember(const std::string & key) const;
+  MC_RTC_UTILS_DEPRECATED bool isMember(const std::string & key) const;
 
   /*! \brief Check if the key is part of the conf
    *

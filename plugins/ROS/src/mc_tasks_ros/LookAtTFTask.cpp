@@ -7,6 +7,7 @@
 #include <mc_tasks/MetaTaskLoader.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 
 #include <mc_rtc_ros/ros.h>
 #include <rclcpp/rclcpp.hpp>

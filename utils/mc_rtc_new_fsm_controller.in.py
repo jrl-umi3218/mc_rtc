@@ -9,6 +9,7 @@ import argparse
 from importlib import util, machinery
 import os
 import json
+import re
 
 
 def load_source(modname, filename):
@@ -30,14 +31,22 @@ except FileNotFoundError:
 new_controller = mod.new_controller
 
 
-def new_fsm_controller(project_dir, controller_class_name, controller_name):
+def new_fsm_controller(
+    project_dir, controller_class_name, controller_name, python_mode=False
+):
     if not os.path.isabs(project_dir):
         return new_fsm_controller(
-            os.path.abspath(project_dir), controller_class_name, controller_name
+            os.path.abspath(project_dir),
+            controller_class_name,
+            controller_name,
+            python_mode,
         )
     if controller_name is None:
         return new_fsm_controller(
-            project_dir, controller_class_name, controller_class_name
+            project_dir,
+            controller_class_name,
+            controller_class_name,
+            python_mode,
         )
     repo = new_controller(
         project_dir,
@@ -49,7 +58,140 @@ def new_fsm_controller(project_dir, controller_class_name, controller_name):
         extra_libs="mc_rtc::mc_control_fsm",
         min_code=False,
         controller_constructor=False,
+        python_mode=python_mode,
     )
+    if python_mode:
+        package_name = re.sub("[^A-Za-z0-9_]", "_", controller_name)
+        initial_state = package_name + "_Initial"
+        package_dir = os.path.join(project_dir, package_name)
+        with open(os.path.join(package_dir, "controller.py"), "w") as fd:
+            fd.write("""from mc_rtc import mc_control
+
+
+class {controller_class_name}(mc_control.fsm.Controller):
+    def __init__(self, robots, dt, config):
+        super().__init__(robots, dt, config)
+""".format(controller_class_name=controller_class_name))
+        with open(os.path.join(package_dir, "states.py"), "w") as fd:
+            fd.write("""from mc_rtc import mc_control
+
+
+class {initial_state}(mc_control.fsm.PythonState):
+    def run(self, controller):
+        self.output("OK")
+        return True
+""".format(initial_state=initial_state))
+        with open(os.path.join(package_dir, "__init__.py"), "w") as fd:
+            fd.write(
+                """from .controller import {controller_class_name}
+from .states import {initial_state}
+
+__all__ = ["{controller_class_name}", "{initial_state}"]
+""".format(
+                    controller_class_name=controller_class_name,
+                    initial_state=initial_state,
+                )
+            )
+        config = """---
+Managed: false
+StepByStep: false
+IdleKeepState: false
+StatesLibraries:
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@"
+StatesFiles:
+- "@MC_STATES_RUNTIME_INSTALL_PREFIX@/data"
+robots:
+  ground:
+    module: env/ground
+constraints:
+- type: contact
+- type: dynamics
+  damper: [0.1, 0.01, 0.5]
+- type: compoundJoint
+collisions:
+- type: collision
+  useMinimal: true
+contacts:
+- r2: ground
+  r1Surface: LeftFoot
+  r2Surface: AllGround
+- r2: ground
+  r1Surface: RightFoot
+  r2Surface: AllGround
+states:
+  {initial_state}:
+    base: Python#{package_name}.states.{initial_state}
+transitions:
+- [{initial_state}, OK, {initial_state}, Strict]
+init: {initial_state}
+""".format(package_name=package_name, initial_state=initial_state)
+        global_config = """---
+MainRobot: JVRC1
+Enabled:
+- Python#{package_name}.{controller_class_name}
+ControllerModulePaths:
+- "{project_dir}"
+""".format(
+            controller_class_name=controller_class_name,
+            package_name=package_name,
+            project_dir=project_dir,
+        )
+        with open(os.path.join(project_dir, "mc_rtc.yaml"), "w") as fd:
+            fd.write(global_config)
+        with open(
+            os.path.join(project_dir, "etc", controller_name + ".yaml"), "w"
+        ) as fd:
+            fd.write(config)
+        with open(os.path.join(project_dir, "README.md"), "w") as fd:
+            fd.write(
+                """# {controller_name}
+
+Install the generated FSM controller and its mc_rtc dependency:
+
+```bash
+python -m pip install -e .
+```
+
+Run the controller from this directory:
+
+```bash
+PYTHONPATH="$PWD:$PYTHONPATH" mc_rtc_ticker -f mc_rtc.yaml
+```
+""".format(
+                    controller_name=controller_name,
+                    package_name=package_name,
+                    controller_class_name=controller_class_name,
+                )
+            )
+        vscode_dir = os.path.join(project_dir, ".vscode")
+        with open(os.path.join(vscode_dir, "settings.json"), "w") as f:
+            json.dump(
+                {
+                    "yaml.schemas": {
+                        "https://jrl.cnrs.fr/mc_rtc/schemas/mc_rtc/mc_rtc.json": "**/mc_rtc.yaml",
+                        "https://jrl.cnrs.fr/mc_rtc/schemas/mc_control/FSMController.json": "etc/{}.yaml".format(
+                            controller_name
+                        ),
+                        "https://jrl.cnrs.fr/mc_rtc/schemas/mc_control/FSMStates.json": "etc/*.yaml",
+                    },
+                    "yaml.validate": True,
+                    "yaml.format.enable": False,
+                    "yaml.hover": True,
+                    "yaml.completion": True,
+                },
+                f,
+                indent=2,
+            )
+        repo.index.add(
+            [
+                package_name,
+                "mc_rtc.yaml",
+                "etc/" + controller_name + ".yaml",
+                "README.md",
+                ".vscode/settings.json",
+            ]
+        )
+        return repo
     with open(project_dir + "/etc/{}.in.yaml".format(controller_name), "w") as fd:
         fd.write(
             """---
@@ -305,8 +447,16 @@ if __name__ == "__main__":
         help="Name of the controller, defaults to controller class name",
         default=None,
     )
+    parser.add_argument(
+        "--python",
+        action="store_true",
+        help="Generate an installable nanobind Python FSM controller project",
+    )
     args = parser.parse_args()
     repo = new_fsm_controller(
-        args.project_dir, args.controller_class_name, args.controller_name
+        args.project_dir,
+        args.controller_class_name,
+        args.controller_name,
+        python_mode=args.python,
     )
     repo.index.commit("Initial commit")

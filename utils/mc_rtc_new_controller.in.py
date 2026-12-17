@@ -25,6 +25,7 @@ def new_controller(
     extra_libs="",
     min_code=True,
     controller_constructor=True,
+    python_mode=False,
 ):
     if not os.path.isabs(project_dir):
         return new_controller(
@@ -37,6 +38,7 @@ def new_controller(
             extra_libs,
             min_code,
             controller_constructor,
+            python_mode,
         )
     extra_includes = "\n".join(["#include <{}>".format(i) for i in extra_includes])
     if len(extra_libs):
@@ -54,6 +56,7 @@ def new_controller(
             extra_libs,
             min_code,
             controller_constructor,
+            python_mode,
         )
     if os.path.exists(project_dir):
         print("{} already exists, aborting project creation".format(project_dir))
@@ -63,6 +66,107 @@ def new_controller(
             "Controller class name must start with a capital letter and be composed of letters and numbers only"
         )
         sys.exit(1)
+    if python_mode:
+        package_name = re.sub("[^A-Za-z0-9_]", "_", controller_name)
+        if re.match("^[A-Za-z_][A-Za-z0-9_]*$", package_name) is None:
+            print(
+                "Python package name must start with a letter or underscore and be composed of letters, numbers, and underscores"
+            )
+            sys.exit(1)
+        os.makedirs(project_dir)
+        repo = git.Repo.init(project_dir)
+        os.makedirs(os.path.join(project_dir, package_name))
+        os.makedirs(os.path.join(project_dir, "etc"))
+        with open(os.path.join(project_dir, "pyproject.toml"), "w") as fd:
+            fd.write("""[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{package_name}"
+version = "0.1.0"
+description = "mc_rtc Python controller {controller_name}"
+requires-python = ">=3.9"
+dependencies = ["mc-rtc"]
+
+[tool.setuptools.packages.find]
+include = ["{package_name}*"]
+""".format(package_name=package_name, controller_name=controller_name))
+        with open(os.path.join(project_dir, package_name, "__init__.py"), "w") as fd:
+            fd.write("""from .controller import {controller_class_name}
+
+__all__ = ["{controller_class_name}"]
+""".format(controller_class_name=controller_class_name))
+        with open(os.path.join(project_dir, package_name, "controller.py"), "w") as fd:
+            fd.write("""from mc_rtc import mc_control
+
+
+class {controller_class_name}(mc_control.MCPythonController):
+    def __init__(self, robots, dt):
+        super().__init__(robots, dt)
+        self.solver().addConstraintSet(self.kinematicsConstraint)
+        self.solver().addConstraintSet(self.contactConstraint)
+        self.solver().addTask(self.postureTask)
+
+    def run_callback(self):
+        return True
+""".format(controller_class_name=controller_class_name))
+        config = """---
+MainRobot: JVRC1
+Enabled:
+- Python#{package_name}.{controller_class_name}
+""".format(
+            package_name=package_name,
+            controller_class_name=controller_class_name,
+        )
+        with open(os.path.join(project_dir, "mc_rtc.yaml"), "w") as fd:
+            fd.write(config)
+        with open(
+            os.path.join(project_dir, "etc", controller_name + ".yaml"), "w"
+        ) as fd:
+            fd.write(config)
+        with open(os.path.join(project_dir, "README.md"), "w") as fd:
+            fd.write("""# {controller_name}
+
+Install the generated controller and its mc_rtc dependency:
+
+```bash
+python -m pip install -e .
+```
+
+Run the controller from this directory:
+
+```bash
+PYTHONPATH="$PWD:$PYTHONPATH" mc_rtc_ticker -f mc_rtc.yaml
+```
+""".format(controller_name=controller_name))
+        vscode_dir = os.path.join(project_dir, ".vscode")
+        os.makedirs(vscode_dir, exist_ok=True)
+        with open(os.path.join(vscode_dir, "settings.json"), "w") as f:
+            json.dump(
+                {
+                    "yaml.schemas": {
+                        "https://jrl.cnrs.fr/mc_rtc/schemas/mc_rtc/mc_rtc.json": "**/mc_rtc.yaml"
+                    },
+                    "yaml.validate": True,
+                    "yaml.format.enable": False,
+                    "yaml.hover": True,
+                    "yaml.completion": True,
+                },
+                f,
+                indent=2,
+            )
+        repo.index.add(
+            [
+                "pyproject.toml",
+                "README.md",
+                "mc_rtc.yaml",
+                package_name,
+                "etc/" + controller_name + ".yaml",
+                ".vscode/settings.json",
+            ]
+        )
+        return repo
     os.makedirs(project_dir)
     repo = git.Repo.init(project_dir)
     os.makedirs(project_dir + "/src")
@@ -325,8 +429,16 @@ if __name__ == "__main__":
         help="Name of the controller, defaults to controller class name",
         default=None,
     )
+    parser.add_argument(
+        "--python",
+        action="store_true",
+        help="Generate an installable nanobind Python controller project",
+    )
     args = parser.parse_args()
     repo = new_controller(
-        args.project_dir, args.controller_class_name, args.controller_name
+        args.project_dir,
+        args.controller_class_name,
+        args.controller_name,
+        python_mode=args.python,
     )
     repo.index.commit("Initial commit")

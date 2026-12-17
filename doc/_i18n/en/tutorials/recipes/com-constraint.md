@@ -92,3 +92,13 @@ Then, one can tune the:
 - Interaction distance: the planes will push away the CoM as soon as it gets closer to that distance.
 - Safety distance: the distance from the CoM to the planes cannot get smaller than this.
 - Damping and damping offset that govern how the repulsion behaves.
+
+## Python
+
+The nanobind package exposes `mc_solver.CoMIncPlaneConstr`, including
+`addToSolver`, `removeFromSolver`, and `setPlanes`. The low-level plane type
+and its vector overloads are currently a C++-oriented API; for Python
+controllers, prefer declaring static CoM limits in the controller/FSM YAML or
+using the existing `CoM` sample as the runnable starting point. This keeps the
+Python example independent of backend-specific plane conversions while
+retaining the same configuration-driven behaviour.

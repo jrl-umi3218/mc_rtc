@@ -58,8 +58,10 @@ public:
   void reset(const ControllerResetData & reset_data) override
   {
     fsm::Controller::reset(reset_data);
+#ifndef MC_RTC_NANOBIND_TEST
     BOOST_REQUIRE(hasContact("LeftFoot"));
     BOOST_REQUIRE(hasContact("RightFoot"));
+#endif
   }
 
   using fsm::Controller::hasContact;

@@ -12,6 +12,7 @@
 #include <mc_rbdyn/rpy_utils.h>
 
 #include <mc_rtc/deprecated.h>
+#include <mc_tasks/deprecated.hh>
 
 namespace mc_tasks
 {

@@ -10,15 +10,10 @@ if(POLICY CMP0054)
   cmake_policy(SET CMP0054 NEW)
 endif()
 
-set(PROJECT_NAME mc_rtc)
-set(PROJECT_DESCRIPTION mc_rtc)
-set(PROJECT_VERSION 2.17.1)
-set(PROJECT_URL https://github.com/jrl-umi3218/mc_rtc)
 set(PROJECT_DEBUG_POSTFIX "_d")
 set(PROJECT_USE_KEYWORD_LINK_LIBRARIES TRUE)
-set(PROJECT_USE_CMAKE_EXPORT TRUE)
-set(PROJECT_CUSTOM_HEADER_DIR "mc_rtc/macros")
-set(PROJECT_CUSTOM_HEADER_EXTENSION "h")
+# set(PROJECT_CUSTOM_HEADER_DIR "mc_rtc/macros") set(PROJECT_CUSTOM_HEADER_EXTENSION
+# "h")
 set(PROJECT_GENERATED_HEADERS_SKIP_CONFIG ON)
 set(PROJECT_GENERATED_HEADERS_SKIP_WARNING ON)
 
@@ -37,46 +32,38 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON) # for static bundled qhull
 
 option(PYTHON_BINDING "Build the python bindings" ON)
 
-# Check if the submodule cmake have been initialized
-set(JRL_CMAKE_MODULES "${CMAKE_CURRENT_LIST_DIR}/cmake")
-if(EXISTS "${JRL_CMAKE_MODULES}/base.cmake")
-  message(STATUS "JRL cmakemodules found in 'cmake/' git submodule")
-else()
-  find_package(jrl-cmakemodules QUIET CONFIG)
-  if(jrl-cmakemodules_FOUND)
-    get_property(
-      JRL_CMAKE_MODULES
-      TARGET jrl-cmakemodules::jrl-cmakemodules
-      PROPERTY INTERFACE_INCLUDE_DIRECTORIES
-    )
-    message(STATUS "JRL cmakemodules found on system at ${JRL_CMAKE_MODULES}")
-  else()
-    message(STATUS "JRL cmakemodules not found. Let's fetch it.")
-    include(FetchContent)
-    FetchContent_Declare(
-      "jrl-cmakemodules"
-      GIT_REPOSITORY "https://github.com/jrl-umi3218/jrl-cmakemodules.git"
-      GIT_TAG 0d73ab9cd5c9f8cd2db36b8cc3d91287493cdce9
-    )
-    FetchContent_MakeAvailable("jrl-cmakemodules")
-    FetchContent_GetProperties("jrl-cmakemodules" SOURCE_DIR JRL_CMAKE_MODULES)
-  endif()
-endif()
-include(${JRL_CMAKE_MODULES}/base.cmake)
-include(${JRL_CMAKE_MODULES}/msvc-specific.cmake)
-include(${JRL_CMAKE_MODULES}/version-script.cmake)
-if(PYTHON_BINDING)
-  include(${JRL_CMAKE_MODULES}/cython/cython.cmake)
-endif()
+find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
+
+include(cmake/get-jrl-cmakemodules.cmake)
+jrl_configure_defaults()
+# XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
+# should probably remove them
+set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
+set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
+include(GNUInstallDirs)
+# CMake can leave the GNUInstallDirs "full" variables relative when the
+# install prefix was initially provided as a relative path. The generated
+# mc_rtc macros are consumed by downstream projects, where such paths would
+# be interpreted relative to the install prefix a second time.
+get_filename_component(
+  CMAKE_INSTALL_FULL_BINDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}" ABSOLUTE
+)
+get_filename_component(
+  CMAKE_INSTALL_FULL_LIBDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}" ABSOLUTE
+)
+get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 project(
-  ${PROJECT_NAME}
+  mc_rtc
+  VERSION 2.17.1
+  DESCRIPTION
+    "mc_rtc is an interface for simulated and real robotic systems suitable for real-time control"
+  HOMEPAGE_URL "https://jrl.cnrs.fr/mc_rtc"
   LANGUAGES C CXX
-  HOMEPAGE_URL "https://github.com/jrl-umi3218/mc_rtc"
-  VERSION ${PROJECT_VERSION}
 )
+set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
 if(NOT DEFINED MC_RTC_INSTALL_PREFIX)
@@ -89,8 +76,6 @@ else()
   set(MC_RTC_LOADER_DEBUG_SUFFIX "")
 endif()
 
-set_default_cmake_build_type(RelWithDebInfo)
-
 # Check for Nix build environment
 if(DEFINED ENV{NIX_BUILD_CORES}
    OR DEFINED ENV{NIX_STORE}
@@ -102,7 +87,7 @@ else()
   set(MC_RTC_BUILD_IN_NIX FALSE)
 endif()
 
-option(GENERATE_COVERAGE "Generate coverage data" FALSE)
+jrl_option(GENERATE_COVERAGE "Generate coverage data" FALSE)
 if("${CMAKE_CXX_FLAGS}" MATCHES "--coverage")
   set(GENERATE_COVERAGE
       TRUE
@@ -115,31 +100,39 @@ if("${CMAKE_CXX_FLAGS}" MATCHES "--coverage")
   )
 endif()
 
-option(TREAT_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
+jrl_option(TREAT_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
 
-option(BUILD_CONTROLLER_SAMPLES "Build sample controllers in the project" ON)
-option(DISABLE_CONTROLLER_TESTS "Disable controller unit tests" OFF)
-option(DISABLE_ROBOT_TESTS "Disable RobotModule unit tests" OFF)
-option(ENABLE_FAST_TESTS "Run controllers tests for a few iterations" OFF)
+jrl_option(BUILD_CONTROLLER_SAMPLES "Build sample controllers in the project" ON)
+jrl_option(DISABLE_CONTROLLER_TESTS "Disable controller unit tests" OFF)
+jrl_option(DISABLE_ROBOT_TESTS "Disable RobotModule unit tests" OFF)
+jrl_option(ENABLE_FAST_TESTS "Run controllers tests for a few iterations" OFF)
+jrl_option(NANOBIND_BINDINGS "Build nanobind Python bindings" ON)
 
-option(BUILD_BENCHMARKS "Build benchmarks" OFF)
+jrl_option(BUILD_BENCHMARKS "Build benchmarks" OFF)
 
-option(MC_RTC_BUILD_STATIC
-       "Build a static version of mc_rtc, this has no support for pluggable components"
-       OFF
+jrl_option(
+  MC_RTC_BUILD_STATIC
+  "Build a static version of mc_rtc, this has no support for pluggable components" OFF
 )
-option(MC_RTC_DISABLE_NETWORK "Build without network support" OFF)
-option(MC_RTC_DEVELOPER_MODE
-       "Disable exact version embedding to speed up recompilations" OFF
+jrl_option(MC_RTC_DISABLE_NETWORK "Build without network support" OFF)
+jrl_option(
+  MC_RTC_DEVELOPER_MODE "Disable exact version embedding to speed up recompilations"
+  OFF
+)
+jrl_option(
+  MC_RTC_HONOR_INSTALL_PREFIX
+  "Honor CMAKE_INSTALL_PREFIX for install locations instead of using a custom prefix (MC_RTC_INSTALL_PREFIX)"
+  OFF
 )
 
-option(DISABLE_ROS "Build without ROS support (even if ROS was found)" OFF)
+jrl_option(DISABLE_ROS "Build without ROS support (even if ROS was found)" OFF)
 
 option(BUILD_MC_RTC "Build the main mc_rtc library" ON)
 option(BUILD_MC_RTC_CPP_UTILS "Build cpp utilities (e.g mc_bin_utils, etc)" ON)
-option(BUILD_MC_RTC_PYTHON_UTILS
-       "Build python utilities (e.g mc_log_ui, mc_rtc_new_controller, etc)" ON
+option(BUILD_MC_RTC_PYTHON_UTILS "Build Python utilities (e.g. mc_rtc_new_controller)"
+       ON
 )
+jrl_option(USE_SYSTEM_QHULL "Use the system-provided Qhull" ON)
 if(NOT BUILD_MC_RTC)
   if(NOT BUILD_MC_RTC_CPP_UTILS AND NOT BUILD_MC_RTC_PYTHON_UTILS)
     message(STATUS "Nothing to build, exiting.")
@@ -184,16 +177,6 @@ if(BOOST_STACKTRACE STREQUAL "")
   )
 endif()
 
-add_project_dependency(Boost REQUIRED COMPONENTS ${BOOST_STACKTRACE})
-add_project_dependency(Tasks REQUIRED)
-add_project_dependency(TVM REQUIRED)
-if(NOT TARGET RBDyn::Parsers)
-  message(FATAL_ERROR "RBDyn must be built with parsers support")
-endif()
-add_project_dependency(eigen-quadprog REQUIRED)
-add_project_dependency(state-observation REQUIRED)
-add_project_dependency(ndcurves REQUIRED)
-option(USE_SYSTEM_QHULL "Use the system-provided Qhull" ON)
 set(QHULL_ROOT
     ""
     CACHE PATH "Prefix containing the bundled Qhull installation"
@@ -206,19 +189,62 @@ else()
   endif()
   find_package(Qhull CONFIG REQUIRED PATHS "${QHULL_ROOT}" NO_DEFAULT_PATH)
 endif()
-find_package(mesh_sampling REQUIRED)
-# Optional ROS compatiblity library
-add_project_dependency(mc_rtc_ros_compat REQUIRED)
+
+find_package(Boost REQUIRED COMPONENTS filesystem timer ${BOOST_STACKTRACE})
+set(boost_export_targets Boost::filesystem Boost::disable_autolinking
+                         Boost::${BOOST_STACKTRACE}
+)
+if(NOT Boost_USE_STATIC_LIBS)
+  list(APPEND boost_export_targets Boost::dynamic_linking)
+endif()
+jrl_export_dependency(
+  PACKAGE_NAME
+  Boost
+  FIND_PACKAGE_ARGS
+  Boost
+  COMPONENTS
+  filesystem
+  ${BOOST_STACKTRACE}
+  PACKAGE_TARGETS
+  ${boost_export_targets}
+  EXPECTED_TARGETS
+  ${boost_export_targets}
+)
+jrl_find_package(Tasks REQUIRED)
+jrl_find_package(mc_rtc_ros_compat REQUIRED)
+jrl_find_package(TVM REQUIRED)
+if(NOT TARGET RBDyn::Parsers)
+  message(FATAL_ERROR "RBDyn must be built with parsers support")
+endif()
+jrl_find_package(eigen-quadprog REQUIRED)
+jrl_find_package(state-observation REQUIRED)
+jrl_find_package(ndcurves REQUIRED)
+jrl_find_package(mesh_sampling REQUIRED)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/CMakeModules)
 
 if(NOT MC_RTC_BUILD_STATIC)
   # LTDL (defines target: mc_rtc_3rd_party::ltdl)
   add_subdirectory(3rd-party/ltdl)
+  if(NOT WIN32)
+    jrl_export_dependency(
+      PACKAGE_NAME
+      mc_rtc_3rd_party_ltdl
+      FIND_PACKAGE_ARGS
+      mc_rtc_3rd_party_ltdl
+      MODULE
+      PACKAGE_TARGETS
+      ${LTDL}
+      EXPECTED_TARGETS
+      ${LTDL}
+      MODULE_FILE
+      "${PROJECT_SOURCE_DIR}/CMakeModules/Findmc_rtc_3rd_party_ltdl.cmake"
+    )
+  endif()
 endif()
 
 # GEOS (defines/imports target: GEOS::geos)
-find_package(mc_rtc_3rd_party_geos REQUIRED)
+jrl_find_package(mc_rtc_3rd_party_geos MODULE REQUIRED EXPECTED_TARGETS GEOS::geos)
 
 if(NOT MC_RTC_DISABLE_NETWORK)
   # nanomsg (defines/imports target: nanomsg)
@@ -253,18 +279,28 @@ if(HOST_IS_WSL)
   message("-- Use wsl-notify-send for notifications at ${WSL_NOTIFY_SEND_LOCATION}")
 endif()
 
-if(NOT HOST_IS_WSL AND NOT WIN32)
-  find_package(mc_rtc_3rd_party_libnotify REQUIRED)
+option(MC_RTC_USE_LIBNOTIFY "Use libnotify for desktop notifications" ON)
+
+if(MC_RTC_USE_LIBNOTIFY
+   AND NOT HOST_IS_WSL
+   AND NOT WIN32
+)
+  jrl_find_package(
+    mc_rtc_3rd_party_libnotify MODULE REQUIRED EXPECTED_TARGETS
+    PkgConfig::mc_rtc_3rd_party_libnotify
+  )
   message("-- Use libnotify for notifications")
-elseif(NOT HOST_IS_WSL AND WIN32)
+elseif(WIN32)
   message("-- Use WinToast for notifications")
+else()
+  message("-- Desktop notifications disabled")
 endif()
 
 # mpack (build static version)
 add_subdirectory(3rd-party/mpack)
 
 # yaml-cpp
-add_project_dependency(yaml-cpp 0.5.0 REQUIRED)
+jrl_find_package(yaml-cpp 0.5.0 REQUIRED)
 if(TARGET yaml-cpp::yaml-cpp)
   set(YAML_CPP_TARGET yaml-cpp::yaml-cpp)
 else()
@@ -280,19 +316,23 @@ if(RapidJSON_FOUND)
                                            "${RapidJSON_INCLUDE_DIRS}"
   )
 else()
-  message("-- Using bundled RapidJSON")
-  # RapidJSON The code was copied from the 1.1.0 release tarball for RapidJSON
-  # https://github.com/miloyip/rapidjson
+  include(FetchContent)
+  FetchContent_Declare(
+    rapidjson
+    GIT_REPOSITORY https://github.com/Tencent/rapidjson.git
+    GIT_TAG master
+  )
+  FetchContent_Populate(rapidjson)
+  message("-- Using RapidJSON fetched from ${rapidjson_SOURCE_DIR}")
   add_library(mc_rtc_3rd_party::RapidJSON INTERFACE IMPORTED)
   set_target_properties(
-    mc_rtc_3rd_party::RapidJSON
-    PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
-               ${CMAKE_CURRENT_SOURCE_DIR}/3rd-party/RapidJSON
+    mc_rtc_3rd_party::RapidJSON PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
+                                           ${rapidjson_SOURCE_DIR}/include
   )
 endif()
 
 # spdlog
-add_project_dependency(spdlog 1.5.0 REQUIRED)
+jrl_find_package(spdlog 1.5.0 REQUIRED)
 
 macro(find_description_package PACKAGE)
   set(PACKAGE_PATH_VAR "${PACKAGE}_PATH")
@@ -395,8 +435,8 @@ add_subdirectory(src)
 add_subdirectory(plugins)
 add_subdirectory(utils)
 
-if(PYTHON_BINDING)
-  add_subdirectory(binding/python)
+if(NANOBIND_BINDINGS OR PYTHON_BINDING)
+  add_subdirectory(binding)
 endif()
 
 if(${BUILD_TESTING})
@@ -431,16 +471,18 @@ configure_file(
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/src/mc_rtcMacros.cmake"
         DESTINATION "${CONFIG_INSTALL_DIR}"
 )
-set(PACKAGE_EXTRA_MACROS
-    "${PACKAGE_EXTRA_MACROS}
-set(MC_RTC_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtcMacros.cmake\")"
-)
-
-if(NOT MC_RTC_BUILD_STATIC)
-  set(PACKAGE_EXTRA_MACROS
-      "${PACKAGE_EXTRA_MACROS}
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtc_fsm_states.cmake\")
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtc_observers.cmake\")"
-  )
+set(MC_RTC_EXPORT_ROS_PLUGIN OFF)
+if(TARGET mc_rtc::mc_rtc_ros)
+  set(MC_RTC_EXPORT_ROS_PLUGIN ON)
 endif()
+
+jrl_copy_compile_commands_in_source_dir()
+configure_file(cmake/mc_rtcPluginExports.cmake.in mc_rtcPluginExports.cmake @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mc_rtcPluginExports.cmake"
+        DESTINATION "${CONFIG_INSTALL_DIR}"
+)
+jrl_export_package(
+  CMAKE_FILES_INSTALL_DIR "${CONFIG_INSTALL_DIR}" PACKAGE_CONFIG_EXTRA_CONTENT
+  [[include("${CMAKE_CURRENT_LIST_DIR}/mc_rtcPluginExports.cmake")]]
+)
+# jrl_print_dependencies_summary() jrl_print_options_summary()

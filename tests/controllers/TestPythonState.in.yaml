@@ -23,7 +23,7 @@ collisions:
     useMinimal: true
 states:
   TestInitial:
-    base: "@PYTHON@#test_python.TestPythonState"
+    base: "@PYTHON_STATE_CLASS@"
     value: 42
   TestFinal:
     base: TestInitial

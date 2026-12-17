@@ -26,12 +26,11 @@ mc\_rtcには、ロボットの状態をROSトピックとしてパブリッシ�
  * [mc_rtc_msgs](https://github.com/jrl-umi3218/mc_rtc_msgs)
 
 Pythonバインディングを取得したい場合、以下のものが必要です。
- * [Cython](http://cython.org/) 0.2以降
+ * [nanobind](https://nanobind.readthedocs.io/)
  * [python-pip]()
  * [python-numpy]()
  * [python-pytest]()
  * [python-coverage]()
- * [Eigen3ToPython](https://github.com/jrl-umi3218/Eigen3ToPython)
  * [sch-core-python](https://github.com/jrl-umi3218/sch-core-python)
 
 mc\_rtcのツールを実行するには、さらに以下のPythonライブラリが必要です。

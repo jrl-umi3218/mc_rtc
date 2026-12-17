@@ -144,12 +144,12 @@ In Python, we cannot deduce the type of the requested element so one has to prov
 c = config("key")
 # retrieve a bool
 b = config("b", bool)
-# v is an eigen.Vector3d object
-v = config("v", eigen.Vector3d)
+# v is a NumPy vector
+v = config("v", np.zeros(3))
 # retrieve a bool with a default value of False
 b = config("b", False)
-# retrieve a list of eigen.Vector3d objects
-vlist = config("vlist", [eigen.Vector3d])
+# retrieve a list of NumPy vectors
+vlist = config("vlist", [np.zeros(3)])
 # retrieve a list of float with a default value
 flist = config("flist", [0., 1., 2.])
 ```

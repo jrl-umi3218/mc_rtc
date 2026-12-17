@@ -3,7 +3,7 @@ import mc_rbdyn
 import math
 import mc_tasks
 import sva
-import eigen
+import numpy as np
 import mc_solver
 
 
@@ -72,7 +72,7 @@ class DualArmController(mc_control.MCPythonController):
         self.qpsolver.addTask(self._kinovaPostureTask)
         self.qpsolver.addConstraintSet(self._kinovaKinematicsConstraint)
         self.robots().robot(1).posW(
-            sva.PTransformd(sva.RotZ(0), eigen.Vector3d(0.7, 0.5, 0))
+            sva.PTransformd(sva.RotZ(0), np.array([0.7, 0.5, 0]))
         )
 
     @staticmethod
@@ -112,7 +112,7 @@ class DualArmController(mc_control.MCPythonController):
         ):
             self._ur_state = ControllerState.RETURN
             self._urEndEffectorTask.add_ef_pose(
-                sva.PTransformd(sva.RotZ(0), eigen.Vector3d(0.0, -0.5, 0.0))
+                sva.PTransformd(sva.RotZ(0), np.array([0.0, -0.5, 0.0]))
             )
         elif (
             self._ur_state == ControllerState.RETURN
@@ -121,5 +121,5 @@ class DualArmController(mc_control.MCPythonController):
         ):
             self._ur_state = ControllerState.GO
             self._urEndEffectorTask.add_ef_pose(
-                sva.PTransformd(sva.RotZ(0), eigen.Vector3d(0.0, 0.5, 0.0))
+                sva.PTransformd(sva.RotZ(0), np.array([0.0, 0.5, 0.0]))
             )

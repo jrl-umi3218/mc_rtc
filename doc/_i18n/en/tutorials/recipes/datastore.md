@@ -108,3 +108,12 @@ A default `DataStore` instance is available in the `mc_control::MCController` cl
   // Call directly through the datastore (the function return type and arguments type must be repeated)
   datastore().call<void, double>("lambda", 42);
   ```
+
+## Python
+
+The C++ `DataStore` examples rely on arbitrary C++ types and are intentionally
+not mirrored as a generic Python key/value API. Python controllers should use
+ordinary controller attributes for Python-only state, or
+`mc_rtc.Configuration` when data must be represented in a shared
+JSON/YAML-shaped structure. Anchor-frame callbacks are the supported Python
+callback use case and are documented in the controller tutorial.

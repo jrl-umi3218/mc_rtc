@@ -1,1 +1,14 @@
 <p>This tutorial explains how to run a controller for some of the interfaces available with mc_rtc. This is meant as a starting point. Please refer to each interface documentation for details regarding the available options.</p>
+
+<p>Python controllers are selected with the <code>Python#module.Class</code>
+identifier. The module must be importable by the process running mc_rtc, so
+set <code>PYTHONPATH</code> when using a controller from a source tree:</p>
+
+{% highlight bash %}
+$ PYTHONPATH=$HOME/my_python_controllers:$PYTHONPATH mc_rtc_ticker
+{% endhighlight %}
+
+<p>For example, the installed nanobind sample package can be selected with
+<code>Enabled: Python#mc_rtc_samples.Posture</code>. Python controllers work
+with the ticker and the other mc_rtc interfaces in exactly the same way as C++
+controllers; only the controller identifier and Python import path differ.</p>

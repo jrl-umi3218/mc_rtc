@@ -7,17 +7,18 @@
 
 #include <RBDyn/parsers/urdf.h>
 
-#include <sch-core/STP_BV.h>
-#include <sch-core/STP_BV_P.h>
-#include <sch-core/S_Box.h>
-#include <sch-core/S_Capsule.h>
-#include <sch-core/S_Cone.h>
-#include <sch-core/S_Cylinder.h>
-#include <sch-core/S_Point.h>
-#include <sch-core/S_Polyhedron.h>
-#include <sch-core/S_Sphere.h>
-#include <sch-core/S_Superellipsoid.h>
+#include <sch/STP-BV/STP_BV.h>
+#include <sch/STP-BV/STP_BV_P.h>
+#include <sch/S_Object/S_Box.h>
+#include <sch/S_Object/S_Capsule.h>
+#include <sch/S_Object/S_Cone.h>
+#include <sch/S_Object/S_Cylinder.h>
+#include <sch/S_Object/S_Point.h>
+#include <sch/S_Object/S_Sphere.h>
+#include <sch/S_Object/S_Superellipsoid.h>
+#include <sch/S_Polyhedron/S_Polyhedron.h>
 
+#include <mc_rbdyn/deprecated.hh>
 #include <mc_rtc/deprecated.h>
 #include <filesystem>
 namespace fs = std::filesystem;
@@ -1021,9 +1022,10 @@ mc_rbdyn::RobotModule ConfigurationLoader<mc_rbdyn::RobotModule>::load(const mc_
     {
       if(rm._convexTransforms.count(ctf.first))
       {
-        mc_rtc::log::warning("The collision transform for {} was already loaded from the URDF, the one specified in "
-                             "the module will be ignored",
-                             ctf.first);
+        mc_rtc::log::warning(
+            "The collision transform for {} was already loaded from the URDF, the one specified in "
+            "the module will be ignored",
+            ctf.first);
         continue;
       }
       rm._convexTransforms[ctf.first] = ctf.second;

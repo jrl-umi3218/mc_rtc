@@ -16,6 +16,10 @@ file(
 )
 
 add_library(TestReplayController SHARED TestReplayController.cpp)
+jrl_target_set_output_directory(
+  TestReplayController OUTPUT_DIRECTORY
+  ${CMAKE_CURRENT_BINARY_DIR}/TestReplayController
+)
 target_link_libraries(TestReplayController PUBLIC mc_control Boost::unit_test_framework)
 if(NOT Boost_USE_STATIC_LIBS)
   target_link_libraries(TestReplayController PUBLIC Boost::dynamic_linking)

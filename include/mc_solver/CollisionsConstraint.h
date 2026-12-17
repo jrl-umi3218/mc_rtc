@@ -6,9 +6,11 @@
 
 #include <mc_rbdyn/Collision.h>
 #include <mc_solver/DistanceConstraint.h>
+#include <mc_solver/api.h>
+#include <mc_solver/deprecated.hh>
 #include "mc_rbdyn/DistanceLimit.h"
 
-#include <mc_rtc/deprecated.h>
+#include <mc_solver/deprecated.hh>
 
 namespace mc_solver
 {
@@ -20,7 +22,7 @@ namespace mc_solver
  *
  * \deprecated Use DistanceConstraint instead.
  */
-struct MC_RTC_DEPRECATED_MESSAGE("use DistanceConstraint") MC_SOLVER_DLLAPI CollisionsConstraint
+struct MC_SOLVER_DEPRECATED_MESSAGE("use DistanceConstraint") MC_SOLVER_DLLAPI CollisionsConstraint
 : public DistanceConstraint
 {
 public:

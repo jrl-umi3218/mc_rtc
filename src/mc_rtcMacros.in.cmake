@@ -408,11 +408,13 @@ macro(install_observer_robot_configuration OBSERVER_NAME CONFIG)
   )
 endmacro()
 
-# -- For backward compatibilty we keep mc_observers as an alias to mc_control
-add_library(mc_rtc::mc_observers INTERFACE IMPORTED)
-set_target_properties(
-  mc_rtc::mc_observers PROPERTIES INTERFACE_LINK_LIBRARIES mc_rtc::mc_control
-)
+# -- For backward compatibility we keep mc_observers as an alias to mc_control
+if(NOT TARGET mc_rtc::mc_observers)
+  add_library(mc_rtc::mc_observers INTERFACE IMPORTED)
+  set_target_properties(
+    mc_rtc::mc_observers PROPERTIES INTERFACE_LINK_LIBRARIES mc_rtc::mc_control
+  )
+endif()
 
 # -- States --
 # Default MC_RTC_HONOR_INSTALL_PREFIX to OFF, so that it points to states in mc_rtc's install prefix
@@ -520,8 +522,9 @@ mc_rtc_set_prefix(PLUGINS mc_plugins)
 
 macro(add_plugin plugin)
   cmake_parse_arguments(ADD_PLUGIN "AUTOLOAD" "" "" ${ARGN})
-  option(AUTOLOAD_${plugin}_PLUGIN "Automatically load ${plugin} plugin"
-         ${ADD_PLUGIN_AUTOLOAD}
+  jrl_option(
+    AUTOLOAD_${plugin}_PLUGIN "Automatically load ${plugin} plugin"
+    ${ADD_PLUGIN_AUTOLOAD}
   )
   add_library(${plugin} SHARED ${ADD_PLUGIN_UNPARSED_ARGUMENTS})
   set_target_properties(${plugin} PROPERTIES PREFIX "")
