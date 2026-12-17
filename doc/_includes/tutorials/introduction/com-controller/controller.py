@@ -15,7 +15,8 @@ class MyFirstController(mc_control.MCPythonController):
         self.comTask = mc_tasks.CoMTask(self.robots(), 0, 10.0, 1000.0)
         self.qpsolver.addTask(self.comTask)
         self.postureTask.stiffness(1)
-        self.jointIndex = self.robot().jointIndexByName("NECK_Y")
+        self.jointName = "NECK_Y"
+        self.jointIndex = self.robot().jointIndexByName(self.jointName)
         self.goingLeft = True
         self.comDown = True
         self.comZero = eigen.Vector3d.Zero()
@@ -39,9 +40,13 @@ class MyFirstController(mc_control.MCPythonController):
 
     def switch_target(self):
         if self.goingLeft:
-            self.postureTask.target({"NECK_Y": self.robot().qu[self.jointIndex]})
+            self.postureTask.target(
+                {self.jointName.encode("utf-8"): self.robot().qu[self.jointIndex]}
+            )
         else:
-            self.postureTask.target({"NECK_Y": self.robot().ql[self.jointIndex]})
+            self.postureTask.target(
+                {self.jointName.encode("utf-8"): self.robot().ql[self.jointIndex]}
+            )
         self.goingLeft = not self.goingLeft
 
     def switch_com_target(self):

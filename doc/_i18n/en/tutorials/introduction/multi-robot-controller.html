@@ -92,6 +92,7 @@
 
 {% include show_sources.html sources=page.p3_sources copy=false id="p3" %}
 
+
 {% include h3.html title="Play time" %}
 
 <p>At this point you can play around with some of the parameters and see the benefits of the multi-robot approach as you can change the following without changing anything else:</p>
@@ -104,6 +105,10 @@
 </ul>
 
 <p><em>Note: of course, you may end up with an unfeasible setup. For example, if you put the door 10 meters away from the robot it won't be able to reach the handle.</em></p>
+
+<p>Notice that if you run the controller like this the door will start opening right away without waiting for the robot to reach the handle. The issue occurs because <code>switch_phase()</code> is called before <code>MCController::run()</code>, so the task's error and speed values have not been updated yet and both initially return 0 so this condition is satisfied <code> if(phase == APPROACH && handTask->eval().norm() < 0.05 && handTask->speed().norm() < 1e-4)</code>. This causes the controller to incorrectly switch from the APPROACH phase to the HANDLE phase. This behavior is a consequence of the simple condition-based transition logic used in this controller. Since the transition conditions do not account for the initialization state of the tasks, they can be satisfied prematurely. A first-run flag provides a simple solution, but you are free to try alternative approaches, such as checking task initialization or using more robust state transition conditions. You can add the flag just like this:</p>
+
+{% include show_sources.html sources=page.playTime_sources copy=false id="playTime" %}
 
 {% include h3.html title="Introducing the FSM facilities" %}
 
