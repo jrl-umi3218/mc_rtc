@@ -5,7 +5,6 @@
 set(MC_RTC_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../include")
 
 set(VERSION_SCRIPT_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/version-script.lds")
-set(MC_RTC_ALL_TARGETS)
 
 if(UNIX AND NOT EMSCRIPTEN)
   include(CheckCXXCompilerFlag)
@@ -46,16 +45,11 @@ macro(install_mc_rtc_lib_common MC_LIB KWD)
     target_compile_definitions(${MC_LIB} ${KWD} MC_RTC_BUILD_STATIC)
   endif()
   add_library(mc_rtc::${MC_LIB} ALIAS ${MC_LIB})
-  list(APPEND MC_RTC_ALL_TARGETS ${MC_LIB})
-  set(MC_RTC_ALL_TARGETS
-      "${MC_RTC_ALL_TARGETS}"
-      PARENT_SCOPE
-  )
 endmacro()
 
 macro(install_mc_rtc_header_lib MC_LIB)
   install_mc_rtc_lib_common(${MC_LIB} INTERFACE)
-  jrl_add_export_component(NAME ${MC_LIB} TARGETS ${MC_LIB})
+  jrl_add_export_component(NAME ${MC_LIB} TARGETS ${MC_LIB} ${ARGN})
   # install(TARGETS ${MC_LIB} EXPORT "${TARGETS_EXPORT_NAME}")
 endmacro()
 
@@ -82,7 +76,7 @@ macro(install_mc_rtc_lib MC_LIB)
       ${MC_LIB} PUBLIC FILENAME "${MC_LIB}/deprecated.hh"
     )
   endif()
-  jrl_add_export_component(NAME ${MC_LIB} TARGETS ${MC_LIB})
+  jrl_add_export_component(NAME ${MC_LIB} TARGETS ${MC_LIB} ${ARGN})
 endmacro()
 
 configure_file(mc_rtc/loader.in.cpp "${CMAKE_CURRENT_BINARY_DIR}/mc_rtc/loader.cpp")
@@ -250,7 +244,7 @@ endif()
 if(NOT MC_RTC_BUILD_STATIC)
   target_link_libraries(mc_rtc_loader PUBLIC ${LTDL})
 endif()
-install_mc_rtc_lib(mc_rtc_loader)
+install_mc_rtc_lib(mc_rtc_loader DEPENDS mc_rtc_utils)
 
 add_library(mc_rbdyn SHARED)
 target_sources(
@@ -418,7 +412,7 @@ if(TARGET mc_rtc_3rd_party::ROS)
   target_link_libraries(mc_rbdyn PRIVATE mc_rtc_3rd_party::ROS)
 endif()
 
-install_mc_rtc_lib(mc_rbdyn)
+install_mc_rtc_lib(mc_rbdyn DEPENDS mc_rtc_loader mc_filter mc_rtc_utils)
 
 add_library(mc_rtc_gui SHARED)
 target_sources(
@@ -474,7 +468,7 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_rtc_gui PUBLIC mc_rbdyn)
-install_mc_rtc_lib(mc_rtc_gui)
+install_mc_rtc_lib(mc_rtc_gui DEPENDS mc_rbdyn)
 
 add_subdirectory(mc_robots)
 
@@ -531,7 +525,7 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_solver PUBLIC mc_rbdyn mc_rtc_gui)
-install_mc_rtc_lib(mc_solver)
+install_mc_rtc_lib(mc_solver DEPENDS mc_rbdyn mc_rtc_gui)
 
 add_library(mc_trajectory SHARED)
 target_sources(
@@ -555,7 +549,7 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_trajectory PUBLIC ndcurves::ndcurves mc_rtc::mc_rtc_gui)
-install_mc_rtc_lib(mc_trajectory)
+install_mc_rtc_lib(mc_trajectory DEPENDS mc_rtc_gui)
 
 add_library(mc_tasks SHARED)
 target_sources(
@@ -638,7 +632,15 @@ target_link_libraries(
          eigen-quadprog::eigen-quadprog
          state-observation::state-observation
 )
-install_mc_rtc_lib(mc_tasks)
+install_mc_rtc_lib(
+  mc_tasks
+  DEPENDS
+  mc_solver
+  mc_rbdyn
+  mc_trajectory
+  mc_filter
+  mc_rtc_utils
+)
 
 add_library(mc_planning SHARED)
 target_sources(mc_planning PRIVATE mc_planning/Pendulum.cpp)
@@ -647,7 +649,7 @@ jrl_target_headers(
   BASE_DIRS ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_planning PUBLIC mc_rbdyn)
-install_mc_rtc_lib(mc_planning)
+install_mc_rtc_lib(mc_planning DEPENDS mc_rbdyn)
 
 # header-only
 add_library(mc_filter INTERFACE)
@@ -665,7 +667,7 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_filter INTERFACE mc_rtc_utils)
-install_mc_rtc_header_lib(mc_filter)
+install_mc_rtc_header_lib(mc_filter DEPENDS mc_rtc_utils)
 
 add_library(mc_control SHARED)
 target_sources(
@@ -734,7 +736,15 @@ if(NOT MC_RTC_DISABLE_NETWORK)
 else()
   target_compile_definitions(mc_control PUBLIC MC_RTC_DISABLE_NETWORK)
 endif()
-install_mc_rtc_lib(mc_control)
+install_mc_rtc_lib(
+  mc_control
+  DEPENDS
+  mc_tasks
+  mc_solver
+  mc_rtc_loader
+  mc_rtc_utils
+  mc_rtc_gui
+)
 
 add_library(mc_observers ALIAS mc_control)
 add_library(mc_rtc::mc_observers ALIAS mc_control)
@@ -748,6 +758,6 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(mc_control_client PUBLIC mc_control)
-install_mc_rtc_lib(mc_control_client)
+install_mc_rtc_lib(mc_control_client DEPENDS mc_control)
 
 add_subdirectory(mc_control)

@@ -38,7 +38,6 @@ include(cmake/get-jrl-cmakemodules.cmake)
 jrl_configure_defaults()
 # XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
 # should probably remove them
-set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
 set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
 include(GNUInstallDirs)
@@ -64,6 +63,7 @@ project(
   HOMEPAGE_URL "https://jrl.cnrs.fr/mc_rtc"
   LANGUAGES C CXX
 )
+set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
 if(NOT DEFINED MC_RTC_INSTALL_PREFIX)
@@ -190,7 +190,26 @@ else()
   find_package(Qhull CONFIG REQUIRED PATHS "${QHULL_ROOT}" NO_DEFAULT_PATH)
 endif()
 
-jrl_find_package(Boost REQUIRED COMPONENTS filesystem timer ${BOOST_STACKTRACE})
+find_package(Boost REQUIRED COMPONENTS filesystem timer ${BOOST_STACKTRACE})
+set(boost_export_targets Boost::filesystem Boost::disable_autolinking
+                         Boost::${BOOST_STACKTRACE}
+)
+if(NOT Boost_USE_STATIC_LIBS)
+  list(APPEND boost_export_targets Boost::dynamic_linking)
+endif()
+jrl_export_dependency(
+  PACKAGE_NAME
+  Boost
+  FIND_PACKAGE_ARGS
+  Boost
+  COMPONENTS
+  filesystem
+  ${BOOST_STACKTRACE}
+  PACKAGE_TARGETS
+  ${boost_export_targets}
+  EXPECTED_TARGETS
+  ${boost_export_targets}
+)
 jrl_find_package(Tasks REQUIRED)
 jrl_find_package(mc_rtc_ros_compat REQUIRED)
 jrl_find_package(TVM REQUIRED)
@@ -207,10 +226,25 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/CMakeModules)
 if(NOT MC_RTC_BUILD_STATIC)
   # LTDL (defines target: mc_rtc_3rd_party::ltdl)
   add_subdirectory(3rd-party/ltdl)
+  if(NOT WIN32)
+    jrl_export_dependency(
+      PACKAGE_NAME
+      mc_rtc_3rd_party_ltdl
+      FIND_PACKAGE_ARGS
+      mc_rtc_3rd_party_ltdl
+      MODULE
+      PACKAGE_TARGETS
+      ${LTDL}
+      EXPECTED_TARGETS
+      ${LTDL}
+      MODULE_FILE
+      "${PROJECT_SOURCE_DIR}/CMakeModules/Findmc_rtc_3rd_party_ltdl.cmake"
+    )
+  endif()
 endif()
 
 # GEOS (defines/imports target: GEOS::geos)
-find_package(mc_rtc_3rd_party_geos REQUIRED)
+jrl_find_package(mc_rtc_3rd_party_geos MODULE REQUIRED EXPECTED_TARGETS GEOS::geos)
 
 if(NOT MC_RTC_DISABLE_NETWORK)
   # nanomsg (defines/imports target: nanomsg)
@@ -251,7 +285,10 @@ if(MC_RTC_USE_LIBNOTIFY
    AND NOT HOST_IS_WSL
    AND NOT WIN32
 )
-  find_package(mc_rtc_3rd_party_libnotify REQUIRED)
+  jrl_find_package(
+    mc_rtc_3rd_party_libnotify MODULE REQUIRED EXPECTED_TARGETS
+    PkgConfig::mc_rtc_3rd_party_libnotify
+  )
   message("-- Use libnotify for notifications")
 elseif(WIN32)
   message("-- Use WinToast for notifications")
@@ -434,20 +471,18 @@ configure_file(
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/src/mc_rtcMacros.cmake"
         DESTINATION "${CONFIG_INSTALL_DIR}"
 )
-set(PACKAGE_EXTRA_MACROS
-    "${PACKAGE_EXTRA_MACROS}
-set(MC_RTC_INSTALL_PREFIX \"${CMAKE_INSTALL_PREFIX}\")
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtcMacros.cmake\")"
-)
-
-if(NOT MC_RTC_BUILD_STATIC)
-  set(PACKAGE_EXTRA_MACROS
-      "${PACKAGE_EXTRA_MACROS}
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtc_fsm_states.cmake\")
-include(\"\${CMAKE_CURRENT_LIST_DIR}/mc_rtc_observers.cmake\")"
-  )
+set(MC_RTC_EXPORT_ROS_PLUGIN OFF)
+if(TARGET mc_rtc::mc_rtc_ros)
+  set(MC_RTC_EXPORT_ROS_PLUGIN ON)
 endif()
 
 jrl_copy_compile_commands_in_source_dir()
-jrl_export_package()
+configure_file(cmake/mc_rtcPluginExports.cmake.in mc_rtcPluginExports.cmake @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mc_rtcPluginExports.cmake"
+        DESTINATION "${CONFIG_INSTALL_DIR}"
+)
+jrl_export_package(
+  CMAKE_FILES_INSTALL_DIR "${CONFIG_INSTALL_DIR}" PACKAGE_CONFIG_EXTRA_CONTENT
+  [[include("${CMAKE_CURRENT_LIST_DIR}/mc_rtcPluginExports.cmake")]]
+)
 # jrl_print_dependencies_summary() jrl_print_options_summary()

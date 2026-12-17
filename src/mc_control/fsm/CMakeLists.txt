@@ -33,6 +33,6 @@ set_target_properties(
   mc_control_fsm PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_FSM_EXPORTS"
 )
 target_link_libraries(mc_control_fsm PUBLIC mc_control mc_planning)
-install_mc_rtc_lib(mc_control_fsm)
+install_mc_rtc_lib(mc_control_fsm DEPENDS mc_control mc_planning)
 
 add_subdirectory(states)

@@ -408,11 +408,13 @@ macro(install_observer_robot_configuration OBSERVER_NAME CONFIG)
   )
 endmacro()
 
-# -- For backward compatibilty we keep mc_observers as an alias to mc_control
-add_library(mc_rtc::mc_observers INTERFACE IMPORTED)
-set_target_properties(
-  mc_rtc::mc_observers PROPERTIES INTERFACE_LINK_LIBRARIES mc_rtc::mc_control
-)
+# -- For backward compatibility we keep mc_observers as an alias to mc_control
+if(NOT TARGET mc_rtc::mc_observers)
+  add_library(mc_rtc::mc_observers INTERFACE IMPORTED)
+  set_target_properties(
+    mc_rtc::mc_observers PROPERTIES INTERFACE_LINK_LIBRARIES mc_rtc::mc_control
+  )
+endif()
 
 # -- States --
 # Default MC_RTC_HONOR_INSTALL_PREFIX to OFF, so that it points to states in mc_rtc's install prefix
