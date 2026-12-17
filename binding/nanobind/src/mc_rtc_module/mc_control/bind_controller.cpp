@@ -201,7 +201,7 @@ void bind_python_state(nb::module_ & m)
                self->configure_ = [owner](const mc_rtc::Configuration & config)
                {
                  nb::gil_scoped_acquire gil;
-                 owner.attr("configure")(nb::cast(&config, nb::rv_policy::reference));
+                 owner.attr("configure")(nb::cast(config, nb::rv_policy::copy));
                };
              }
              if(nb::hasattr(owner, "start"))
