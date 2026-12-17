@@ -1,5 +1,5 @@
 message(STATUS "[${PROJECT_NAME}] Building Python bindings")
-jrl_find_python(3.8 REQUIRED COMPONENTS Interpreter Development.Module)
+jrl_find_python(3.8 REQUIRED COMPONENTS Interpreter Development.Module Development.Embed)
 jrl_find_package(nanoeigenpy CONFIG REQUIRED)
 jrl_python_compute_install_dir(MC_RTC_PYTHON_INSTALL_DIR)
 
@@ -122,7 +122,7 @@ set_target_properties(
              OUTPUT_NAME nanobind
              LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
              RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests/controllers/nanobind
-             BUILD_RPATH "$ORIGIN/../../../lib"
+             BUILD_RPATH "$ORIGIN/../../../lib;${CMAKE_INSTALL_FULL_LIBDIR}"
              SKIP_BUILD_RPATH FALSE
              BUILD_RPATH_USE_ORIGIN TRUE
              INSTALL_RPATH "$ORIGIN/.."
@@ -132,7 +132,7 @@ target_include_directories(
                               ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobind_controller PRIVATE nanobind-static Python::Module mc_rtc::mc_control
+  nanobind_controller PRIVATE nanobind-static Python::Python mc_rtc::mc_control
 )
 target_link_options(nanobind_controller PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
@@ -161,7 +161,8 @@ set_target_properties(
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
              RUNTIME_OUTPUT_DIRECTORY
              ${CMAKE_BINARY_DIR}/tests/controllers/nanobind_state
-             BUILD_RPATH "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm"
+             BUILD_RPATH
+             "$ORIGIN/../../../lib;$ORIGIN/../../../src/mc_control/fsm;${CMAKE_INSTALL_FULL_LIBDIR}"
              SKIP_BUILD_RPATH FALSE
              BUILD_RPATH_USE_ORIGIN TRUE
              # The installed state plugin lives below
@@ -175,7 +176,7 @@ target_include_directories(
                         ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobindState PRIVATE nanobind-static Python::Module mc_rtc::mc_control_fsm
+  nanobindState PRIVATE nanobind-static Python::Python mc_rtc::mc_control_fsm
 )
 target_link_options(nanobindState PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
@@ -198,7 +199,7 @@ set_target_properties(
   PROPERTIES SKIP_BUILD_RPATH FALSE
              # Nix enables CMAKE_SKIP_BUILD_RPATH. The extension is built in
              # lib/site-packages/mc_rtc, while the mc_rtc libraries are in lib.
-             BUILD_RPATH "$ORIGIN/../../"
+             BUILD_RPATH "$ORIGIN/../../;${CMAKE_INSTALL_FULL_LIBDIR}"
              INSTALL_RPATH "$ORIGIN/../../../"
 )
 jrl_target_set_default_compile_options(_mc_rtc PRIVATE)
