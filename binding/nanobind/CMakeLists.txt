@@ -50,8 +50,8 @@ add_sphinx_target(html)
 nanobind_add_module(
   # Name of the extension
   _mc_rtc
-  # Embed the regular nanobind runtime in the extension and plugins.
-  NB_STATIC
+  # The embedding plugins use the runtime initialized by importing this module.
+  NB_SHARED
   LTO
   # Main mc_rtc module
   src/mc_rtc_module/mc_rtc_module.cpp
@@ -103,6 +103,13 @@ nanobind_add_module(
 )
 
 jrl_check_python_module_name(_mc_rtc)
+set_target_properties(nanobind PROPERTIES OUTPUT_NAME mc_rtc_nanobind)
+jrl_target_set_output_directory(nanobind OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+install(
+  TARGETS nanobind
+  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
 target_link_libraries(
   _mc_rtc PRIVATE mc_rtc::mc_rtc_utils mc_rtc::mc_rbdyn mc_rtc::mc_tasks
                   mc_rtc::mc_solver mc_rtc::mc_control mc_rtc::mc_control_fsm
@@ -134,7 +141,7 @@ target_include_directories(
                               ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobind_controller PRIVATE nanobind-static Python::Python mc_rtc::mc_control
+  nanobind_controller PRIVATE nanobind Python::Python mc_rtc::mc_control
 )
 target_link_options(nanobind_controller PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
@@ -177,7 +184,7 @@ target_include_directories(
                         ${CMAKE_BINARY_DIR}/src/mc_control/fsm/generated/include
 )
 target_link_libraries(
-  nanobindState PRIVATE nanobind-static Python::Python mc_rtc::mc_control_fsm
+  nanobindState PRIVATE nanobind Python::Python mc_rtc::mc_control_fsm
 )
 target_link_options(nanobindState PRIVATE "LINKER:--disable-new-dtags")
 target_compile_definitions(
@@ -195,13 +202,16 @@ install(
 
 # nanobind_add_stub imports the extension from the build tree. Keep that import
 # independent from the ambient environment's LD_LIBRARY_PATH.
+file(RELATIVE_PATH MC_RTC_PYTHON_LIBDIR "${MC_RTC_PYTHON_INSTALL_PATH}/mc_rtc"
+     "${CMAKE_INSTALL_FULL_LIBDIR}"
+)
 set_target_properties(
   _mc_rtc
   PROPERTIES SKIP_BUILD_RPATH FALSE
              # Nix enables CMAKE_SKIP_BUILD_RPATH. The extension is built in
              # lib/site-packages/mc_rtc, while the mc_rtc libraries are in lib.
              BUILD_RPATH "$ORIGIN/../../;${CMAKE_INSTALL_FULL_LIBDIR}"
-             INSTALL_RPATH "$ORIGIN/../../../"
+             INSTALL_RPATH "$ORIGIN/${MC_RTC_PYTHON_LIBDIR}"
 )
 jrl_target_set_default_compile_options(_mc_rtc PRIVATE)
 jrl_target_set_output_directory(
@@ -242,6 +252,7 @@ endforeach()
 
 jrl_python_compile_all(DIRECTORY ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc VERBOSE)
 
+install(TARGETS _mc_rtc LIBRARY DESTINATION "${MC_RTC_PYTHON_INSTALL_DIR}/mc_rtc")
 install(
   DIRECTORY ${CMAKE_BINARY_DIR}/lib/site-packages/mc_rtc
   DESTINATION ${MC_RTC_PYTHON_INSTALL_DIR}
@@ -250,8 +261,6 @@ install(
   PATTERN "*.pyc"
   PATTERN "*.pyi"
   PATTERN "*.typed"
-  PATTERN "*.so"
-  PATTERN "*.pyd"
 )
 
 set(MC_RTC_SAMPLE_PYTHON_SOURCE_DIR

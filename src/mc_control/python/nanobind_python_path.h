@@ -9,19 +9,11 @@
 
 namespace nb = nanobind;
 
-namespace nanobind::detail
-{
-void nb_module_exec(const char * name, PyObject * module);
-}
-
 namespace mc_control::python
 {
 
 namespace detail
 {
-
-inline void initialize_domain()
-{ nanobind::detail::nb_module_exec(nullptr, nullptr); }
 
 inline std::string object_string(PyObject * object)
 {
@@ -92,5 +84,8 @@ inline nb::object import_module(const char * module_name, const char * install_p
     throw std::runtime_error("Unable to import Python module '" + std::string(module_name) + "'");
   }
 }
+
+inline void initialize_bindings(const char * install_path)
+{ import_module("mc_rtc._mc_rtc", install_path); }
 
 } // namespace mc_control::python

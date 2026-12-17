@@ -75,7 +75,7 @@ extern "C"
     {
       mc_rtc::python::Initialize();
       nb::gil_scoped_acquire gil;
-      mc_control::python::detail::initialize_domain();
+      mc_control::python::initialize_bindings(MC_RTC_PYTHON_INSTALL_DIR);
       auto [module_name, class_name] = split_name(controller_name);
       auto module = mc_control::python::import_module(module_name.c_str(), MC_RTC_PYTHON_INSTALL_DIR);
       auto cls = module.attr(class_name.c_str());
