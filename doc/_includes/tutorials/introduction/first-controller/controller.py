@@ -28,9 +28,13 @@ class MyFirstController(mc_control.MCPythonController):
 
     def switch_target(self):
         if self.goingLeft:
-            self.postureTask.target({self.jointName: self.robot().qu[self.jointIndex]})
+            self.postureTask.target(
+                {self.jointName.encode("utf-8"): self.robot().qu[self.jointIndex]}
+            )
         else:
-            self.postureTask.target({self.jointName: self.robot().ql[self.jointIndex]})
+            self.postureTask.target(
+                {self.jointName.encode("utf-8"): self.robot().ql[self.jointIndex]}
+            )
         self.goingLeft = not self.goingLeft
 
     @staticmethod

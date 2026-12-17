@@ -45,11 +45,11 @@
 
 {% include h3.html title="Shaking the head left and right" %}
 
-<p>We will start by adding two properties to our controller, one will hold the joint index for the head joint we are going to move, the other will tell us in which direction we are going.</p>
+<p>We will start by adding three properties to our controller, the first one will hold the name of the head joint we are going to move, in JVRC1 the head yaw joint is called <code>NECK_Y</code>, the other one will hold the index of this joint, and the last one will tell us in which direction we are going.</p>
 
 {% include show_sources.html sources=page.properties_sources copy=false id="properties" %}
 
-<p>To initialize the joint index, we need to ask the robot class. In JVRC1, the head yaw joint is called <code>NECK_Y</code>, hence the following code in our controller constructors:</p>
+<p>To initialize the joint index, we need to ask the robot class, hence the following code in our controller constructors:</p>
 
 {% include show_sources.html sources=page.init_jindex_sources copy=false id="init_jindex" %}
 

@@ -62,19 +62,22 @@ class MyFirstController(mc_control.MCPythonController):
             self.postureTask.reset()
             self.comTask.reset()
             # Target new handle position
-            self.doorPosture.target({"handle": [-1.0]})
+            self.doorPosture.target({"handle".encode("utf-8"): [-1.0]})
             # Switch phase
             self.phase = HANDLE
         elif self.phase == HANDLE and self.doorPosture.eval().norm() < 0.01:
             # Update door opening target
-            self.doorPosture.target({"door": [0.5]})
+            self.doorPosture.target({"door".encode("utf-8"): [0.5]})
             # Switch phase
             self.phase = OPEN
 
     @staticmethod
     def create(robot, dt):
         door = mc_rbdyn.get_robot_module(
-            "env", mc_rtc.MC_ENV_DESCRIPTION_PATH + "/../mc_int_obj_description", "door"
+            "env",
+            mc_rtc.MC_ENV_DESCRIPTION_PATH.decode("utf-8")
+            + "/../mc_int_obj_description",
+            "door",
         )
         ground = mc_rbdyn.get_robot_module(
             "env", mc_rtc.MC_ENV_DESCRIPTION_PATH, "ground"

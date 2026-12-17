@@ -15,3 +15,6 @@ auto task = mc_tasks::MetaTaskLoader::load(solver(), config("task"));
 // task that was retrieved from disk is compatible with the task you
 // requested
 auto task = mc_tasks::MetaTaskLoader::load<mc_tasks::EndEffectorTask>(solver(), config("task"));
+
+// Then you add it like any other task
+solver().addTask(task);

@@ -73,11 +73,11 @@ init_jindex_sources:
   - name: C++
     lang: cpp
     source: |
-      jointIndex = robot().jointIndexByName("NECK_Y");
+      jointIndex = robot().jointIndexByName(jointName);
   - name: Python
     lang: python
     source: |
-      self.jointIndex = self.robot().jointIndexByName("NECK_Y")
+      self.jointIndex = self.robot().jointIndexByName(self.jointName)
 switch_target_sources:
   - name: C++
     lang: cpp
@@ -86,11 +86,11 @@ switch_target_sources:
       {
         if(goingLeft)
         {
-          postureTask->target({{"NECK_Y", robot().qu()[jointIndex]}});
+          postureTask->target({{jointName, robot().qu()[jointIndex]}});
         }
         else
         {
-          postureTask->target({{"NECK_Y", robot().ql()[jointIndex]}});
+          postureTask->target({{jointName, robot().ql()[jointIndex]}});
         }
         goingLeft = !goingLeft;
       }
@@ -99,9 +99,9 @@ switch_target_sources:
     source: |
       def switch_target(self):
           if self.goingLeft:
-              self.postureTask.target({"NECK_Y": self.robot().qu[self.jointIndex]})
+              self.postureTask.target({self.jointName.encode("utf-8"): self.robot().qu[self.jointIndex]})
           else:
-              self.postureTask.target({"NECK_Y": self.robot().ql[self.jointIndex]})
+              self.postureTask.target({self.jointName.encode("utf-8"): self.robot().ql[self.jointIndex]})
           self.goingLeft = not self.goingLeft
 update_target_sources:
   - name: C++
