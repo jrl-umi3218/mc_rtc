@@ -1,9 +1,9 @@
 SpaceVecAlg:
-  url: https://github.com/jrl-umi3218/SpaceVecAlg
+  url: https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/index.html
 RBDyn:
-  url: https://github.com/jrl-umi3218/RBDyn
+  url: https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/index.html
 Tasks:
-  url: https://github.com/jrl-umi3218/Tasks
+  url: https://jrl-umi3218.github.io/Tasks/doxygen/HEAD/index.html
 SpaceVecAlg and RBDyn tutorials:
   url: https://github.com/jorisv/sva_rbdyn_tutorials
 SpaceVecAlg and RBDyn presentations:
@@ -35,7 +35,7 @@ mc_rtc_tutorials:
 mc_dingo:
   url: https://github.com/isri-aist/mc_dingo
 Eigen:
-  url: https://eigen.tuxfamily.org
+  url: https://eigen.tuxfamily.org/dox/
 mc_rtc-magnum:
   url: https://github.com/gergondet/mc_rtc-magnum
 mc-rtc-superbuild:

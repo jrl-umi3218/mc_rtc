@@ -4,6 +4,43 @@
 
 set(MC_RTC_JEKYLL_PLUGINS_PATH "${CMAKE_INSTALL_DOCDIR}/jekyll/plugins")
 
+if(MC_RTC_BUILD_DOCUMENTATION)
+  find_package(Doxygen REQUIRED)
+
+  set(MC_RTC_DOXYGEN_OUTPUT_DIRECTORY
+      "${CMAKE_CURRENT_BINARY_DIR}"
+      CACHE PATH "Doxygen output directory"
+  )
+  set(MC_RTC_DOXYGEN_HTML_OUTPUT
+      "doxygen-html"
+      CACHE STRING "Doxygen HTML output directory"
+  )
+  set(MC_RTC_DOXYGEN_GENERATE_TAGFILE
+      "${MC_RTC_DOXYGEN_OUTPUT_DIRECTORY}/${MC_RTC_DOXYGEN_HTML_OUTPUT}/mc_rtc.doxytag"
+      CACHE FILEPATH "mc_rtc Doxygen tagfile"
+  )
+  set(MC_RTC_DOXYGEN_TAGFILES
+      ""
+      CACHE STRING "Doxygen dependency tagfiles and link roots"
+  )
+  set(MC_RTC_DOXYGEN_PREDEFINED
+      "PTransformd=PTransform<double> MotionVecd=MotionVec<double> ForceVecd=ForceVec<double> ImpedanceVecd=ImpedanceVec<double> AdmittanceVecd=AdmittanceVec<double> RBInertiad=RBInertia<double> ABInertiad=ABInertia<double>"
+      CACHE STRING "Doxygen predefined symbols"
+  )
+
+  set(MC_RTC_DOXYGEN_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.extra.in")
+  set(MC_RTC_DOXYGEN_CONFIG "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile")
+  configure_file("${MC_RTC_DOXYGEN_TEMPLATE}" "${MC_RTC_DOXYGEN_CONFIG}" @ONLY)
+
+  add_custom_target(
+    mc_rtc-doxygen
+    COMMAND "${DOXYGEN_EXECUTABLE}" "${MC_RTC_DOXYGEN_CONFIG}"
+    BYPRODUCTS "${MC_RTC_DOXYGEN_GENERATE_TAGFILE}"
+    COMMENT "Generate mc_rtc Doxygen documentation"
+    VERBATIM
+  )
+endif()
+
 install(FILES _plugins/data_page_generator.rb DESTINATION ${MC_RTC_JEKYLL_PLUGINS_PATH})
 
 configure_file(_plugins/doxygen.in.rb "${CMAKE_CURRENT_BINARY_DIR}/_plugins/doxygen.rb")
