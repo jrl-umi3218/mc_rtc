@@ -1,3 +1,84 @@
+:root {
+  color-scheme: light;
+  --mc-bg: #f8f9fa;
+  --mc-surface: #ffffff;
+  --mc-surface-muted: #fafafa;
+  --mc-text: #212529;
+  --mc-muted: #64748b;
+  --mc-border: #dee2e6;
+  --mc-link: #0056b3;
+  --mc-navbar-bg: #f8f9fa;
+  --mc-code-bg: #eef3f8;
+}
+
+:root.dark-mode {
+  color-scheme: dark;
+  --mc-bg: #12161c;
+  --mc-surface: #1b222c;
+  --mc-surface-muted: #222b36;
+  --mc-text: #e5e7eb;
+  --mc-muted: #aab4c0;
+  --mc-border: #3a4654;
+  --mc-link: #8fc7ff;
+  --mc-navbar-bg: #1b222c;
+  --mc-code-bg: #202a35;
+}
+
+body {
+  background: var(--mc-bg);
+  color: var(--mc-text);
+}
+
+a, .nav-link, .navbar-brand {
+  color: var(--mc-link);
+}
+
+a:hover, .nav-link:hover, .navbar-brand:hover {
+  color: var(--mc-link);
+  filter: brightness(1.2);
+}
+
+.navbar-light {
+  background-color: var(--mc-navbar-bg) !important;
+}
+
+.navbar-light .navbar-nav .nav-link,
+.navbar-light .navbar-brand {
+  color: var(--mc-text);
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link.active {
+  color: var(--mc-link);
+}
+
+.theme-toggle {
+  min-width: 2.5rem;
+  padding: .25rem .75rem;
+  border: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.card, .list-group-item, .table, .form-control, .custom-select,
+.modal-content, .dropdown-menu {
+  color: var(--mc-text);
+  background-color: var(--mc-surface);
+  border-color: var(--mc-border);
+}
+
+.table thead th, .table td, .table th {
+  border-color: var(--mc-border);
+}
+
+.text-muted {
+  color: var(--mc-muted) !important;
+}
+
+footer hr {
+  border-color: var(--mc-border);
+}
+
 /* Highlighting CSS for code framents, using default theme from https://jwarby.github.io/jekyll-pygments-themes/ */
 .highlight .hll { background-color: #ffffcc }
 .highlight .c { color: #408080; font-style: italic } /* Comment */
@@ -65,10 +146,10 @@
 {
   margin: 1rem 0 !important;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--mc-border);
   border-left: 4px solid #496a8a;
   border-radius: 0.4rem;
-  background: #eef3f8;
+  background: var(--mc-code-bg);
   box-shadow: 0 0.2rem 0.55rem rgba(15, 23, 42, 0.12);
 }
 
@@ -78,7 +159,7 @@
   padding: 1rem 1.15rem;
   overflow-x: auto;
   background: transparent;
-  color: #1e293b;
+  color: var(--mc-text);
 }
 
 #tutorial-content figure.highlight code
@@ -92,10 +173,10 @@
   margin-block-start: 1rem !important;
   margin-block-end: 1rem !important;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--mc-border);
   border-left: 4px solid #496a8a;
   border-radius: 0.4rem;
-  background: #eef3f8;
+  background: var(--mc-code-bg);
   box-shadow: 0 0.2rem 0.55rem rgba(15, 23, 42, 0.12);
 }
 
@@ -110,7 +191,7 @@
   padding: 1rem 1.15rem;
   overflow-x: auto;
   background: transparent;
-  color: #1e293b;
+  color: var(--mc-text);
 }
 
 #tutorial-content div.highlighter-rouge code
@@ -139,8 +220,8 @@
   width: 1%;
   min-width: 2.5rem;
   padding-right: 1rem;
-  border-right: 1px solid #cbd5e1;
-  color: #64748b;
+  border-right: 1px solid var(--mc-border);
+  color: var(--mc-muted);
   text-align: right;
   white-space: nowrap;
   user-select: none;
@@ -167,10 +248,10 @@
   max-width: 100%;
   margin: 0.35rem 0 !important;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--mc-border);
   border-left: 2px solid #7893ad;
   border-radius: 0.25rem;
-  background: #f1f5f9;
+  background: var(--mc-surface-muted);
   box-shadow: none;
   vertical-align: middle;
 }
@@ -185,11 +266,6 @@
 {
   font-size: 0.8rem;
   line-height: 1.35;
-}
-
-body
-{
-  background: #f8f9fa;
 }
 
 .showcase
@@ -286,7 +362,7 @@ body
 .sub-object-property
 {
   margin-bottom: 10px;
-  background-color: #fafafa;
+  background-color: var(--mc-surface-muted);
 }
 
 

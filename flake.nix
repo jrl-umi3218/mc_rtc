@@ -122,6 +122,17 @@
                     <script type="text/javascript" src="$relpath^doxygen-awesome-darkmode-toggle.js"></script>
                     <script type="text/javascript">
                     DoxygenAwesomeDarkModeToggle.init()
+                    window.addEventListener("message", function(event) {
+                      if (event.data && event.data.type === "mc_rtc-theme") {
+                        DoxygenAwesomeDarkModeToggle.enableDarkMode(event.data.dark)
+                      }
+                    })
+                    new MutationObserver(function() {
+                      window.parent.postMessage({
+                        type: "mc_rtc-theme",
+                        dark: document.documentElement.classList.contains("dark-mode")
+                      }, "*")
+                    }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
                     </script>
                     """
                     path.write_text(text.replace("</head>", scripts + "</head>", 1))
@@ -449,6 +460,17 @@
                   <script type="text/javascript" src="$relpath^doxygen-awesome-darkmode-toggle.js"></script>
                   <script type="text/javascript">
                   DoxygenAwesomeDarkModeToggle.init()
+                  window.addEventListener("message", function(event) {
+                  if (event.data && event.data.type === "mc_rtc-theme") {
+                    DoxygenAwesomeDarkModeToggle.enableDarkMode(event.data.dark)
+                  }
+                  })
+                  new MutationObserver(function() {
+                  window.parent.postMessage({
+                    type: "mc_rtc-theme",
+                    dark: document.documentElement.classList.contains("dark-mode")
+                  }, "*")
+                  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
                   </script>
                   """
                   path.write_text(text.replace("</head>", scripts + "</head>", 1))
