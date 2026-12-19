@@ -75,11 +75,13 @@
       return dark;
     }
 
-    function notifyDoxygen() {
-      const iframe = document.getElementById('doxygen');
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
-      }
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
     }
 
     function setThemePreference(dark) {
@@ -99,7 +101,7 @@
     function toggleTheme() {
       setThemePreference(!darkModeEnabled());
       applyTheme();
-      notifyDoxygen();
+      notifyEmbeddedDocumentation();
     }
 
     function initializeTheme() {
@@ -111,26 +113,32 @@
       const media = window.matchMedia('(prefers-color-scheme: dark)');
       media.addEventListener('change', function() {
         applyTheme();
-        notifyDoxygen();
+        notifyEmbeddedDocumentation();
       });
       window.addEventListener('storage', function(event) {
         if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
           applyTheme();
-          notifyDoxygen();
+          notifyEmbeddedDocumentation();
         }
       });
       window.addEventListener('message', function(event) {
-        const iframe = document.getElementById('doxygen');
-        if (event.data && event.data.type === iframeThemeMessage &&
-            iframe && event.source === iframe.contentWindow) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
           setThemePreference(Boolean(event.data.dark));
           applyTheme();
         }
       });
-      const iframe = document.getElementById('doxygen');
-      if (iframe) {
-        iframe.addEventListener('load', notifyDoxygen);
-      }
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', initializeTheme);

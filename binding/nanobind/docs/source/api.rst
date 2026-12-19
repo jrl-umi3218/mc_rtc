@@ -1,27 +1,16 @@
 API Reference
 =============
 
-.. automodule:: mc_rtc
-   :members:
-   :undoc-members:
-   :show-inheritance:
+The Python bindings are organized by their nanobind submodules:
 
-.. automodule:: mc_rtc.mc_rbdyn
-   :members:
-   :undoc-members:
-   :show-inheritance:
+.. toctree::
+   :maxdepth: 2
 
-.. automodule:: mc_rtc.mc_tasks
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. automodule:: mc_rtc.mc_control
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. automodule:: mc_rtc.mc_solver
-   :members:
-   :undoc-members:
-   :show-inheritance:
+   api-core
+   api-mc_rtc
+   api-gui
+   api-mc_rbdyn
+   api-mc_control
+   api-mc_control-fsm
+   api-mc_tasks
+   api-mc_solver

@@ -42,13 +42,15 @@ nav:
   interfaces: Interfaces
   robots: Robots
   tutorials: Tutorials
-  doxygen: API documentation
+  doxygen: C++ API Documentation
+  python: Python API Documentation
   json: JSON/YAML documentation
   demo: Online demonstration
 titles:
   tutorials: Tutorials
   credits: Credits
   doxygen: Doxygen
+  python: Python API Documentation
   index: Overview
   interfaces: Interfaces
   robots: Robots

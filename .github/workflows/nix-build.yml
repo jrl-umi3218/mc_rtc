@@ -90,7 +90,7 @@ jobs:
       - run: nix build -L ${{ steps.flags.outputs.args }}
       - name: Build documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
-        run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online --out-link result-doc
+        run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online-python --out-link result-doc
       - name: Publish documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
         uses: peaceiris/actions-gh-pages@v4

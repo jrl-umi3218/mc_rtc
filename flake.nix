@@ -57,9 +57,24 @@
               gemdir = ./doc;
             };
             mkDocSite =
-              { online }:
+              {
+                online,
+                withPython ? false,
+              }:
+              let
+                pythonDocEnv = pkgs.python3.withPackages (ps: [
+                  ps.sphinx
+                  ps.furo
+                ]);
+              in
               pkgs.stdenv.mkDerivation {
-                pname = if online then "mc-rtc-doc-ci" else "mc-rtc-doc";
+                pname =
+                  if withPython then
+                    (if online then "mc-rtc-doc-online-python" else "mc-rtc-doc-python")
+                  else if online then
+                    "mc-rtc-doc-ci"
+                  else
+                    "mc-rtc-doc";
                 version = "2.17.1";
                 src = lib.cleanSourceWith {
                   src = ./.;
@@ -72,6 +87,10 @@
                   pkgs.doxygen-awesome-css
                   pkgs.python3
                   jekyllEnv
+                ]
+                ++ pkgs.lib.optionals withPython [
+                  pythonDocEnv
+                  pkgs.mc-rtc
                 ];
                 # This is intentionally a documentation-only derivation:
                 # installPhase invokes CMake in script mode to configure the
@@ -104,8 +123,17 @@
                     doxygen="$TMPDIR/mc_rtc-doxygen"
                     doxygenTheme="$TMPDIR/doxygen-awesome-css"
                     dependencies="$TMPDIR/mc_rtc-dependencies"
+                    pythonDoc="$TMPDIR/mc_rtc-python-doc"
                     site="$out/share/doc/mc_rtc/site"
                     mkdir -p "$source/_plugins" "$doxygen" "$dependencies" "$site"
+                    ${pkgs.lib.optionalString withPython ''
+                      mkdir -p "$pythonDoc"
+                      export MC_RTC_PYTHON_SITE_PACKAGES="${pkgs.mc-rtc}/${pkgs.python3.sitePackages}"
+                      ${pythonDocEnv}/bin/sphinx-build \
+                        -b html \
+                        "$src/binding/nanobind/docs/source" \
+                        "$pythonDoc"
+                    ''}
                     mkdir -p "$doxygenTheme"
                     cp -r "${pkgs.doxygen-awesome-css}/share/doxygen-awesome-css/." "$doxygenTheme/"
                     doxygenHeader="$TMPDIR/doxygen-header.html"
@@ -312,9 +340,18 @@
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true
+                    ${pkgs.lib.optionalString withPython ''
+                      cat > "$TMPDIR/python-api-config.yml" <<'EOF'
+                      python_api: true
+                      EOF
+                    ''}
                     ${jekyllEnv}/bin/jekyll build \
                       --source "$source" \
-                      --destination "$site"
+                      --destination "$site" ${pkgs.lib.optionalString withPython ''--config "$source/_config.yml,$TMPDIR/python-api-config.yml"''}
+                    ${pkgs.lib.optionalString withPython ''
+                      mkdir -p "$site/python-api"
+                      cp -r "$pythonDoc/." "$site/python-api/"
+                    ''}
                     mkdir -p "$site/dependencies"
                     cp -r "$dependencies/." "$site/dependencies/"
                     mkdir -p "$site/doxygen/HEAD"
@@ -325,6 +362,14 @@
           {
             packages.mc-rtc-doc = mkDocSite { online = false; };
             packages.mc-rtc-doc-online = mkDocSite { online = true; };
+            packages.mc-rtc-doc-python = mkDocSite {
+              online = false;
+              withPython = true;
+            };
+            packages.mc-rtc-doc-online-python = mkDocSite {
+              online = true;
+              withPython = true;
+            };
           };
         mc-rtc-superbuild =
           { ... }:
