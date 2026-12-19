@@ -27,6 +27,18 @@ if(MC_RTC_BUILD_DOCUMENTATION)
       "PTransformd=PTransform<double> MotionVecd=MotionVec<double> ForceVecd=ForceVec<double> ImpedanceVecd=ImpedanceVec<double> AdmittanceVecd=AdmittanceVec<double> RBInertiad=RBInertia<double> ABInertiad=ABInertia<double>"
       CACHE STRING "Doxygen predefined symbols"
   )
+  set(MC_RTC_DOXYGEN_EXTRA_STYLESHEET
+      ""
+      CACHE STRING "Additional Doxygen stylesheets"
+  )
+  set(MC_RTC_DOXYGEN_EXTRA_FILES
+      ""
+      CACHE STRING "Additional Doxygen HTML files"
+  )
+  set(MC_RTC_DOXYGEN_HTML_HEADER
+      ""
+      CACHE FILEPATH "Custom Doxygen HTML header template"
+  )
 
   set(MC_RTC_DOXYGEN_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.extra.in")
   set(MC_RTC_DOXYGEN_CONFIG "${CMAKE_CURRENT_BINARY_DIR}/Doxyfile")
