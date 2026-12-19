@@ -23,9 +23,6 @@
     sch-core.url = "github:jrl-umi3218/sch-core";
     sch-core.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
 
-    sch-core-python.url = "github:jrl-umi3218/sch-core-python";
-    sch-core-python.flake = false;
-
     mesh-sampling.url = "github:jrl-umi3218/mesh_sampling";
     mesh-sampling.inputs.mc-rtc-nix.follows = "mc-rtc-nix";
 
@@ -598,9 +595,6 @@
             overrideAttrs.sch-core = { drv-prev, ... }: {
               src = inputs.sch-core;
               cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [ (lib.cmakeBool "BUILD_TESTING" false) ];
-            };
-            overrideAttrs.sch-core-python = {
-              src = inputs.sch-core-python;
             };
             extends = lib.foldl' (acc: std: acc // { "cpp${std}" = mkCppOverlay std; }) { } cppStandards;
           };

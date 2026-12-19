@@ -30,6 +30,21 @@
         "type": "github"
       }
     },
+    "ccache-trigger_3": {
+      "locked": {
+        "lastModified": 1657739253,
+        "narHash": "sha256-L9eyTL7njtPBUYmZRYFKCzQFDgua9U9oE7UwCzjZfl8=",
+        "owner": "boolean-option",
+        "repo": "true",
+        "rev": "6ecb49143ca31b140a5273f1575746ba93c3f698",
+        "type": "github"
+      },
+      "original": {
+        "owner": "boolean-option",
+        "repo": "true",
+        "type": "github"
+      }
+    },
     "eigen-qld": {
       "inputs": {
         "ccache-trigger": "ccache-trigger",
@@ -489,11 +504,11 @@
         "spacevecalg": "spacevecalg"
       },
       "locked": {
-        "lastModified": 1797537207,
-        "narHash": "sha256-bk9fwWSrhtISjmaZZ8kB8J3tNQL8xJckxKk70wKKbZI=",
+        "lastModified": 1797590604,
+        "narHash": "sha256-mC/rh56HJYf5JghRouLLSlEvv59v1xVusiARA8ya06w=",
         "owner": "jrl-umi3218",
         "repo": "RBDyn",
-        "rev": "2e0bdc7b7a54f31e8adbcd7061a6ae4eadde4d25",
+        "rev": "1f06162dcea17a538c176a563bf0c5245d9f9aa3",
         "type": "github"
       },
       "original": {
@@ -523,7 +538,6 @@
         "mesh-sampling": "mesh-sampling",
         "rbdyn": "rbdyn",
         "sch-core": "sch-core",
-        "sch-core-python": "sch-core-python",
         "spacevecalg": "spacevecalg_2",
         "systems": [
           "mc-rtc-nix",
@@ -555,14 +569,15 @@
       "inputs": {
         "mc-rtc-nix": [
           "mc-rtc-nix"
-        ]
+        ],
+        "sch-shared-tests": "sch-shared-tests"
       },
       "locked": {
-        "lastModified": 1796650518,
-        "narHash": "sha256-DKL16fU/EyadGjb1B7Z0P2/4zXp7GKXhjQmYDmm0J5g=",
+        "lastModified": 1797536964,
+        "narHash": "sha256-vMINTwgeHG1FfNoAyZZeGTQpZ7QYGclgy0CbLnn0q5g=",
         "owner": "jrl-umi3218",
         "repo": "sch-core",
-        "rev": "af785a3ea29a061d9a390e5db36ec0d72399a306",
+        "rev": "a1ed9453c8cf20d8d51f5e8bd9226d9ed4e2b020",
         "type": "github"
       },
       "original": {
@@ -571,19 +586,37 @@
         "type": "github"
       }
     },
-    "sch-core-python": {
-      "flake": false,
+    "sch-shared-tests": {
+      "inputs": {
+        "ccache-trigger": "ccache-trigger_3",
+        "flake-parts": [
+          "sch-core",
+          "sch-shared-tests",
+          "mc-rtc-nix",
+          "flake-parts"
+        ],
+        "mc-rtc-nix": [
+          "sch-core",
+          "mc-rtc-nix"
+        ],
+        "systems": [
+          "sch-core",
+          "sch-shared-tests",
+          "mc-rtc-nix",
+          "systems"
+        ]
+      },
       "locked": {
-        "lastModified": 1796643042,
-        "narHash": "sha256-UzCltS/NvX9zZAfA0NWe9OL9MS4OIYDvlPUYu2GBVIk=",
+        "lastModified": 1797000474,
+        "narHash": "sha256-IlgTih1Wdi4I5Rk9YNWsVSyIEbpfLOE5O9i1KRSb88c=",
         "owner": "jrl-umi3218",
-        "repo": "sch-core-python",
-        "rev": "e46468f5817cfcf7a3492a80c97ce5d9eb0d0785",
+        "repo": "sch-shared-tests",
+        "rev": "9ecb03e9a906cf5e9d233ef4f77464253762504b",
         "type": "github"
       },
       "original": {
         "owner": "jrl-umi3218",
-        "repo": "sch-core-python",
+        "repo": "sch-shared-tests",
         "type": "github"
       }
     },
