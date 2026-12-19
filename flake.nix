@@ -119,12 +119,23 @@
                     path = Path(sys.argv[1])
                     text = path.read_text()
                     scripts = """
-                    <script type="text/javascript" src="$relpath^doxygen-awesome-darkmode-toggle.js"></script>
+                    <style>
+                    doxygen-awesome-dark-mode-toggle {
+                      display: none !important;
+                    }
+                    </style>
                     <script type="text/javascript">
-                    DoxygenAwesomeDarkModeToggle.init()
+                    function setDoxygenTheme(dark) {
+                      document.documentElement.classList.toggle("dark-mode", dark)
+                      document.documentElement.classList.toggle("light-mode", !dark)
+                    }
+                    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+                    const storedLight = localStorage.getItem("prefers-light-mode-in-dark-mode")
+                    const storedDark = localStorage.getItem("prefers-dark-mode-in-light-mode")
+                    setDoxygenTheme((systemDark && !storedLight) || (!systemDark && storedDark))
                     window.addEventListener("message", function(event) {
                       if (event.data && event.data.type === "mc_rtc-theme") {
-                        DoxygenAwesomeDarkModeToggle.enableDarkMode(event.data.dark)
+                        setDoxygenTheme(Boolean(event.data.dark))
                       }
                     })
                     new MutationObserver(function() {
@@ -292,8 +303,8 @@
                       -DMC_RTC_DOXYGEN_HTML_OUTPUT=doxygen-html \
                       -DMC_RTC_DOXYGEN_GENERATE_TAGFILE="$doxygen/doxygen-html/mc_rtc.doxytag" \
                       -DMC_RTC_DOXYGEN_HTML_HEADER="$doxygenHeader" \
-                      -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="$doxygenTheme/doxygen-awesome.css $doxygenTheme/doxygen-awesome-sidebar-only.css $doxygenTheme/doxygen-awesome-sidebar-only-darkmode-toggle.css" \
-                      -DMC_RTC_DOXYGEN_EXTRA_FILES="$doxygenTheme/doxygen-awesome-darkmode-toggle.js $doxygenTheme/doxygen-awesome-fragment-copy-button.js $doxygenTheme/doxygen-awesome-paragraph-link.js $doxygenTheme/doxygen-awesome-interactive-toc.js $doxygenTheme/doxygen-awesome-tabs.js" \
+                      -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="$doxygenTheme/doxygen-awesome.css $doxygenTheme/doxygen-awesome-sidebar-only.css" \
+                      -DMC_RTC_DOXYGEN_EXTRA_FILES="$doxygenTheme/doxygen-awesome-fragment-copy-button.js $doxygenTheme/doxygen-awesome-paragraph-link.js $doxygenTheme/doxygen-awesome-interactive-toc.js $doxygenTheme/doxygen-awesome-tabs.js" \
                       -DMC_RTC_DOXYGEN_TAGFILES="$sva_tagfile=${dependencyUrls.sva} $rbdyn_tagfile=${dependencyUrls.rbdyn} $tasks_tagfile=${dependencyUrls.tasks} $eigen_tagfile=${dependencyUrls.eigen}" \
                       -DMC_RTC_DOXYGEN_PREDEFINED="PTransformd=PTransform<double> MotionVecd=MotionVec<double> ForceVecd=ForceVec<double> ImpedanceVecd=ImpedanceVec<double> AdmittanceVecd=AdmittanceVec<double> RBInertiad=RBInertia<double> ABInertiad=ABInertia<double>" \
                       -P "$src/doc/GenerateDoxygen.cmake"
@@ -457,12 +468,23 @@
                   path = Path(sys.argv[1])
                   text = path.read_text()
                   scripts = """
-                  <script type="text/javascript" src="$relpath^doxygen-awesome-darkmode-toggle.js"></script>
+                  <style>
+                  doxygen-awesome-dark-mode-toggle {
+                    display: none !important;
+                  }
+                  </style>
                   <script type="text/javascript">
-                  DoxygenAwesomeDarkModeToggle.init()
+                  function setDoxygenTheme(dark) {
+                    document.documentElement.classList.toggle("dark-mode", dark)
+                    document.documentElement.classList.toggle("light-mode", !dark)
+                  }
+                  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+                  const storedLight = localStorage.getItem("prefers-light-mode-in-dark-mode")
+                  const storedDark = localStorage.getItem("prefers-dark-mode-in-light-mode")
+                  setDoxygenTheme((systemDark && !storedLight) || (!systemDark && storedDark))
                   window.addEventListener("message", function(event) {
                   if (event.data && event.data.type === "mc_rtc-theme") {
-                    DoxygenAwesomeDarkModeToggle.enableDarkMode(event.data.dark)
+                    setDoxygenTheme(Boolean(event.data.dark))
                   }
                   })
                   new MutationObserver(function() {
@@ -484,8 +506,8 @@
                     -DMC_RTC_DOXYGEN_HTML_OUTPUT=doxygen-html \
                     -DMC_RTC_DOXYGEN_GENERATE_TAGFILE="$PWD/doc/doxygen-html/mc_rtc.doxytag" \
                     -DMC_RTC_DOXYGEN_HTML_HEADER="$doxygenHeader" \
-                    -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome.css ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-sidebar-only.css ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-sidebar-only-darkmode-toggle.css" \
-                    -DMC_RTC_DOXYGEN_EXTRA_FILES="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-darkmode-toggle.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-paragraph-link.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-interactive-toc.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-tabs.js" \
+                    -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome.css ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-sidebar-only.css" \
+                    -DMC_RTC_DOXYGEN_EXTRA_FILES="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-paragraph-link.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-interactive-toc.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-tabs.js" \
                     -P "$src/doc/GenerateDoxygen.cmake"
                 '';
                 postInstall = ''

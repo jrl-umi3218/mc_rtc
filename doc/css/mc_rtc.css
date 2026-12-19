@@ -24,8 +24,56 @@
   --mc-code-bg: #202a35;
 }
 
+html[data-theme="dark"],
+html.dark-mode {
+  background-color: var(--mc-bg);
+}
+
 body {
   background: var(--mc-bg);
+  color: var(--mc-text);
+}
+
+html.dark-mode .bg-light,
+html[data-theme="dark"] .bg-light,
+html.dark-mode .bg-white,
+html[data-theme="dark"] .bg-white,
+html.dark-mode .jumbotron,
+html[data-theme="dark"] .jumbotron {
+  background-color: var(--mc-surface) !important;
+  color: var(--mc-text);
+}
+
+html.dark-mode .card-header,
+html.dark-mode .card-footer,
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer {
+  background-color: var(--mc-surface-muted);
+  color: var(--mc-text);
+  border-color: var(--mc-border);
+}
+
+html.dark-mode .table-striped tbody tr:nth-of-type(odd),
+html[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) {
+  background-color: var(--mc-surface-muted);
+}
+
+html.dark-mode .table-hover tbody tr:hover,
+html[data-theme="dark"] .table-hover tbody tr:hover {
+  background-color: var(--mc-code-bg);
+}
+
+html.dark-mode .btn-light,
+html[data-theme="dark"] .btn-light,
+html.dark-mode .btn-secondary,
+html[data-theme="dark"] .btn-secondary {
+  color: var(--mc-text);
+  background-color: var(--mc-surface-muted);
+  border-color: var(--mc-border);
+}
+
+html.dark-mode pre,
+html[data-theme="dark"] pre {
   color: var(--mc-text);
 }
 
@@ -270,15 +318,27 @@ footer hr {
 
 .showcase
 {
-  background: #777777;
+  background: #343a40;
   padding-top: 25px;
   margin-bottom: 25px;
+}
+
+.dark-mode .showcase,
+[data-theme="dark"] .showcase
+{
+  background: #0b1118;
 }
 
 .showcase h2
 {
   color: white;
   text-align: center;
+}
+
+.dark-mode .theme-icon,
+[data-theme="dark"] .theme-icon
+{
+  filter: invert(1) brightness(1.8);
 }
 
 .carousel-caption {

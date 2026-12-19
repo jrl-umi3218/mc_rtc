@@ -19,6 +19,7 @@
     const enabled = (dark && !lightOverride) || (!dark && darkOverride);
     document.documentElement.classList.toggle('dark-mode', enabled);
     document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
   })();
 </script>
 
@@ -65,6 +66,7 @@
       const dark = darkModeEnabled();
       document.documentElement.classList.toggle('dark-mode', dark);
       document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       const toggle = document.getElementById('theme-toggle');
       if (toggle) {
         toggle.setAttribute('aria-pressed', String(dark));
