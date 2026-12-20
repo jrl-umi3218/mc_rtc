@@ -8,3 +8,4 @@ gem 'jekyll-toc'
 gem 'neatjson'
 gem 'jekyll-multiple-languages-plugin'
 gem "ffi", "< 1.17.0"
+gem "mini_portile2", "~> 2.8.2"

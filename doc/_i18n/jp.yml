@@ -42,13 +42,15 @@ nav:
   interfaces: インタフェース
   robots: ロボット
   tutorials: チュートリアル
-  doxygen: API ドキュメンテーション
+  doxygen: C++ API ドキュメンテーション
+  python: Python API ドキュメンテーション
   json: JSON/YAML ドキュメンテーション
   demo: オンラインデモ
 titles:
   tutorials: チュートリアル
   credits: クレジット
   doxygen: Doxygen
+  python: Python API ドキュメンテーション
   index: 概要
   interfaces: インターフェイス
   robots: ロボット

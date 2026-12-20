@@ -6,6 +6,7 @@
   <div class="collapse navbar-collapse" id="navbarText">
     <div class="navbar-nav mr-auto">
       {% for itm in site.data.nav %}
+      {% if itm != "python" or site.python_api %}
         {% capture page_name %}{{itm}}.html{% endcapture %}
         {% if page.name == page_name or itm == include.active %}
           {% assign active = "active" %}
@@ -13,6 +14,7 @@
           {% assign active = "" %}
         {% endif %}
         <a class="nav-item nav-link {{active}}" href="{{site.baseurl}}/{{itm}}.html">{% t nav.{{itm}} %}</a>
+      {% endif %}
       {% endfor %}
       <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">{% t nav.demo %}</a>
     </div>
@@ -36,6 +38,10 @@
         &nbsp;|&nbsp;
       {% endif %}
     {% endfor %}
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
     <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_">{% octicon mark-github height:25 width:25 %}</a>
   </div>
 </header>

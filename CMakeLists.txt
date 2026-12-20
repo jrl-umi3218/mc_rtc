@@ -36,6 +36,7 @@ find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
 
 include(cmake/get-jrl-cmakemodules.cmake)
 jrl_configure_defaults()
+jrl_option(MC_RTC_BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
 # XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
 # should probably remove them
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")

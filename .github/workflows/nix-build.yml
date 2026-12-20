@@ -9,6 +9,9 @@ on:
     secrets:
       CACHIX_AUTH_TOKEN:
         required: false
+
+permissions:
+  contents: write
 jobs:
   changes:
     runs-on: ubuntu-latest
@@ -85,6 +88,15 @@ jobs:
           sudo ls -ld /var/cache/ccache
       - run: nix flake check -L ${{ steps.flags.outputs.args }}
       - run: nix build -L ${{ steps.flags.outputs.args }}
+      - name: Build documentation website
+        if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
+        run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online-python --out-link result-doc
+      - name: Publish documentation website
+        if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./result-doc/share/doc/mc_rtc/site
       - name: Export closure to a NAR archive
         if: ${{ env.CACHIX_AUTH_TOKEN == '' }}
         run: |

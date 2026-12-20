@@ -2,6 +2,21 @@
   "nodes": {
     "ccache-trigger": {
       "locked": {
+        "lastModified": 1657739253,
+        "narHash": "sha256-L9eyTL7njtPBUYmZRYFKCzQFDgua9U9oE7UwCzjZfl8=",
+        "owner": "boolean-option",
+        "repo": "true",
+        "rev": "6ecb49143ca31b140a5273f1575746ba93c3f698",
+        "type": "github"
+      },
+      "original": {
+        "owner": "boolean-option",
+        "repo": "true",
+        "type": "github"
+      }
+    },
+    "ccache-trigger_2": {
+      "locked": {
         "lastModified": 1657739266,
         "narHash": "sha256-vLy8GQr0noEcoA+jX24FgUVBA/poV36zDWAUChN3hIY=",
         "owner": "boolean-option",
@@ -12,6 +27,72 @@
       "original": {
         "owner": "boolean-option",
         "repo": "false",
+        "type": "github"
+      }
+    },
+    "ccache-trigger_3": {
+      "locked": {
+        "lastModified": 1657739253,
+        "narHash": "sha256-L9eyTL7njtPBUYmZRYFKCzQFDgua9U9oE7UwCzjZfl8=",
+        "owner": "boolean-option",
+        "repo": "true",
+        "rev": "6ecb49143ca31b140a5273f1575746ba93c3f698",
+        "type": "github"
+      },
+      "original": {
+        "owner": "boolean-option",
+        "repo": "true",
+        "type": "github"
+      }
+    },
+    "eigen-qld": {
+      "inputs": {
+        "ccache-trigger": "ccache-trigger",
+        "flake-parts": [
+          "eigen-qld",
+          "mc-rtc-nix",
+          "flake-parts"
+        ],
+        "mc-rtc-nix": [
+          "mc-rtc-nix"
+        ],
+        "systems": [
+          "eigen-qld",
+          "mc-rtc-nix",
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797533284,
+        "narHash": "sha256-X0CB91dEbxUf0Rv8TLUF9be4YkvlYhaQ+kejb1hEFLs=",
+        "owner": "jrl-umi3218",
+        "repo": "eigen-qld",
+        "rev": "6df7a630eafb3044125f598a98f4a08bd855ac3e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jrl-umi3218",
+        "repo": "eigen-qld",
+        "type": "github"
+      }
+    },
+    "eigen-quadprog": {
+      "inputs": {
+        "mc-rtc-nix": [
+          "mc-rtc-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797411686,
+        "narHash": "sha256-kORvqRh8EQtL6xGFRPso4qD59jOVakBgTEOrA8FwuWo=",
+        "owner": "jrl-umi3218",
+        "repo": "eigen-quadprog",
+        "rev": "24bfa1509b23127529d5062267add8f2d7b9d972",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jrl-umi3218",
+        "repo": "eigen-quadprog",
         "type": "github"
       }
     },
@@ -221,6 +302,28 @@
         ]
       },
       "locked": {
+        "lastModified": 1797503599,
+        "narHash": "sha256-SPM2CqzoT1SpW2wqXz5/jSxziWsXqL1AQcKPvRpaVKQ=",
+        "owner": "arntanguy",
+        "repo": "jrl-cmakemodules",
+        "rev": "0deaae19915c1c6416cd1087050b0c32f4083273",
+        "type": "github"
+      },
+      "original": {
+        "owner": "arntanguy",
+        "ref": "dependent-components",
+        "repo": "jrl-cmakemodules",
+        "type": "github"
+      }
+    },
+    "jrl-cmakemodulesv2_2": {
+      "inputs": {
+        "gepetto": [
+          "mc-rtc-nix",
+          "gepetto"
+        ]
+      },
+      "locked": {
         "lastModified": 1794846295,
         "narHash": "sha256-trFvdh1iHIgS3q2kqTQo1bheAh0lLJfMnmOP21tLtkA=",
         "owner": "jrl-umi3218",
@@ -254,7 +357,7 @@
     },
     "mc-rtc-nix": {
       "inputs": {
-        "ccache-trigger": "ccache-trigger",
+        "ccache-trigger": "ccache-trigger_2",
         "flake-parts": [
           "mc-rtc-nix",
           "gepetto",
@@ -266,7 +369,7 @@
           "flakoboros"
         ],
         "gepetto": "gepetto",
-        "jrl-cmakemodulesv2": "jrl-cmakemodulesv2",
+        "jrl-cmakemodulesv2": "jrl-cmakemodulesv2_2",
         "make-shell": "make-shell",
         "nixpkgs": [
           "mc-rtc-nix",
@@ -283,11 +386,11 @@
         "with-ros-trigger": "with-ros-trigger"
       },
       "locked": {
-        "lastModified": 1795704133,
-        "narHash": "sha256-3yqoVCujuIdbZYjsFfmHOsDX/cYtcYHSX9Ck74iawyg=",
+        "lastModified": 1797756704,
+        "narHash": "sha256-k7ytQzyF4u9MgNEnRlYhSBAwCGxXtgLs/US3ooM5OLA=",
         "owner": "mc-rtc",
         "repo": "nixpkgs",
-        "rev": "445a2a1b145e172cb4600387b088070e1a925edf",
+        "rev": "19a73ffb24cab0cae447bff7888d2ee79a3b4e30",
         "type": "github"
       },
       "original": {
@@ -401,16 +504,15 @@
         "spacevecalg": "spacevecalg"
       },
       "locked": {
-        "lastModified": 1796831781,
-        "narHash": "sha256-f58a08qwPmV4qbhfZXteRQ5gnvVRFkA2HD04nKrj128=",
+        "lastModified": 1797590604,
+        "narHash": "sha256-mC/rh56HJYf5JghRouLLSlEvv59v1xVusiARA8ya06w=",
         "owner": "jrl-umi3218",
         "repo": "RBDyn",
-        "rev": "07da23d07fb594e9445a95c55c067a3a890e58d9",
+        "rev": "1f06162dcea17a538c176a563bf0c5245d9f9aa3",
         "type": "github"
       },
       "original": {
         "owner": "jrl-umi3218",
-        "ref": "pull/143/head",
         "repo": "RBDyn",
         "type": "github"
       }
@@ -421,6 +523,8 @@
           "mc-rtc-nix",
           "ccache-trigger"
         ],
+        "eigen-qld": "eigen-qld",
+        "eigen-quadprog": "eigen-quadprog",
         "flake-parts": [
           "mc-rtc-nix",
           "flake-parts"
@@ -429,11 +533,11 @@
           "mc-rtc-nix",
           "gepetto"
         ],
+        "jrl-cmakemodulesv2": "jrl-cmakemodulesv2",
         "mc-rtc-nix": "mc-rtc-nix",
         "mesh-sampling": "mesh-sampling",
         "rbdyn": "rbdyn",
         "sch-core": "sch-core",
-        "sch-core-python": "sch-core-python",
         "spacevecalg": "spacevecalg_2",
         "systems": [
           "mc-rtc-nix",
@@ -465,14 +569,15 @@
       "inputs": {
         "mc-rtc-nix": [
           "mc-rtc-nix"
-        ]
+        ],
+        "sch-shared-tests": "sch-shared-tests"
       },
       "locked": {
-        "lastModified": 1796650518,
-        "narHash": "sha256-DKL16fU/EyadGjb1B7Z0P2/4zXp7GKXhjQmYDmm0J5g=",
+        "lastModified": 1797536964,
+        "narHash": "sha256-vMINTwgeHG1FfNoAyZZeGTQpZ7QYGclgy0CbLnn0q5g=",
         "owner": "jrl-umi3218",
         "repo": "sch-core",
-        "rev": "af785a3ea29a061d9a390e5db36ec0d72399a306",
+        "rev": "a1ed9453c8cf20d8d51f5e8bd9226d9ed4e2b020",
         "type": "github"
       },
       "original": {
@@ -481,19 +586,37 @@
         "type": "github"
       }
     },
-    "sch-core-python": {
-      "flake": false,
+    "sch-shared-tests": {
+      "inputs": {
+        "ccache-trigger": "ccache-trigger_3",
+        "flake-parts": [
+          "sch-core",
+          "sch-shared-tests",
+          "mc-rtc-nix",
+          "flake-parts"
+        ],
+        "mc-rtc-nix": [
+          "sch-core",
+          "mc-rtc-nix"
+        ],
+        "systems": [
+          "sch-core",
+          "sch-shared-tests",
+          "mc-rtc-nix",
+          "systems"
+        ]
+      },
       "locked": {
-        "lastModified": 1796643042,
-        "narHash": "sha256-UzCltS/NvX9zZAfA0NWe9OL9MS4OIYDvlPUYu2GBVIk=",
+        "lastModified": 1797000474,
+        "narHash": "sha256-IlgTih1Wdi4I5Rk9YNWsVSyIEbpfLOE5O9i1KRSb88c=",
         "owner": "jrl-umi3218",
-        "repo": "sch-core-python",
-        "rev": "e46468f5817cfcf7a3492a80c97ce5d9eb0d0785",
+        "repo": "sch-shared-tests",
+        "rev": "9ecb03e9a906cf5e9d233ef4f77464253762504b",
         "type": "github"
       },
       "original": {
         "owner": "jrl-umi3218",
-        "repo": "sch-core-python",
+        "repo": "sch-shared-tests",
         "type": "github"
       }
     },
@@ -526,16 +649,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1795019545,
-        "narHash": "sha256-w9PPRQAsj3sGehaqLJ2fjTs2dGEv8kDZKRdVQ0WUJAM=",
+        "lastModified": 1797536722,
+        "narHash": "sha256-pEazCb9GiE4b4TQEEZQOzM2bcGZp7ROMThYdgHU05n8=",
         "owner": "jrl-umi3218",
         "repo": "SpaceVecAlg",
-        "rev": "4b1591e4a6739e65ca704b7b21a1fb10b0a81dec",
+        "rev": "118e6e1ac62d6cd3fe74c25e0dd41f21fd56c5b5",
         "type": "github"
       },
       "original": {
         "owner": "jrl-umi3218",
-        "ref": "pull/74/head",
         "repo": "SpaceVecAlg",
         "type": "github"
       }
