@@ -44,7 +44,7 @@
       {
         mc-rtc-nix = {
           with-ros = inputs.with-ros-trigger.value;
-          overlays.ccache = true; # inputs.ccache-trigger.value;
+          overlays.ccache = inputs.ccache-trigger.value;
         };
         perSystem =
           { pkgs, ... }:
@@ -425,6 +425,19 @@
                 hash = "sha256-afZbxXd2uQVpDL97sXyxIrbFqa76JGc0s0ZAPzHcpsQ=";
               };
             };
+            overrideAttrs.ndcurves = { drv-prev, pkgs-final, ... }: {
+              pname = "ndcurves-no-pinocchio";
+              cmakeFlags = (drv-prev.cmakeFlags or [ ]) ++ [
+                (lib.cmakeBool "CURVES_WITH_PINOCCHIO_SUPPORT" false)
+                (lib.cmakeBool "BUILD_TESTING" false)
+              ];
+              doCheck = false;
+              propagatedBuildInputs = [
+                pkgs-final.eigen
+                pkgs-final.boost
+              ]; # remove pinocchio
+            };
+            overrides.ndcurves.pythonSupport = false;
             overrideAttrs.rbdyn = { drv-prev, ... }: {
               doCheck = false;
               nativeBuildInputs = lib.filter (input: !(lib.hasInfix "pytest" (input.pname or ""))) (
