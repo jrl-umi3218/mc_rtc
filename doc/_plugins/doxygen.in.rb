@@ -1,6 +1,9 @@
 require 'nokogiri'
 
-doxytag = "@CMAKE_INSTALL_PREFIX@/share/doc/mc_rtc/doxygen-html/mc_rtc.doxytag"
+doxytag = ENV.fetch(
+  'MC_RTC_DOXYGEN_TAGFILE',
+  "@CMAKE_INSTALL_PREFIX@/share/doc/mc_rtc/doxygen-html/mc_rtc.doxytag"
+)
 if File.file?(doxytag) then
   $doc = Nokogiri::XML(File.new(doxytag));
 else

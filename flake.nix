@@ -337,6 +337,7 @@
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true
+                    export MC_RTC_DOXYGEN_TAGFILE="$doxygen/doxygen-html/mc_rtc.doxytag"
                     ${pkgs.lib.optionalString withPython ''
                       cat > "$TMPDIR/python-api-config.yml" <<'EOF'
                       python_api: true
@@ -565,6 +566,7 @@
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true
+                    export MC_RTC_DOXYGEN_TAGFILE="$doxygen/mc_rtc.doxytag"
                     jekyll build \
                       --source "$source" \
                       --destination "$site"
