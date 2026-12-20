@@ -338,14 +338,19 @@
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true
                     export MC_RTC_DOXYGEN_TAGFILE="$doxygen/doxygen-html/mc_rtc.doxytag"
+                    extraConfig="$TMPDIR/extra-config.yml"
+                    : > "$extraConfig"
                     ${pkgs.lib.optionalString withPython ''
-                      cat > "$TMPDIR/python-api-config.yml" <<'EOF'
-                      python_api: true
-                      EOF
+                      echo "python_api: true" >> "$extraConfig"
+                    ''}
+                    ${pkgs.lib.optionalString online ''
+                      # Deployed under https://jrl-umi3218.github.io/mc_rtc/
+                      echo "baseurl: /mc_rtc" >> "$extraConfig"
                     ''}
                     ${jekyllEnv}/bin/jekyll build \
                       --source "$source" \
-                      --destination "$site" ${pkgs.lib.optionalString withPython ''--config "$source/_config.yml,$TMPDIR/python-api-config.yml"''}
+                      --destination "$site" \
+                      --config "$source/_config.yml,$extraConfig"
                     ${pkgs.lib.optionalString withPython ''
                       mkdir -p "$site/python-api"
                       cp -r "$pythonDoc/." "$site/python-api/"
