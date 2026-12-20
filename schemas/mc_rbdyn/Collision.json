@@ -1,5 +1,0 @@
-{
-  "title": "mc_rbdyn::Collision",
-  "description": "Deprecated alias for mc_rbdyn::DistanceLimit, see DistanceLimit.json",
-  "allOf": [{ "$ref": "DistanceLimit.json" }]
-}

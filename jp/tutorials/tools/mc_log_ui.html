@@ -22,13 +22,24 @@
 <meta name="description" content="">
 <meta name="author" content="">
 
-<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/assets/favicons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/assets/favicons/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/assets/favicons/favicon-16x16.png">
-<link rel="manifest" href="/mc_rtc/assets/favicons/site.webmanifest">
-<link rel="mask-icon" href="/mc_rtc/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
 <meta name="msapplication-TileColor" content="#da532c">
 <meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
 
 
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
@@ -42,39 +53,153 @@
 
 
 
-<link href="/mc_rtc/css/mc_rtc.css" rel="stylesheet">
+<link href="/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
 
     <title>チュートリアル - ログの可視化 - mc_rtc</title>
   </head>
 
   <body>
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
-  <a class="navbar-brand" href="/mc_rtc/jp/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <a class="navbar-brand" href="/jp/index.html"><img src="/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
   <div class="collapse navbar-collapse" id="navbarText">
     <div class="navbar-nav mr-auto">
       
-        
-        
-        <a class="nav-item nav-link " href="/mc_rtc/jp/interfaces.html">インタフェース</a>
       
         
         
-        <a class="nav-item nav-link " href="/mc_rtc/jp/robots.html">ロボット</a>
+        <a class="nav-item nav-link " href="/jp/interfaces.html">インタフェース</a>
+      
+      
       
         
         
-        <a class="nav-item nav-link active" href="/mc_rtc/jp/tutorials.html">チュートリアル</a>
+        <a class="nav-item nav-link " href="/jp/robots.html">ロボット</a>
+      
+      
       
         
         
-        <a class="nav-item nav-link " href="/mc_rtc/jp/doxygen.html">API ドキュメンテーション</a>
+        <a class="nav-item nav-link active" href="/jp/tutorials.html">チュートリアル</a>
+      
+      
       
         
         
-        <a class="nav-item nav-link " href="/mc_rtc/jp/json.html">JSON/YAML ドキュメンテーション</a>
+        <a class="nav-item nav-link " href="/jp/doxygen.html">C++ API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/jp/python.html">Python API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/jp/json.html">JSON/YAML ドキュメンテーション</a>
+      
       
       <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">オンラインデモ</a>
     </div>
@@ -82,7 +207,7 @@
       
       
       
-        <a href="/mc_rtc/tutorials/tools/mc_log_ui.html">
+        <a href="/tutorials/tools/mc_log_ui.html">
       
       EN
       
@@ -101,7 +226,11 @@
         &nbsp;&nbsp;&nbsp;
       
     
-    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg data-component="Octicon" height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 24 24" version="1.1" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path></svg></a>
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
   </div>
 </header>
 
@@ -125,39 +254,39 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
+                        <li><a href="/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/configuration.html">設定</a></li>
+                        <li><a href="/jp/tutorials/introduction/configuration.html">設定</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
+                        <li><a href="/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
+                        <li><a href="/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
+                        <li><a href="/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
+                        <li><a href="/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
+                        <li><a href="/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
+                        <li><a href="/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
+                        <li><a href="/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
                         
                       
                     </ul>
@@ -166,35 +295,35 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
+                        <li><a href="/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/logging.html">データのロギング</a></li>
+                        <li><a href="/jp/tutorials/usage/logging.html">データのロギング</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
+                        <li><a href="/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
+                        <li><a href="/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
+                        <li><a href="/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/ros.html">ROS統合</a></li>
+                        <li><a href="/jp/tutorials/usage/ros.html">ROS統合</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
+                        <li><a href="/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
+                        <li><a href="/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
                         
                       
                     </ul>
@@ -203,11 +332,11 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
+                        <li><a href="/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/tools/mc_log_utils.html">ログの操作</a></li>
+                        <li><a href="/jp/tutorials/tools/mc_log_utils.html">ログの操作</a></li>
                         
                       
                         
@@ -216,15 +345,15 @@
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
+                        <li><a href="/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
+                        <li><a href="/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
+                        <li><a href="/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
                         
                       
                     </ul>
@@ -233,63 +362,63 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
+                        <li><a href="/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/fsm-main-states.html">主なFSMの状態</a></li>
+                        <li><a href="/jp/tutorials/recipes/fsm-main-states.html">主なFSMの状態</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
+                        <li><a href="/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
+                        <li><a href="/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
+                        <li><a href="/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
+                        <li><a href="/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
+                        <li><a href="/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
+                        <li><a href="/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
+                        <li><a href="/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
+                        <li><a href="/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
+                        <li><a href="/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
+                        <li><a href="/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
+                        <li><a href="/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
+                        <li><a href="/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
+                        <li><a href="/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
                         
                       
                     </ul>
@@ -298,11 +427,11 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
+                        <li><a href="/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
+                        <li><a href="/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
                         
                       
                     </ul>
@@ -311,27 +440,27 @@
                     <ul>
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
+                        <li><a href="/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/new-interface.html">新しいmc_rtcロボットインタフェースの実装方法</a></li>
+                        <li><a href="/jp/tutorials/advanced/new-interface.html">新しいmc_rtcロボットインタフェースの実装方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/new-environment.html">mc_rtcにおける環境データの作成</a></li>
+                        <li><a href="/jp/tutorials/advanced/new-environment.html">mc_rtcにおける環境データの作成</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
+                        <li><a href="/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
+                        <li><a href="/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
                         
                       
                         
-                        <li><a href="/mc_rtc/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
+                        <li><a href="/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
                         
                       
                     </ul>
@@ -369,7 +498,13 @@
         <h1>ログの可視化</h1>
         
 
-        <p>mc_rtcには、実験を行った後にログを読み取るためのシンプルなGUIが用意されています。このツールは<code class="language-plaintext highlighter-rouge">mc_log_ui</code>としてインストールされています。</p>
+        <p>実験後のログは <a href="https://github.com/mc-rtc/mc_log_ui">mc_log_ui</a> を使ってGUIで確認できます。</p>
+
+<p>mc-rtc-superbuildでmc_rtcをインストールした場合、Pythonバインディングが有効であれば、<code class="language-plaintext highlighter-rouge">mc_log_ui</code> もデフォルトでインストールされます。
+別の方法でmc_rtcをインストールした場合は、pipでパッケージをインストールしてください。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pip <span class="nb">install </span>mc_log_ui
+</code></pre></div></div>
 
 <p><code class="language-plaintext highlighter-rouge">~/my_log.bin</code>などにログを記録した後、以下のコマンドを実行することで、そのログをGUIで開くことができます。</p>
 
@@ -378,7 +513,7 @@
 
 <p>以下のように表示されます。</p>
 
-<p><img src="/mc_rtc/assets/tutorials/tools/img/mc_log_ui.png" class="img-fluid" alt="mc_log_ui default" /></p>
+<p><img src="/assets/tutorials/tools/img/mc_log_ui.png" class="img-fluid" alt="mc_log_ui default" /></p>
 
 <p><em>注: 以下のセクションで説明する一部のメニューと操作は、mc_rtcのPythonバインディングがインストールされている場合にのみ使用できます。</em></p>
 
@@ -438,7 +573,7 @@
 
 <p>新しいログを読み込み、<code class="language-plaintext highlighter-rouge">User plots</code>（ユーザープロット）に新たに追加された項目を選択すると、プロットを保存したときと同じデータ項目とスタイルでプロットが表示されます（軸の範囲または横軸の選択は頻繁に変更される可能性があるため、これらについては保存されません）。</p>
 
-<p>これらのプロットは、<code class="language-plaintext highlighter-rouge">$HOME/.config/mc_log_ui/custom_plots.json</code>にJSON形式で保存されます。このファイルをコントローラーのリポジトリに保存することで、新しいマシンにログのUIを素早くセットアップできます。また、このファイルを<code class="language-plaintext highlighter-rouge">mc_plot_logs</code>ツールに渡すこともできます（下記を参照）。</p>
+<p>これらのプロットは、<code class="language-plaintext highlighter-rouge">$HOME/.config/mc_log_ui/custom_plots.json</code>にJSON形式で保存されます。このファイルをコントローラーのリポジトリに保存することで、新しいマシンにログのUIを素早くセットアップできます。また、このファイルを<code class="language-plaintext highlighter-rouge">plot_logs</code>ツールに渡すこともできます（下記を参照）。</p>
 
 <h3 id="robotロボットメニュー">[Robot（ロボット）]メニュー</h3>
 
@@ -476,12 +611,12 @@
 
 <p>表示したいデータ項目を選択し、グラフの表示方法を設定した後に、[Save（保存）]ボタンをクリックして図をエクスポートできます。</p>
 
-<p><img src="/mc_rtc/assets/tutorials/tools/img/mc_log_ui_save.png" class="img-fluid" alt="mc_log_ui save button" />
+<p><img src="/assets/tutorials/tools/img/mc_log_ui_save.png" class="img-fluid" alt="mc_log_ui save button" />
 その際、各種形式で図を保存できます。SVG（Scalable Vector Graphics: スケーラブルベクターグラフィックス）形式で保存した場合、<a href="https://inkscape.org">Inkscape</a>などのベクター画像エディターを使用して、保存したファイルをさらに編集できます。</p>
 
 <h3 id="図の自動プロット">図の自動プロット</h3>
 
-<p>最後に、<code class="language-plaintext highlighter-rouge">mc_plot_logs</code>ツールについて説明します。このツールを使用するには、バイナリ形式のログファイルと、プロットしたいログについて記述されたJSONファイルを指定する必要があります（形式は<code class="language-plaintext highlighter-rouge">mc_log_ui</code>のユーザープロットを同じです）。このツールは、指定したファイルにプロットを出力します。</p>
+<p>最後に、<code class="language-plaintext highlighter-rouge">plot_logs</code>ツールについて説明します。このツールを使用するには、バイナリ形式のログファイルと、プロットしたいログについて記述されたJSONファイルを指定する必要があります（形式は<code class="language-plaintext highlighter-rouge">mc_log_ui</code>のユーザープロットを同じです）。このツールは、指定したファイルにプロットを出力します。</p>
 
 <h3 id="複数のログの読み込み">複数のログの読み込み</h3>
 
@@ -497,7 +632,7 @@
         <hr/>
         
         <div class="text-right">
-          <a href="/mc_rtc/jp/tutorials/tools/mc_robot_visualization.html">次のチュートリアル: ロボットの可視化</a>
+          <a href="/jp/tutorials/tools/mc_robot_visualization.html">次のチュートリアル: ロボットの可視化</a>
         </div>
         
       </div>
@@ -512,7 +647,7 @@
         Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
       </div>
       <div class="col-4 col-lg-2 text-right">
-        <a href="/mc_rtc/jp/credits.html">クレジット</a>
+        <a href="/jp/credits.html">クレジット</a>
       </div>
     </div>
   </footer>
