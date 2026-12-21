@@ -565,6 +565,45 @@ html[data-theme="dark"] .text-number
   margin-bottom: 20px;
 }
 
+.documentation-page .container-fluid
+{
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.documentation-page .documentation-frame
+{
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+}
+
+.documentation-page .documentation-frame iframe
+{
+  display: block;
+  width: 100%;
+  height: calc(100vh - 56px);
+  min-height: 32rem;
+  border: 0;
+}
+
+.documentation-page footer
+{
+  display: none;
+}
+
+.documentation-page
+{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .octicon {
   display: inline-block;
   vertical-align: text-top;

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: titles.doxygen
+page_class: documentation-page
 ---
 
 {% if site.lang == "en" %}
@@ -9,7 +10,7 @@ title: titles.doxygen
   {% assign doxygen_loc="../doxygen/HEAD" %}
 {% endif %}
 
-<div class="embed-responsive embed-responsive-1by1">
+<div class="documentation-frame">
   <iframe id="doxygen" class="embed-responsive-item" src="{{doxygen_loc}}/index.html"></iframe>
 </div>
 

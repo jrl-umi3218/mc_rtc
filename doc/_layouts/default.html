@@ -6,7 +6,7 @@
     <title>{% if page.title %}{% t page.title %} - {% else if layout.title %}{%t layout.title %} - {% endif %}mc_rtc</title>
   </head>
 
-  <body>
+  <body class="{{ page.page_class }}">
     {% include header-common.html %}
 
     <div class="container-fluid">
