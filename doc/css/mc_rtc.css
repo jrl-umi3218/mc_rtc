@@ -796,16 +796,18 @@ html[data-theme="dark"] .text-number
 
   .json-category-drawer
   {
-    position: fixed;
+    position: absolute;
     z-index: 1050;
     top: 0;
-    bottom: 0;
+    bottom: auto;
     left: 0;
     width: min(90vw, 24rem);
     max-width: none;
+    height: auto;
+    max-height: none;
     margin: 0;
     padding: 0;
-    overflow-y: auto;
+    overflow: visible;
     background: var(--mc-surface);
     box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.35);
     transform: translateX(-100%);
@@ -868,11 +870,6 @@ html[data-theme="dark"] .text-number
   .json-documentation-layout > .col-md-1
   {
     display: none;
-  }
-
-  body.json-category-drawer-open
-  {
-    overflow: hidden;
   }
 
   .json-nested-schema.show
