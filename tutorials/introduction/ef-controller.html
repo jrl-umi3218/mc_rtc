@@ -607,9 +607,12 @@
   <div class="card-body">
 
   <figure class="highlight"><pre><code class="language-python" data-lang="python"><span class="c1"># Get the current objective
-</span><span class="n">pt</span> <span class="o">=</span> <span class="n">efTask</span><span class="p">.</span><span class="n">get_ef_pose</span><span class="p">()</span>
+</span><span class="n">pt</span> <span class="o">=</span> <span class="bp">self</span><span class="p">.</span><span class="n">efTask</span><span class="p">.</span><span class="n">get_ef_pose</span><span class="p">()</span>
 <span class="c1"># Update the rotation and position objective
-</span><span class="n">efTask</span><span class="p">.</span><span class="n">set_ef_pose</span><span class="p">(</span><span class="n">sva</span><span class="p">.</span><span class="n">PTransformd</span><span class="p">(</span><span class="n">sva</span><span class="p">.</span><span class="n">RotY</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="p">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="n">np</span><span class="p">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">])))</span></code></pre></figure>
+# You need to import sva and math modules if you have not already
+</span><span class="bp">self</span><span class="p">.</span><span class="n">efTask</span><span class="p">.</span><span class="n">set_ef_pose</span><span class="p">(</span>
+    <span class="n">sva</span><span class="p">.</span><span class="n">PTransformd</span><span class="p">(</span><span class="n">sva</span><span class="p">.</span><span class="n">RotY</span><span class="p">(</span><span class="o">-</span><span class="n">math</span><span class="p">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="n">eigen</span><span class="p">.</span><span class="n">Vector3d</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">))</span>
+<span class="p">)</span></code></pre></figure>
 
   
   </div>
@@ -681,8 +684,8 @@
 <div class="card bg-light card-source">
   <div class="card-body">
 
-  <figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="na">type</span><span class="pi">:</span> <span class="s">body6d,</span>
-<span class="na">body</span><span class="pi">:</span> <span class="s">l_wrist,</span>
+  <figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="na">type</span><span class="pi">:</span> <span class="s">body6d</span>
+<span class="na">body</span><span class="pi">:</span> <span class="s">l_wrist</span>
 <span class="na">orientation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0.71</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">0.71</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">]</span>
 <span class="na">position</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0.4</span><span class="pi">,</span> <span class="nv">0.4</span><span class="pi">,</span> <span class="nv">1.0</span><span class="pi">]</span></code></pre></figure>
 
@@ -695,7 +698,7 @@
 </div>
 
 
-<p>You can then obtain the task object this way:</p>
+<p>You can obtain the task object using the method of your preference, then add it to the solver like in the example before:</p>
 
 <ul class="nav nav-tabs" id="get_taskTab" role="tablist">
   
@@ -734,7 +737,10 @@
 <span class="c1">// but you can retrieve a more precise type, mc_rtc will check that the</span>
 <span class="c1">// task that was retrieved from disk is compatible with the task you</span>
 <span class="c1">// requested</span>
-<span class="k">auto</span> <span class="n">task</span> <span class="o">=</span> <span class="n">mc_tasks</span><span class="o">::</span><span class="n">MetaTaskLoader</span><span class="o">::</span><span class="n">load</span><span class="o">&lt;</span><span class="n">mc_tasks</span><span class="o">::</span><span class="n">EndEffectorTask</span><span class="o">&gt;</span><span class="p">(</span><span class="n">solver</span><span class="p">(),</span> <span class="n">config</span><span class="p">(</span><span class="s">"task"</span><span class="p">));</span></code></pre></figure>
+<span class="k">auto</span> <span class="n">task</span> <span class="o">=</span> <span class="n">mc_tasks</span><span class="o">::</span><span class="n">MetaTaskLoader</span><span class="o">::</span><span class="n">load</span><span class="o">&lt;</span><span class="n">mc_tasks</span><span class="o">::</span><span class="n">EndEffectorTask</span><span class="o">&gt;</span><span class="p">(</span><span class="n">solver</span><span class="p">(),</span> <span class="n">config</span><span class="p">(</span><span class="s">"task"</span><span class="p">));</span>
+
+<span class="c1">// Then you add it like any other task</span>
+<span class="n">solver</span><span class="p">().</span><span class="n">addTask</span><span class="p">(</span><span class="n">task</span><span class="p">);</span></code></pre></figure>
 
   
   </div>
@@ -745,7 +751,7 @@
 </div>
 
 
-<p>You can use this task as if you had created it manually, this is a great way to experiment with task settings.</p>
+<p>Then you can use this task as if you had created it manually. This is a great way to experiment with task settings.</p>
 
 <h3 id="give-me-more-tasks">Give me more tasks</h3>
 

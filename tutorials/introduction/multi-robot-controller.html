@@ -749,14 +749,14 @@
 <div class="card bg-light card-source">
   <div class="card-body">
 
-  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// In the header</span>
+  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// In the header in private members</span>
 <span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">mc_solver</span><span class="o">::</span><span class="n">KinematicsConstraint</span><span class="o">&gt;</span> <span class="n">doorKinematics</span><span class="p">;</span>
 <span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">mc_tasks</span><span class="o">::</span><span class="n">PostureTask</span><span class="o">&gt;</span> <span class="n">doorPosture</span><span class="p">;</span>
 <span class="c1">// In the reset function</span>
 <span class="n">doorKinematics</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">mc_solver</span><span class="o">::</span><span class="n">KinematicsConstraint</span><span class="o">&gt;</span><span class="p">(</span><span class="n">robots</span><span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="n">solver</span><span class="p">().</span><span class="n">dt</span><span class="p">());</span>
 <span class="n">solver</span><span class="p">().</span><span class="n">addConstraintSet</span><span class="p">(</span><span class="o">*</span><span class="n">doorKinematics</span><span class="p">);</span>
 <span class="n">doorPosture</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">mc_tasks</span><span class="o">::</span><span class="n">PostureTask</span><span class="o">&gt;</span><span class="p">(</span><span class="n">solver</span><span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">);</span>
-<span class="n">solver</span><span class="p">().</span><span class="n">addTask</span><span class="p">(</span><span class="n">doorPosture</span><span class="p">)</span></code></pre></figure>
+<span class="n">solver</span><span class="p">().</span><span class="n">addTask</span><span class="p">(</span><span class="n">doorPosture</span><span class="p">);</span></code></pre></figure>
 
   
   </div>
@@ -834,7 +834,7 @@
 <div class="card bg-light card-source">
   <div class="card-body">
 
-  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// In the header</span>
+  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// ------In the header--------</span>
 <span class="k">enum</span> <span class="n">DoorPhase</span>
 <span class="p">{</span>
   <span class="n">APPROACH</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
@@ -844,7 +844,12 @@
 <span class="c1">// A private property of our controller</span>
 <span class="n">DoorPhase</span> <span class="n">phase</span> <span class="o">=</span> <span class="n">APPROACH</span><span class="p">;</span>
 <span class="c1">// A new method for our controller</span>
-<span class="kt">void</span> <span class="n">switch_phase</span><span class="p">()</span>
+<span class="kt">void</span> <span class="n">switch_phase</span><span class="p">();</span>
+
+<span class="c1">//----------------------------</span>
+
+<span class="c1">// Definition of our method</span>
+<span class="kt">void</span> <span class="n">MyFirstController</span><span class="o">::</span><span class="n">switch_phase</span><span class="p">()</span>
 <span class="p">{</span>
   <span class="k">if</span><span class="p">(</span><span class="n">phase</span> <span class="o">==</span> <span class="n">APPROACH</span> <span class="o">&amp;&amp;</span> <span class="mi">0</span> <span class="cm">/** we write this condition later */</span><span class="p">)</span>
   <span class="p">{</span>
@@ -1032,7 +1037,7 @@
   <div class="card-body">
 
   <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// Modify MyFirstController::switch_phase()</span>
-<span class="k">if</span><span class="p">(</span><span class="n">phase</span> <span class="o">==</span> <span class="n">APPROACH</span> <span class="o">&amp;&amp;</span> <span class="n">handTask</span><span class="o">-&gt;</span><span class="n">eval</span><span class="p">().</span><span class="n">norm</span> <span class="o">&lt;</span> <span class="mf">0.05</span> <span class="o">&amp;&amp;</span> <span class="n">handTask</span><span class="o">-&gt;</span><span class="n">speed</span><span class="p">().</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">)</span>
+<span class="k">if</span><span class="p">(</span><span class="n">phase</span> <span class="o">==</span> <span class="n">APPROACH</span> <span class="o">&amp;&amp;</span> <span class="n">handTask</span><span class="o">-&gt;</span><span class="n">eval</span><span class="p">().</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.05</span> <span class="o">&amp;&amp;</span> <span class="n">handTask</span><span class="o">-&gt;</span><span class="n">speed</span><span class="p">().</span><span class="n">norm</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">)</span>
 <span class="p">{</span>
   <span class="c1">// Add a new contact</span>
   <span class="n">addContact</span><span class="p">({</span><span class="n">robot</span><span class="p">().</span><span class="n">name</span><span class="p">(),</span> <span class="s">"door"</span><span class="p">,</span> <span class="s">"RightGripper"</span><span class="p">,</span> <span class="s">"Handle"</span><span class="p">});</span>
@@ -1161,6 +1166,7 @@
 </div>
 
 
+
 <h3 id="play-time">Play time</h3>
 
 
@@ -1174,6 +1180,48 @@
 </ul>
 
 <p><em>Note: of course, you may end up with an unfeasible setup. For example, if you put the door 10 meters away from the robot it won't be able to reach the handle.</em></p>
+
+<p>Notice that if you run the controller in C++ the door will start opening right away without waiting for the robot to reach the handle. The issue occurs because <code>switch_phase()</code> is called before <code>MCController::run()</code>, so the task's error and speed values have not been updated yet and both initially return 0 so this condition is satisfied <code> if(phase == APPROACH && handTask->eval().norm() < 0.05 && handTask->speed().norm() < 1e-4)</code>. This causes the controller to incorrectly switch from the APPROACH phase to the HANDLE phase. This behavior is a consequence of the simple condition-based transition logic used in this controller. Since the transition conditions do not account for the initialization state of the tasks, they can be satisfied prematurely. A first-run flag provides a simple solution, but you are free to try alternative approaches, such as checking task initialization or using more robust state transition conditions. You can add the flag just like this:</p>
+
+<ul class="nav nav-tabs" id="playTimeTab" role="tablist">
+  
+    <li class="nav-item">
+      
+      
+      <a class="nav-link active" id="playtimec-cppTab" data-toggle="tab" href="#playtimec-cppTabContent" role="tab" aria-controls="playtimec-cppTabContent" aria-selected="true">C++</a>
+    </li>
+  
+</ul>
+<div class="tab-content" id="playTimeTabContent">
+  
+    
+    
+    
+    
+    <div class="tab-pane show active" id="playtimec-cppTabContent" role="tabpanel" arial-labelledby="playtimec-cppTab">
+      
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// In the header as a global variable</span>
+<span class="kt">bool</span> <span class="n">firstRun</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+<span class="c1">// In the reset function</span>
+<span class="n">firstRun</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+<span class="c1">// In the run function</span>
+<span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">firstRun</span><span class="p">)</span> <span class="p">{</span> <span class="n">switch_phase</span><span class="p">();</span> <span class="p">}</span>
+<span class="n">firstRun</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+<span class="k">return</span> <span class="n">mc_control</span><span class="o">::</span><span class="n">MCController</span><span class="o">::</span><span class="n">run</span><span class="p">();</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+    </div>
+  
+</div>
+
+<p><em> Note: In the Python version, run_callback() is executed when the error and speed values are already updated. Therefore, the transition conditions are evaluated correctly from the first cycle, preventing the premature transition observed in the C++ version.</em></p>
 
 <h3 id="introducing-the-fsm-facilities">Introducing the FSM facilities</h3>
 

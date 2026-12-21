@@ -1174,6 +1174,49 @@
 </ul>
 
 <p><em>注: 当然ながら、設定したとおりに実行できない場合もあります。例えば、ロボットから10m離れた場所にドアを置けば、ドアのハンドルにロボットの手が届かなくなります。</em></p>
+<p>このままコントローラを実行すると、ロボットの手がハンドルに到達するのを待たずに、ドアがすぐに開き始めることに注意してください。
+この問題は、MCController::run() よりも先に switch_phase() が呼び出されるために発生します。この時点では、タスクの誤差と速度の値がまだ更新されておらず、初期値がどちらも 0 になっているため、次の条件が満たされてしまいます。<code>if(phase == APPROACH && handTask->eval().norm() < 0.05 && handTask->speed().norm() < 1e-4)</code> その結果、コントローラは誤って APPROACH フェーズから HANDLE フェーズに遷移してしまいます。この動作は、このコントローラで使用している単純な条件ベースの遷移ロジックによるものです。遷移条件ではタスクの初期化状態が考慮されていないため、本来のタイミングよりも早く条件が満たされてしまう可能性があります。この問題は、初回実行を判定するフラグを追加することで簡単に解決できます。ただし、タスクの初期化状態を確認したり、より堅牢な状態遷移条件を使用したりするなど、別の方法を試すこともできます。フラグは次のように追加できます。</p>
+
+<ul class="nav nav-tabs" id="playTimeTab" role="tablist">
+  
+    <li class="nav-item">
+      
+      
+      <a class="nav-link active" id="playtimec-cppTab" data-toggle="tab" href="#playtimec-cppTabContent" role="tab" aria-controls="playtimec-cppTabContent" aria-selected="true">C++</a>
+    </li>
+  
+</ul>
+<div class="tab-content" id="playTimeTabContent">
+  
+    
+    
+    
+    
+    <div class="tab-pane show active" id="playtimec-cppTabContent" role="tabpanel" arial-labelledby="playtimec-cppTab">
+      
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// ヘッダーファイル（.h）内にグローバル変数として</span>
+<span class="kt">bool</span> <span class="n">firstRun</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+<span class="c1">// reset() 関数内</span>
+<span class="n">firstRun</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+<span class="c1">// run() 関数内</span>
+<span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">firstRun</span><span class="p">)</span> <span class="p">{</span> <span class="n">switch_phase</span><span class="p">();</span> <span class="p">}</span>
+<span class="n">firstRun</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+<span class="k">return</span> <span class="n">mc_control</span><span class="o">::</span><span class="n">MCController</span><span class="o">::</span><span class="n">run</span><span class="p">();</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+    </div>
+  
+</div>
+
+
+<p><em>注: Python版では、run_callback() が実行される時点で、タスクの誤差と速度の値がすでに更新されています。そのため、最初の制御周期から遷移条件が正しく評価され、C++版で発生した早すぎる状態遷移を防ぐことができます。</em></p>
 
 <h3 id="有限オートマトン機能の紹介">有限オートマトン機能の紹介</h3>
 
