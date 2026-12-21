@@ -1,0 +1,4 @@
+var searchData=
+[
+  ['name_20from_20configuration_0',['Helpers to obtain robot index/name from configuration',['../group__robotFromConfig.html',1,'']]]
+];
