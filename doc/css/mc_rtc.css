@@ -407,7 +407,9 @@ footer hr {
 
 .json-category-toggle,
 .json-category-backdrop,
-.json-category-drawer-header
+.json-category-drawer-header,
+.json-detail-backdrop,
+.json-detail-header
 {
   display: none;
 }
@@ -650,10 +652,10 @@ html[data-theme="dark"] .text-number
   {
     display: block;
     position: sticky;
-    top: 0;
+    top: 56px;
     z-index: 1020;
     width: 100%;
-    margin: 0 0 1rem;
+    margin: 0;
     border-radius: 0;
   }
 
@@ -673,6 +675,29 @@ html[data-theme="dark"] .text-number
   }
 
   .json-category-backdrop.is-visible
+  {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .json-detail-backdrop
+  {
+    display: block;
+    position: fixed;
+    z-index: 1990;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    visibility: hidden;
+    background: rgba(0, 0, 0, 0.35);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 150ms ease, visibility 150ms ease;
+  }
+
+  .json-detail-backdrop.is-visible
   {
     visibility: visible;
     opacity: 1;
@@ -737,6 +762,230 @@ html[data-theme="dark"] .text-number
   {
     overflow: hidden;
   }
+
+  .json-schema-content .object-property
+  {
+    display: block;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .json-schema-content .object-property > tbody
+  {
+    display: block;
+  }
+
+  .json-schema-content .object-property > tbody > tr:not(.json-nested-schema)
+  {
+    display: block;
+    margin: 0 0 0.75rem;
+    padding: 0.75rem;
+    background: var(--mc-surface-muted);
+    border: 1px solid var(--mc-border);
+    border-radius: 0.25rem;
+  }
+
+  .json-schema-content .object-property > tbody > tr:not(.json-nested-schema) > td,
+  .json-schema-content .object-property > tbody > tr:not(.json-nested-schema) > td[colspan]
+  {
+    display: block;
+    width: 100%;
+    padding: 0.2rem 0;
+    border: 0;
+  }
+
+  .json-schema-content .object-property > tbody > tr:not(.json-nested-schema) > td:first-child
+  {
+    font-weight: 600;
+  }
+
+  .json-schema-content .object-property > tbody > tr.sub-object-property
+  {
+    margin-left: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .json-nested-schema.show
+  {
+    display: block;
+    position: fixed;
+    z-index: 2000;
+    top: 4rem;
+    bottom: 2rem;
+    left: 50%;
+    right: auto;
+    width: 90vw;
+    height: auto;
+    max-height: 88vh;
+    max-width: 72rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 0;
+    background: var(--mc-surface);
+    border-radius: 0.35rem;
+    box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45);
+    transform: translateX(-50%);
+  }
+
+  .json-nested-schema.show > td
+  {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    padding: 0;
+  }
+
+  .json-nested-schema.show .card-schema
+  {
+    margin-bottom: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .json-detail-header
+  {
+    display: flex !important;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: 3.5rem;
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--mc-surface);
+    border-bottom: 1px solid var(--mc-border);
+  }
+
+  .json-detail-back
+  {
+    flex: 0 0 auto;
+    display: inline-block;
+    padding-left: 0;
+    color: var(--mc-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .json-detail-close
+  {
+    flex: 0 0 auto;
+    margin-left: 0.75rem;
+    color: var(--mc-text);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  html.json-detail-overlay-open,
+  body.json-detail-overlay-open
+  {
+    overflow: hidden;
+  }
+
+  .json-schema-detail-trigger::after
+  {
+    content: "  View details";
+    font-size: 0.8em;
+  }
+}
+
+.json-detail-backdrop
+{
+  display: block;
+  position: fixed;
+  z-index: 1990;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  visibility: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.json-detail-backdrop.is-visible
+{
+  visibility: visible;
+  opacity: 1;
+}
+
+.json-nested-schema.show
+{
+  display: block;
+  position: fixed;
+  z-index: 2000;
+  top: 4rem;
+  bottom: 2rem;
+  left: 50%;
+  right: auto;
+  width: 90vw;
+  height: auto;
+  max-height: 88vh;
+  max-width: 72rem;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 0;
+  background: var(--mc-surface);
+  border-radius: 0.35rem;
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+.json-nested-schema.show > td
+{
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  padding: 0;
+}
+
+.json-nested-schema.show .card-schema
+{
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.json-detail-header
+{
+  display: flex !important;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--mc-surface);
+  border-bottom: 1px solid var(--mc-border);
+}
+
+.json-detail-back
+{
+  flex: 0 0 auto;
+  display: inline-block;
+  padding-left: 0;
+  color: var(--mc-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.json-detail-close
+{
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--mc-text);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+html.json-detail-overlay-open,
+body.json-detail-overlay-open
+{
+  overflow: hidden;
 }
 
 .octicon {

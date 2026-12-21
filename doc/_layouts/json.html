@@ -9,6 +9,7 @@ use_mathjax: true
     Choose YAML object
   </button>
   <div id="json-category-backdrop" class="json-category-backdrop" aria-hidden="true"></div>
+  <div id="json-detail-backdrop" class="json-detail-backdrop" aria-hidden="true"></div>
   <div class="row json-documentation-layout">
   <div id="json-category-drawer" class="col-12 offset-md-1 col-md-3 json-category-drawer"
        aria-label="Documentation categories">
@@ -82,6 +83,9 @@ $(document).ready(function()
     $('#json-category-backdrop').attr('aria-hidden', open ? 'false' : 'true');
   }
 
+  var detailHistory = [];
+  var replacingDetail = false;
+
   var param=window.location.hash.substring(1);
   if(param.length)
   {
@@ -152,6 +156,140 @@ $(document).ready(function()
             window.location.hash = $this.data("permalink");
             setCategoryDrawer(false);
             window.scrollTo(0, 0);
+  });
+
+  $(document).on('show.bs.collapse', '.json-nested-schema', function(event) {
+    var $panel = $(this);
+    $('.json-nested-schema.show').not(this).collapse('hide');
+    var $trigger = $(event.relatedTarget);
+    if(!$trigger.length)
+    {
+      $trigger = $panel.data('detail-trigger');
+    }
+    $panel.data('detail-trigger', $trigger);
+    if(!$panel.data('detail-placeholder'))
+    {
+      var placeholder = document.createComment('json detail window');
+      $panel.before(placeholder);
+      $panel.data('detail-placeholder', placeholder);
+      $panel.appendTo(document.body);
+    }
+    if(!$panel.find('.json-detail-header').length)
+    {
+      $panel.find('> td').first().prepend(
+        '<div class="json-detail-header">' +
+          '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level">&larr; Back</button>' +
+          '<button type="button" class="close json-detail-close" aria-label="Close details">&times;</button>' +
+        '</div>'
+      );
+    }
+    var backText = 'Close';
+    if(detailHistory.length)
+    {
+      var previous = detailHistory[detailHistory.length - 1].trigger;
+      var previousName = previous && previous.length
+        ? (previous.data('detail-name') || previous.text().trim())
+        : '';
+      if(previousName)
+      {
+        backText = 'Back to ' + previousName;
+      }
+    }
+    $panel.find('.json-detail-back').text(backText).attr('aria-label', backText);
+    $('html, body').addClass('json-detail-overlay-open');
+    $('#json-detail-backdrop').appendTo(document.body).addClass('is-visible').attr('aria-hidden', 'false');
+  });
+
+  $(document).on('click', '.json-detail-back', function() {
+    var $panel = $('.json-nested-schema.show').first();
+    if($panel.length)
+    {
+      if(detailHistory.length)
+      {
+        var previous = detailHistory.pop();
+        replacingDetail = true;
+        $panel.one('hidden.bs.collapse', function() {
+          previous.panel.data('detail-trigger', previous.trigger);
+          previous.panel.collapse('show');
+          window.setTimeout(function() {
+            replacingDetail = false;
+          }, 0);
+        }).collapse('hide');
+      }
+      else
+      {
+        var $trigger = $panel.data('detail-trigger');
+        $panel.collapse('hide');
+        if($trigger && $trigger.length)
+        {
+          $trigger.trigger('focus');
+        }
+      }
+    }
+  });
+
+  $(document).on('click', '.json-detail-close', function() {
+    detailHistory = [];
+    $('.json-nested-schema.show').collapse('hide');
+  });
+
+  $(document).on('click', '#json-detail-backdrop', function() {
+    detailHistory = [];
+    $('.json-nested-schema.show').collapse('hide');
+  });
+
+  $(document).on('hidden.bs.collapse', '.json-nested-schema', function() {
+    var $panel = $(this);
+    var placeholder = $panel.data('detail-placeholder');
+    if(placeholder && placeholder.parentNode)
+    {
+      $(placeholder).before($panel);
+      placeholder.remove();
+      $panel.removeData('detail-placeholder');
+    }
+    if(!$('.json-nested-schema.show').length && !replacingDetail)
+    {
+      $('html, body').removeClass('json-detail-overlay-open');
+      $('#json-detail-backdrop').removeClass('is-visible').attr('aria-hidden', 'true');
+    }
+  });
+
+  $(document).on('keydown', function(event) {
+    if(event.key === 'Escape' && $('.json-nested-schema.show').length)
+    {
+      $('.json-detail-back').first().trigger('click');
+    }
+  });
+
+  $(document).on('click', '.json-schema-detail-trigger', function() {
+    var $trigger = $(this);
+    var $target = $($trigger.attr('data-target'));
+    var $open = $('.json-nested-schema.show').first();
+    $trigger.blur();
+    $target.data('detail-trigger', $trigger);
+    if($open.length && !$open.is($target))
+    {
+      detailHistory.push({
+        panel: $open,
+        trigger: $open.data('detail-trigger')
+      });
+      replacingDetail = true;
+      $open.one('hidden.bs.collapse', function() {
+        $target.collapse('show');
+        window.setTimeout(function() {
+          replacingDetail = false;
+        }, 0);
+      }).collapse('hide');
+    }
+    else if($target.hasClass('show'))
+    {
+      detailHistory = [];
+      $target.collapse('hide');
+    }
+    else
+    {
+      $target.collapse('show');
+    }
   });
 
   $('#json-category-toggle').on('click', function() {
