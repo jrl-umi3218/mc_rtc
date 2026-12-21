@@ -21,16 +21,30 @@
           <div class="schema-one-of-row">
             <div class="schema-one-of-option">
               {% if data contains "properties" %}
-                {% for propData in data.properties %}
-                  {% assign propName = propData[0] %}
-                  {% assign propDataItem = propData[1] %}
-                  <div class="schema-inline-property">
-                    <span class="text-secondary">{{propName}}</span>
-                    {% include json_schema_item.html propName=propName data=propDataItem id=include.id %}
+                {% if include.name == nil or include.name == "" %}
+                  {% assign alternative_title = data.title | default: "object" %}
+                  {% capture alternative_id %}collapse_{{include.id}}_oneOf_{{forloop.index0}}{% endcapture %}
+                  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{alternative_id}}" data-detail-name="{{alternative_title}}" aria-expanded="false" aria-controls="{{alternative_id}}" aria-label="View {{alternative_title}} details">{{alternative_title}}</a>
+                  {% capture INCLUDE_AFTER %}
+                  {{INCLUDE_AFTER}}
+                  <div class="collapse json-nested-schema" id="{{alternative_id}}">
+                    {% include json_schema.html schema=data id=alternative_id %}
                   </div>
+                  {% endcapture %}
                   {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
                   {% capture INCLUDE_AFTER %}{% endcapture %}
-                {% endfor %}
+                {% else %}
+                  {% for propData in data.properties %}
+                    {% assign propName = propData[0] %}
+                    {% assign propDataItem = propData[1] %}
+                    <div class="schema-inline-property">
+                      <span class="text-secondary">{{propName}}</span>
+                      {% include json_schema_item.html propName=propName data=propDataItem id=include.id %}
+                    </div>
+                    {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
+                    {% capture INCLUDE_AFTER %}{% endcapture %}
+                  {% endfor %}
+                {% endif %}
               {% else %}
                 {% include json_schema_item.html data=data id=include.id %}
                 {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
