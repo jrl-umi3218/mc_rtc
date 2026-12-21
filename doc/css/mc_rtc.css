@@ -405,9 +405,38 @@ footer hr {
     margin-right: 5px;
 }
 
+.json-category-toggle,
+.json-category-backdrop,
+.json-category-drawer-header
+{
+  display: none;
+}
+
 .card-schema
 {
   margin-bottom: 10px;
+}
+
+.json-empty-state
+{
+  margin: 1rem 0 2rem;
+  padding: 2rem;
+  color: var(--mc-text);
+  text-align: center;
+  background-color: var(--mc-surface-muted);
+  border: 1px solid var(--mc-border);
+  border-radius: 0.25rem;
+}
+
+.json-empty-state h1
+{
+  margin-top: 0;
+  font-size: 1.75rem;
+}
+
+.json-empty-state p
+{
+  margin-bottom: 0;
 }
 
 .card-body table
@@ -602,6 +631,112 @@ html[data-theme="dark"] .text-number
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 767.98px)
+{
+  .json-documentation
+  {
+    position: relative;
+  }
+
+  .json-documentation-layout
+  {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .json-category-toggle
+  {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    width: 100%;
+    margin: 0 0 1rem;
+    border-radius: 0;
+  }
+
+  .json-category-backdrop
+  {
+    display: block;
+    position: fixed;
+    z-index: 1040;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    visibility: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 150ms ease, visibility 150ms ease;
+  }
+
+  .json-category-backdrop.is-visible
+  {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .json-category-drawer
+  {
+    position: fixed;
+    z-index: 1050;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(90vw, 24rem);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    background: var(--mc-surface);
+    box-shadow: 0 0 1.5rem rgba(0, 0, 0, 0.35);
+    transform: translateX(-100%);
+    transition: transform 150ms ease;
+  }
+
+  .json-category-drawer.is-open
+  {
+    transform: translateX(0);
+  }
+
+  .json-category-drawer-header
+  {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem;
+    color: var(--mc-text);
+    background: var(--mc-surface);
+    border-bottom: 1px solid var(--mc-border);
+  }
+
+  .json-category-drawer-header .close
+  {
+    color: var(--mc-text);
+  }
+
+  .json-schema-content
+  {
+    width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .json-documentation-layout > .col-md-1
+  {
+    display: none;
+  }
+
+  body.json-category-drawer-open
+  {
+    overflow: hidden;
+  }
 }
 
 .octicon {

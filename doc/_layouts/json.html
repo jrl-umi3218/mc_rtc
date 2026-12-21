@@ -3,8 +3,19 @@ layout: default
 use_mathjax: true
 ---
 
-<div class="row">
-  <div class="col offset-md-1 col-md-3">
+<div class="json-documentation">
+  <button id="json-category-toggle" class="btn btn-primary json-category-toggle" type="button"
+          aria-controls="json-category-drawer" aria-expanded="false">
+    Choose YAML object
+  </button>
+  <div id="json-category-backdrop" class="json-category-backdrop" aria-hidden="true"></div>
+  <div class="row json-documentation-layout">
+  <div id="json-category-drawer" class="col-12 offset-md-1 col-md-3 json-category-drawer"
+       aria-label="Documentation categories">
+    <div class="json-category-drawer-header">
+      <strong>Categories</strong>
+      <button id="json-category-close" class="close" type="button" aria-label="Close categories">&times;</button>
+    </div>
     <div class="list-group list-group-root well">
     {% for cat in page.menu %}
       {% assign category = cat[0] %}
@@ -29,7 +40,11 @@ use_mathjax: true
     {% endfor %}
     </div>
   </div>
-  <div class="col">
+  <div id="json-content" class="col-12 col-md json-schema-content">
+    <div id="json-empty-state" class="json-empty-state">
+      <h1>Schema documentation</h1>
+      <p>Select a category and an entry from <strong>Choose YAML object</strong> to view its documentation.</p>
+    </div>
     {% for cat in page.all_schemas %}
       {% for obj in cat[1] %}
         {% assign schema = obj[1].schema %}
@@ -45,12 +60,27 @@ use_mathjax: true
     {% endfor %}
   </div>
   <div class="col-md-1 col-0"></div>
+  </div>
 </div>
 
 <script type="text/javascript">
 $(document).ready(function()
 {
   $('.collapseSchema').collapse('hide');
+
+  function setEmptyState(visible)
+  {
+    $('#json-empty-state').toggle(visible);
+  }
+
+  function setCategoryDrawer(open)
+  {
+    $('body').toggleClass('json-category-drawer-open', open);
+    $('#json-category-drawer').toggleClass('is-open', open);
+    $('#json-category-backdrop').toggleClass('is-visible', open);
+    $('#json-category-toggle').attr('aria-expanded', open ? 'true' : 'false');
+    $('#json-category-backdrop').attr('aria-hidden', open ? 'false' : 'true');
+  }
 
   var param=window.location.hash.substring(1);
   if(param.length)
@@ -61,11 +91,13 @@ $(document).ready(function()
     {
       $('#collapse_' + category + '_' + name).collapse('show');
       $('#' + category + '_' + name + '_link').toggleClass('active', true);
+      setEmptyState(false);
     }
     else
     {
       $('#collapse_' + category).collapse('show');
       $('#' + category + '_link').toggleClass('active', true);
+      setEmptyState(true);
     }
     $('.chevron-down', $('#' + category + '_link')).toggle();
     $('.chevron-right', $('#' + category + '_link')).toggle();
@@ -84,6 +116,7 @@ $(document).ready(function()
             var category = $this.data("category");
             $('.list-group-item-category').toggleClass('active', false);
             $('.list-group-item-schema').toggleClass('active', false);
+            setEmptyState(true);
             if(!was_active)
             {
               $('#collapse_' + category).collapse('show');
@@ -109,12 +142,34 @@ $(document).ready(function()
               var category = $this.data("permalink").split("/")[0];
               $('#collapse_' + category).collapse('show');
               $(`#${category}_link`).toggleClass('active', true);
+              setEmptyState(true);
             }
             else
             {
               $this.toggleClass('active', true);
+              setEmptyState(false);
             }
             window.location.hash = $this.data("permalink");
+            setCategoryDrawer(false);
+            window.scrollTo(0, 0);
+  });
+
+  $('#json-category-toggle').on('click', function() {
+    setCategoryDrawer(true);
+    $('#json-category-close').trigger('focus');
+  });
+
+  $('#json-category-close, #json-category-backdrop').on('click', function() {
+    setCategoryDrawer(false);
+    $('#json-category-toggle').trigger('focus');
+  });
+
+  $(document).on('keydown', function(event) {
+    if(event.key === 'Escape' && $('body').hasClass('json-category-drawer-open'))
+    {
+      setCategoryDrawer(false);
+      $('#json-category-toggle').trigger('focus');
+    }
   });
 });
 </script>
