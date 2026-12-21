@@ -11,7 +11,7 @@ use_mathjax: true
   <div id="json-category-backdrop" class="json-category-backdrop" aria-hidden="true"></div>
   <div id="json-detail-backdrop" class="json-detail-backdrop" aria-hidden="true"></div>
   <div class="row json-documentation-layout">
-  <div id="json-category-drawer" class="col-12 offset-md-1 col-md-3 json-category-drawer"
+  <div id="json-category-drawer" class="col-12 col-lg-3 json-category-drawer"
        aria-label="Documentation categories">
     <div class="json-category-drawer-header">
       <strong>Categories</strong>
@@ -41,7 +41,7 @@ use_mathjax: true
     {% endfor %}
     </div>
   </div>
-  <div id="json-content" class="col-12 col-md json-schema-content">
+  <div id="json-content" class="col-12 col-lg json-schema-content">
     <div id="json-empty-state" class="json-empty-state">
       <h1>Schema documentation</h1>
       <p>Select a category and an entry from <strong>Choose YAML object</strong> to view its documentation.</p>
@@ -60,7 +60,6 @@ use_mathjax: true
       {% include json_schema_category_description.html id=category.name description=category.desc %}
     {% endfor %}
   </div>
-  <div class="col-md-1 col-0"></div>
   </div>
 </div>
 
@@ -82,6 +81,14 @@ $(document).ready(function()
     $('#json-category-toggle').attr('aria-expanded', open ? 'true' : 'false');
     $('#json-category-backdrop').attr('aria-hidden', open ? 'false' : 'true');
   }
+
+  $(window).on('resize', function()
+  {
+    if(window.matchMedia('(min-width: 992px)').matches)
+    {
+      setCategoryDrawer(false);
+    }
+  });
 
   var detailHistory = [];
   var replacingDetail = false;
@@ -178,7 +185,7 @@ $(document).ready(function()
     {
       $panel.prepend(
         '<div class="json-detail-header">' +
-          '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level">&larr; Back</button>' +
+          '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level"><span class="json-detail-back-icon" aria-hidden="true">{% octicon arrow-left %}</span><span class="json-detail-back-label">Back</span></button>' +
           '<button type="button" class="close json-detail-close" aria-label="Close details">&times;</button>' +
         '</div>'
       );
@@ -195,7 +202,8 @@ $(document).ready(function()
         backText = 'Back to ' + previousName;
       }
     }
-    $panel.find('.json-detail-back').text(backText).attr('aria-label', backText);
+    $panel.find('.json-detail-back-label').text(backText);
+    $panel.find('.json-detail-back').attr('aria-label', backText);
     $('html, body').addClass('json-detail-overlay-open');
     $('#json-detail-backdrop').appendTo(document.body).addClass('is-visible').attr('aria-hidden', 'false');
   });
