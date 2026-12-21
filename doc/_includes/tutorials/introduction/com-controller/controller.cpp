@@ -3,6 +3,7 @@
 MyFirstController::MyFirstController(mc_rbdyn::RobotModulePtr rm, double dt, const mc_rtc::Configuration & config)
 : mc_control::MCController(rm, dt)
 {
+  jointIndex = robot().jointIndexByName(jointName);
   config_.load(config);
   solver().addConstraintSet(contactConstraint);
   solver().addConstraintSet(dynamicsConstraint);
@@ -32,10 +33,10 @@ void MyFirstController::reset(const mc_control::ControllerResetData & reset_data
 
 void MyFirstController::switch_target()
 {
-  if(goingLeft) { postureTask->target({{"NECK_Y", robot().qu()[jointIndex]}}); }
+  if(goingLeft) { postureTask->target({{jointName, robot().qu()[jointIndex]}}); }
   else
   {
-    postureTask->target({{"NECK_Y", robot().ql()[jointIndex]}});
+    postureTask->target({{jointName, robot().ql()[jointIndex]}});
   }
   goingLeft = !goingLeft;
 }

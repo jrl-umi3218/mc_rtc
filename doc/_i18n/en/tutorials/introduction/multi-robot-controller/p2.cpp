@@ -1,5 +1,5 @@
 // Modify MyFirstController::switch_phase()
-if(phase == APPROACH && handTask->eval().norm < 0.05 && handTask->speed().norm() < 1e-4)
+if(phase == APPROACH && handTask->eval().norm() < 0.05 && handTask->speed().norm() < 1e-4)
 {
   // Add a new contact
   addContact({robot().name(), "door", "RightGripper", "Handle"});

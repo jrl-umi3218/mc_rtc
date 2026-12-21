@@ -19,6 +19,7 @@ struct MyFirstController_DLLAPI MyFirstController : public mc_control::MCControl
 
 private:
   mc_rtc::Configuration config_;
+  std::string jointName = "NECK_Y";
   int jointIndex = 0;
   bool goingLeft = true;
   std::shared_ptr<mc_tasks::CoMTask> comTask;

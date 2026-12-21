@@ -1,4 +1,4 @@
-// In the header
+// ------In the header--------
 enum DoorPhase
 {
   APPROACH = 0,
@@ -8,7 +8,12 @@ enum DoorPhase
 // A private property of our controller
 DoorPhase phase = APPROACH;
 // A new method for our controller
-void switch_phase()
+void switch_phase();
+
+//----------------------------
+
+// Definition of our method
+void MyFirstController::switch_phase()
 {
   if(phase == APPROACH && 0 /** we write this condition later */)
   {
