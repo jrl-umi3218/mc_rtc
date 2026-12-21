@@ -55,7 +55,7 @@
     {% else %}
       {% assign minItems = "" %}
     {% endif %}
-  {% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}
+  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}</span>
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
     {% if include.data.title %}

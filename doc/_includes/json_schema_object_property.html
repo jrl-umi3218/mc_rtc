@@ -1,6 +1,5 @@
 {% capture INCLUDE_AFTER %}{% endcapture %}
 {% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.name}}{% endcapture %}
-{% assign has_one_of = include.data contains "oneOf" or include.data contains "anyOf" %}
 <div class="schema-property-card">
   {% if include.name != "*" %}
     <div class="schema-property-name">
@@ -11,7 +10,7 @@
       {% if include.required contains include.name %}</strong>{% endif %}
     </div>
   {% endif %}
-  {% if has_one_of %}
+  {% if include.data.oneOf or include.data.anyOf %}
     <div class="schema-one-of">
         {% if include.data contains "oneOf" %}
           {% assign oneOf = include.data.oneOf %}
@@ -69,9 +68,6 @@
         <small>{{include.data.description | liquefy}}</small>
       </div>
     {% endif %}
-  {% endif %}
-  {% if has_one_of == false and include.has_description == false and include.data.description == false %}
-    <div></div>
   {% endif %}
 </div>
 {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
