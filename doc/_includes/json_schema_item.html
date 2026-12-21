@@ -32,7 +32,7 @@
     {% include json_schema.html schema=include.data id=include.id %}
   </div>
   {% endcapture %}
-{% elsif include.data contains "oneOf" %}
+{% elsif include.data contains "oneOf" or include.data contains "anyOf" %}
   {% include json_schema_object_property.html id=include.id name=include.name data=include.data required=include.required has_description=false pattern=false %}
 {% elsif include.data contains "type" %}
   {% assign type = include.data.type %}

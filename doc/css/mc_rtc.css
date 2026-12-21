@@ -473,6 +473,14 @@ footer hr {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  grid-column: 2 / -1;
+}
+
+.schema-one-of-row
+{
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  gap: 0.75rem;
 }
 
 .schema-one-of-option
@@ -486,6 +494,7 @@ footer hr {
 {
   color: var(--mc-muted);
   font-weight: 600;
+  padding-left: 0.85rem;
 }
 
 .schema-inline-property
@@ -938,6 +947,22 @@ html[data-theme="dark"] .text-number
   {
     content: "  View details";
     font-size: 0.8em;
+  }
+
+  .schema-one-of
+  {
+    grid-column: auto;
+  }
+
+  .schema-one-of-row
+  {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .schema-one-of-separator
+  {
+    padding-left: 0;
   }
 }
 
