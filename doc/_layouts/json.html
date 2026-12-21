@@ -93,6 +93,74 @@ $(document).ready(function()
   var detailHistory = [];
   var replacingDetail = false;
 
+  function detailTriggerLabel($trigger)
+  {
+    return (($trigger.data('detail-name') || $trigger.text()).trim());
+  }
+
+  function renderDetailBreadcrumb($panel, $trigger)
+  {
+    var items = [];
+    detailHistory.forEach(function(entry) {
+      if(entry.trigger && entry.trigger.length)
+      {
+        items.push({
+          label: detailTriggerLabel(entry.trigger),
+          index: items.length,
+          current: false
+        });
+      }
+    });
+    if($trigger && $trigger.length)
+    {
+      items.push({
+        label: detailTriggerLabel($trigger),
+        index: items.length,
+        current: true
+      });
+    }
+
+    var $breadcrumb = $panel.find('.json-detail-breadcrumb');
+    function renderItems(itemsToRender)
+    {
+      $breadcrumb.empty();
+      $breadcrumb.toggleClass('is-compact', itemsToRender.length === 3 && itemsToRender[1].ellipsis);
+      itemsToRender.forEach(function(item, index) {
+        if(index)
+        {
+          $('<span class="json-detail-breadcrumb-separator" aria-hidden="true">{% octicon chevron-right %}</span>').appendTo($breadcrumb);
+        }
+        if(item.ellipsis)
+        {
+          $('<span class="json-detail-breadcrumb-item json-detail-breadcrumb-ellipsis"></span>').text(item.label).appendTo($breadcrumb);
+        }
+        else if(item.current)
+        {
+          $('<span class="json-detail-breadcrumb-item json-detail-breadcrumb-current"></span>').text(item.label).appendTo($breadcrumb);
+        }
+        else
+        {
+          $('<button type="button" class="json-detail-breadcrumb-item json-detail-breadcrumb-link"></button>')
+            .text(item.label)
+            .attr('data-detail-index', item.index)
+            .appendTo($breadcrumb);
+        }
+      });
+    }
+
+    renderItems(items);
+    window.requestAnimationFrame(function() {
+      if(items.length > 2 && $breadcrumb[0].scrollWidth > $breadcrumb[0].clientWidth)
+      {
+        renderItems([
+          items[0],
+          {label: '...', index: -1, ellipsis: true},
+          items[items.length - 1]
+        ]);
+      }
+    });
+  }
+
   var param=window.location.hash.substring(1);
   if(param.length)
   {
@@ -186,24 +254,12 @@ $(document).ready(function()
       $panel.prepend(
         '<div class="json-detail-header">' +
           '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level"><span class="json-detail-back-icon" aria-hidden="true">{% octicon arrow-left %}</span><span class="json-detail-back-label">Back</span></button>' +
+          '<div class="json-detail-breadcrumb" aria-label="Detail path"></div>' +
           '<button type="button" class="close json-detail-close" aria-label="Close details">&times;</button>' +
         '</div>'
       );
     }
-    var backText = 'Close';
-    if(detailHistory.length)
-    {
-      var previous = detailHistory[detailHistory.length - 1].trigger;
-      var previousName = previous && previous.length
-        ? (previous.data('detail-name') || previous.text().trim())
-        : '';
-      if(previousName)
-      {
-        backText = 'Back to ' + previousName;
-      }
-    }
-    $panel.find('.json-detail-back-label').text(backText);
-    $panel.find('.json-detail-back').attr('aria-label', backText);
+    renderDetailBreadcrumb($panel, $trigger);
     $('html, body').addClass('json-detail-overlay-open');
     $('#json-detail-backdrop').appendTo(document.body).addClass('is-visible').attr('aria-hidden', 'false');
   });
@@ -236,6 +292,25 @@ $(document).ready(function()
     }
   });
 
+  $(document).on('click', '.json-detail-breadcrumb-link', function() {
+    var targetIndex = Number($(this).attr('data-detail-index'));
+    var target = detailHistory[targetIndex];
+    var $current = $('.json-nested-schema.show').first();
+    if(!target || !target.panel || !target.panel.length || !$current.length || target.panel.is($current))
+    {
+      return;
+    }
+    detailHistory = detailHistory.slice(0, targetIndex);
+    replacingDetail = true;
+    $current.one('hidden.bs.collapse', function() {
+      target.panel.data('detail-trigger', target.trigger);
+      target.panel.collapse('show');
+      window.setTimeout(function() {
+        replacingDetail = false;
+      }, 0);
+    }).collapse('hide');
+  });
+
   $(document).on('click', '.json-detail-close', function() {
     detailHistory = [];
     $('.json-nested-schema.show').collapse('hide');
@@ -266,6 +341,14 @@ $(document).ready(function()
     if(event.key === 'Escape' && $('.json-nested-schema.show').length)
     {
       $('.json-detail-back').first().trigger('click');
+    }
+  });
+
+  $(window).on('resize', function() {
+    var $panel = $('.json-nested-schema.show').first();
+    if($panel.length)
+    {
+      renderDetailBreadcrumb($panel, $panel.data('detail-trigger'));
     }
   });
 

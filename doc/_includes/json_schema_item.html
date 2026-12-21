@@ -34,7 +34,7 @@
   {% endcapture %}
 {% elsif include.propName == "array" and include.data contains "properties" %}
   {% if include.itemTitle %}
-    {% capture TITLE %}array of {{ include.itemTitle }}{% endcapture %}
+    {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
   {% elsif include.data.title %}
     {% capture TITLE %}{{ include.data.title }}{% endcapture %}
   {% else %}
@@ -77,7 +77,7 @@
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
     {% if include.itemTitle %}
-      {% capture TITLE %}array of {{ include.itemTitle }}{% endcapture %}
+      {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
     {% elsif include.data.title %}
       {% capture TITLE %}{{ include.data.title }}{% endcapture %}
     {% else %}
