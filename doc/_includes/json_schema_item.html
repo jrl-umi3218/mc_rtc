@@ -32,6 +32,24 @@
     {% include json_schema.html schema=include.data id=include.id %}
   </div>
   {% endcapture %}
+{% elsif include.propName == "array" and include.data contains "properties" %}
+  {% if include.itemTitle %}
+    {% capture TITLE %}array of {{ include.itemTitle }}{% endcapture %}
+  {% elsif include.data.title %}
+    {% capture TITLE %}{{ include.data.title }}{% endcapture %}
+  {% else %}
+    {% capture TITLE %}object{% endcapture %}
+  {% endif %}
+  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{TITLE}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{TITLE}} details">{{TITLE}}</a>
+  {% capture INCLUDE_AFTER %}
+  {{INCLUDE_AFTER}}
+  <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+    {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    {% if include.data.oneOf or include.data.anyOf %}
+      {% include json_schema_object_property.html id=COLLAPSE_ID name="" data=include.data required=include.data.required has_description=false pattern=false %}
+    {% endif %}
+  </div>
+  {% endcapture %}
 {% elsif include.data contains "oneOf" or include.data contains "anyOf" %}
   {% include json_schema_object_property.html id=include.id name=include.name data=include.data required=include.required has_description=false pattern=false %}
 {% elsif include.data contains "type" %}
@@ -55,10 +73,12 @@
     {% else %}
       {% assign minItems = "" %}
     {% endif %}
-  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}</span>
+  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID itemTitle=include.propName %}</span>
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
-    {% if include.data.title %}
+    {% if include.itemTitle %}
+      {% capture TITLE %}array of {{ include.itemTitle }}{% endcapture %}
+    {% elsif include.data.title %}
       {% capture TITLE %}{{ include.data.title }}{% endcapture %}
     {% else %}
       {% capture TITLE %}object{% endcapture %}
