@@ -162,7 +162,7 @@
     <title>Tutorials - Integrate a new robot in mc_rtc - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -242,8 +242,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -507,7 +507,7 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>Integrate a new robot in mc_rtc</h1>
         
@@ -1001,7 +1001,7 @@
 </div>
 
 
-<p>See <a href="/mc_rtc/doxygen.html#structmc__rbdyn_1_1RobotModule" target="blank_"><code>mc_rbdyn::RobotModule</code></a> documentation for all members that can be provided.</p>
+<p>See mc_rbdyn::RobotModule documentation for all members that can be provided.</p>
 
 
 <h2 id="connecting-existing-robot-modules">Connecting existing robot modules</h2>
@@ -1026,7 +1026,7 @@
   <li>Re-add all tasks/contraints/callbacks</li>
 </ul>
 
-To connect modules together, see <a href="/mc_rtc/doxygen.html#structmc__rbdyn_1_1RobotModule#a4dafbba5f1e2385fc3679c335ab1800a" target="blank_"><code>mc_rbdyn::RobotModule::connect</code></a> and <a href="/mc_rtc/doxygen.html#structmc__rbdyn_1_1RobotModule_1_1ConnectionParameters" target="blank_"><code>mc_rbdyn::RobotModule::ConnectionParameters</code></a>. The main function to use is defined as:<br />
+To connect modules together, see mc_rbdyn::RobotModule::connect and mc_rbdyn::RobotModule::ConnectionParameters. The main function to use is defined as:<br />
 
 <figure class="highlight"><pre><code class="language-c--" data-lang="c++"><span class="n">RobotModule</span> <span class="n">RobotModule</span><span class="o">::</span><span class="n">connect</span><span class="p">(</span><span class="k">const</span> <span class="n">mc_rbdyn</span><span class="o">::</span><span class="n">RobotModule</span> <span class="o">&amp;</span> <span class="n">other</span><span class="p">,</span>
                                  <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">this_body</span><span class="p">,</span>

@@ -154,7 +154,7 @@
     <title>チュートリアル - グローバルプラグインの利用 - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/jp/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,8 +234,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -484,12 +484,12 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>グローバルプラグインの利用</h1>
         
 
-        <p>mc_rtcでは、すべてのインタフェースは <a href="/mc_rtc/jp/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a> クラスをコントローラの初期化及び実行に使用します。より詳細には、<a href="/mc_rtc/jp/doxygen.html#structmc__control_1_1MCGlobalController#a153432b8c6ebfc4f9484deb1439ca3ee" target="blank_"><code>mc_control::MCGlobalController::run()</code></a> が実行周期毎に実行されます。</p>
+        <p>mc_rtcでは、すべてのインタフェースは mc_control::MCGlobalController クラスをコントローラの初期化及び実行に使用します。より詳細には、mc_control::MCGlobalController::run() が実行周期毎に実行されます。</p>
 
 <p>プラグインシステムはこのrun関数の最初と最後の両方または一方で実行されるコンポーネントを追加する機能を提供します。</p>
 

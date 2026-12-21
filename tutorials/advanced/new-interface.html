@@ -162,7 +162,7 @@
     <title>Tutorials - Implement a new mc_rtc robot interface - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -242,8 +242,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -501,7 +501,7 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>Implement a new mc_rtc robot interface</h1>
         
@@ -524,7 +524,7 @@
     contains everything that is not specific to your robot.
   </li>
   <li>
-    <strong>Legacy:</strong> write a dedicated interface executable that embeds <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a>. This is how most of the interfaces listed on the <a
+    <strong>Legacy:</strong> write a dedicated interface executable that embeds mc_control::MCGlobalController. This is how most of the interfaces listed on the <a
       href="/mc_rtc/interfaces.html">interfaces page</a> are written.
   </li>
 </ul>
@@ -890,7 +890,7 @@ uri manager <span class="nt">-c</span> mc_rtc.yaml</code></pre></figure>
 <div class="alert alert-warning">This is the historical way to integrate a robot with mc_rtc. It is still supported, but
   it is <strong>discouraged for new robots</strong>.</div>
 
-<p>In this approach you write an executable that links with mc_rtc and embeds a <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a>. It owns the whole real-time loop: communication with the robot, timing, and calling
+<p>In this approach you write an executable that links with mc_rtc and embeds a mc_control::MCGlobalController. It owns the whole real-time loop: communication with the robot, timing, and calling
   mc_rtc. Each iteration looks like this:</p>
 
 
@@ -931,11 +931,11 @@ uri manager <span class="nt">-c</span> mc_rtc.yaml</code></pre></figure>
 <p>The functions you will use most are:</p>
 
 <ul>
-  <li><a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#ac49cb563047d30361c781b96ec2a8e5d" target="blank_"><code>mc_control::MCGlobalController::init()</code></a> initializes the controller from the initial robot
+  <li>mc_control::MCGlobalController::init() initializes the controller from the initial robot
     configuration</li>
-  <li><a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a2703ab87cc9556a1f18cc883113da33c" target="blank_"><code>mc_control::MCGlobalController::setEncoderValues()</code></a>, <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a0dca39c45c9a87e08d48b6d34c75c44a" target="blank_"><code>mc_control::MCGlobalController::setEncoderVelocities()</code></a> and <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a893f4ffae6fbc419efff45b53ef6ffd2" target="blank_"><code>mc_control::MCGlobalController::setJointTorques()</code></a> provide the joint state</li>
-  <li><a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a10d3410db9986b61837175c73adc6009" target="blank_"><code>mc_control::MCGlobalController::setSensorOrientations()</code></a>, <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#aee1e0c31b2a18df3d803a7befe7c4f1a" target="blank_"><code>mc_control::MCGlobalController::setSensorAngularVelocities()</code></a>, <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a96f16e96cb41a0bf1edfa2d48f427bc8" target="blank_"><code>mc_control::MCGlobalController::setSensorLinearAccelerations()</code></a> and <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a501402db79c4bc10aeb0b6e6afbb70d8" target="blank_"><code>mc_control::MCGlobalController::setWrenches()</code></a> provide the other sensors</li>
-  <li><a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a153432b8c6ebfc4f9484deb1439ca3ee" target="blank_"><code>mc_control::MCGlobalController::run()</code></a> runs one iteration of the controller</li>
+  <li>mc_control::MCGlobalController::setEncoderValues(), mc_control::MCGlobalController::setEncoderVelocities() and mc_control::MCGlobalController::setJointTorques() provide the joint state</li>
+  <li>mc_control::MCGlobalController::setSensorOrientations(), mc_control::MCGlobalController::setSensorAngularVelocities(), mc_control::MCGlobalController::setSensorLinearAccelerations() and mc_control::MCGlobalController::setWrenches() provide the other sensors</li>
+  <li>mc_control::MCGlobalController::run() runs one iteration of the controller</li>
 </ul>
 
 <p>Compared to a URI driver, a dedicated interface has several drawbacks:</p>

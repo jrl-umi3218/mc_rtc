@@ -154,7 +154,7 @@
     <title>Tutorials - Using global plugins - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,8 +234,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -484,12 +484,12 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>Using global plugins</h1>
         
 
-        <p>In mc_rtc, every interface uses the <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a> class to initialize and run the controllers in the framework. In particular, they will run the <a href="/mc_rtc/doxygen.html#structmc__control_1_1MCGlobalController#a153432b8c6ebfc4f9484deb1439ca3ee" target="blank_"><code>mc_control::MCGlobalController::run()</code></a> function on every iteration.</p>
+        <p>In mc_rtc, every interface uses the mc_control::MCGlobalController class to initialize and run the controllers in the framework. In particular, they will run the mc_control::MCGlobalController::run() function on every iteration.</p>
 
 <p>The plugin system allows one to write a component that will run at the start and/or end of this run function.</p>
 

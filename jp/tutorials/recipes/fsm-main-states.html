@@ -158,7 +158,7 @@
     <title>チュートリアル - 主なFSMの状態 - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/jp/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -238,8 +238,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -490,7 +490,7 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>主なFSMの状態</h1>
         
@@ -551,7 +551,7 @@
 
 <h3 id="完了基準">完了基準</h3>
 
-<p>上記の例の<code class="language-plaintext highlighter-rouge">completion</code>要素に注目してください。「完了基準」と呼ばれるもので、タスクが完了したかどうかを判断する条件文を生成します。詳細については、<a href="/mc_rtc/jp/doxygen.html#structmc__control_1_1CompletionCriteria" target="blank_"><code>mc_control::CompletionCriteria</code></a>のAPIのドキュメントを参照してください。</p>
+<p>上記の例の<code class="language-plaintext highlighter-rouge">completion</code>要素に注目してください。「完了基準」と呼ばれるもので、タスクが完了したかどうかを判断する条件文を生成します。詳細については、mc_control::CompletionCriteriaのAPIのドキュメントを参照してください。</p>
 
 <p>デフォルトでは、各タスクに以下のエントリが定義されています。</p>
 

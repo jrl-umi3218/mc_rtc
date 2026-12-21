@@ -154,7 +154,7 @@
     <title>チュートリアル - コントローラからの情報のオンライン表示 - mc_rtc</title>
   </head>
 
-  <body>
+  <body class="tutorial-page">
     <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
   <a class="navbar-brand" href="/mc_rtc/jp/index.html"><img src="/mc_rtc/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
   <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,8 +234,8 @@
 
 
     <div class="container-fluid">
-      <div class="row">
-      <div class="col col-lg-3">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
         <div class="sticky-top sticky-toc">
           <div class="accordion" id="accordionTutorials">
             <div class="card">
@@ -512,7 +512,7 @@
           </div>
         </div>
       </div>
-      <div class="col-9" id="tutorial-content">
+      <div class="col-12 col-lg-9" id="tutorial-content">
         
         <h1>コントローラからの情報のオンライン表示</h1>
         
@@ -817,7 +817,7 @@
 
 <h2 id="実行中にグラフを作成する">実行中にグラフを作成する</h2>
 
-<p>実行中にデータを選択してグラフを作成したい場合、イントロダクションで紹介したAPIではうまくいかない場合があります。その場合、以下に示すように<a href="/mc_rtc/jp/doxygen.html#structmc__rtc_1_1gui_1_1StateBuilder#a9b0cc50c6146449aaa359f2f8a346b44" target="blank_"><code>mc_rtc::gui::StateBuilder::addPlotData</code></a>メソッドを使用します。</p>
+<p>実行中にデータを選択してグラフを作成したい場合、イントロダクションで紹介したAPIではうまくいかない場合があります。その場合、以下に示すようにmc_rtc::gui::StateBuilder::addPlotDataメソッドを使用します。</p>
 
 <div class="card bg-light card-source">
   <div class="card-body">
