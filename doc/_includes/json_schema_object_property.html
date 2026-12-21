@@ -1,95 +1,56 @@
-<!-- <pre>{{ include | jsonify }}</pre> -->
-<tr>
-  {% assign required = false %}
-  {% for req in include.required %}
-    {% if prop[0] == req %}
-      {% assign required = true %}
-    {% endif %}
-  {% endfor %}
-  {% capture PROP_NAME %}{{include.name}}{% endcapture %}
-  {% if required %}
-    {% capture PROP_NAME %}<strong>{{PROP_NAME}}</strong>{% endcapture %}
-  {% endif %}
-  {% if include.pattern %}
-    {% capture PROP_NAME %}<i>{{PROP_NAME}}</i>&nbsp;&nbsp;<small class="text-secondary">(pattern)</small>{% endcapture %}
-  {% endif %}
+{% capture INCLUDE_AFTER %}{% endcapture %}
+{% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.name}}{% endcapture %}
+<div class="schema-property-card">
   {% if include.name != "*" %}
-    <td>{{PROP_NAME}}</td>
+    <div class="schema-property-name">
+      {% if include.required contains include.name %}<strong>{% endif %}
+      {% if include.pattern %}<i>{% endif %}
+      {{include.name}}
+      {% if include.pattern %}</i> <small class="text-secondary">(pattern)</small>{% endif %}
+      {% if include.required contains include.name %}</strong>{% endif %}
+    </div>
   {% endif %}
-  {% if include.data contains "oneOf" %}
-    {% assign oneOf = include.data.oneOf %}
-    {% for data in oneOf %}
-      {% capture id %}{{include.id}}_oneOf_{{forloop.index0}}{% endcapture %}
-      {% if data contains "properties" %}
-        {% for propData in data.properties %}
-          <!-- XXX: we should use a collapsible element instead -->
-          <tr class="sub-object-property">
-            {% assign propDataItem = propData[1] %}
-            {% assign propName = propData[0] %}
-            {% if data contains "description" or propDataItem contains "description" %}
-              <td colspan="2">
-                <span class="text-secondary">{{propName}}:&nbsp;</span>
-                {% include json_schema_item.html propName=propName data=propDataItem id=id %}
-              </td>
-              <td>
-                {% if propDataItem contains "description" %}
-                  <span class="text-secondary"><small>{{ propDataItem.description | liquefy}}</small></span>
-                {% else if data contains "description" %}
-                  <span class="text-secondary"><small></small></span>
-                {% endif %}
-              </td>
+  <div class="schema-property-value">
+    {% if include.data contains "oneOf" %}
+      <div class="schema-one-of">
+        {% assign oneOf = include.data.oneOf %}
+        {% for data in oneOf %}
+          <div class="schema-one-of-option">
+            {% if data contains "properties" %}
+              {% for propData in data.properties %}
+                {% assign propName = propData[0] %}
+                {% assign propDataItem = propData[1] %}
+                <div class="schema-inline-property">
+                  <span class="text-secondary">{{propName}}</span>
+                  {% include json_schema_item.html propName=propName data=propDataItem id=include.id %}
+                  {% if propDataItem contains "description" %}
+                    <small class="text-secondary">{{propDataItem.description | liquefy}}</small>
+                  {% endif %}
+                </div>
+                {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
+                {% capture INCLUDE_AFTER %}{% endcapture %}
+              {% endfor %}
             {% else %}
-              <td colspan="2">
-                <span class="text-secondary">{{propName}}:&nbsp;</span>
-                {% include json_schema_item.html data=propDataItem id=id %}
-              </td>
+              {% include json_schema_item.html data=data id=include.id %}
+              {% if data contains "description" %}
+                <small class="text-secondary">{{data.description | liquefy}}</small>
+              {% endif %}
+              {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
+              {% capture INCLUDE_AFTER %}{% endcapture %}
             {% endif %}
-          </tr>
-          {% if INCLUDE_AFTER != "" %}
-            {{ INCLUDE_AFTER }}
-          {% endif %}
-          {% capture INCLUDE_AFTER %}{% endcapture %}
+          </div>
+          {% unless forloop.last %}<div class="schema-one-of-separator">OR</div>{% endunless %}
         {% endfor %}
-      {% else if data contains "description" %}
-        <td>
-          {% include json_schema_item.html data=data id=id %}
-        </td>
-        <td>
-          <span class="text-secondary"><small>{{data.description | liquefy}}</small></span>
-        </td>
-      {% else %}
-        <td colspan="2">
-          {% include json_schema_item.html data=data id=id %}
-        </td>
-      {% endif %}
-      {% if forloop.last == false %}
-        </tr>
-        <tr>
-          <td></td>
-          <td colspan="2">
-            <strong>OR</strong>
-          </td>
-        </tr>
-        <tr>
-          <td></td>
-      {% endif %}
-    {% endfor %}
-  {% else %}
-    {% if include.has_description %}
-    <td>
-      {% include json_schema_item.html data=include.data id=include.id %}
-    </td>
-    <td>
-      <span class="text-secondary"><small>{{include.description | liquefy}}</small></span>
-    </td>
+      </div>
     {% else %}
-    <td colspan="2">
-      {% include json_schema_item.html data=include.data id=include.id %}
-    </td>
+      {% include json_schema_item.html data=include.data id=include.id propName=include.name %}
     {% endif %}
+  </div>
+  {% if include.has_description %}
+    <div class="schema-property-description text-secondary">
+      <small>{{include.description | liquefy}}</small>
+    </div>
   {% endif %}
-</tr>
-{% if INCLUDE_AFTER != "" %}
-  {{ INCLUDE_AFTER }}
-{% endif %}
+</div>
+{% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}
 {% capture INCLUDE_AFTER %}{% endcapture %}

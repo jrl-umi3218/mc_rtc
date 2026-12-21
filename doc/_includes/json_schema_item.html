@@ -28,11 +28,9 @@
   {% endif %}
   {% capture INCLUDE_AFTER %}
   {{INCLUDE_AFTER}}
-  <tr class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
-    <td colspan="3">
-      {% include json_schema.html schema=include.data id=include.id %}
-    </td>
-  </tr>
+  <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+    {% include json_schema.html schema=include.data id=include.id %}
+  </div>
   {% endcapture %}
 {% elsif include.data contains "oneOf" %}
   {% include json_schema_object_property.html id=include.id name=include.name data=include.data required=include.required has_description=false pattern=false %}
@@ -68,11 +66,9 @@
   <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{include.propName | default: TITLE}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{TITLE}} details">{{TITLE}}</a>
     {% capture INCLUDE_AFTER %}
     {{INCLUDE_AFTER}}
-    <tr class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
-      <td colspan="3">
-        {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
-      </td>
-    </tr>
+    <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+      {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    </div>
     {% endcapture %}
   {% else %}
     <span class="text-danger">Cannot handle object type: {{type}}</span>

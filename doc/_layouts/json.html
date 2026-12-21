@@ -176,7 +176,7 @@ $(document).ready(function()
     }
     if(!$panel.find('.json-detail-header').length)
     {
-      $panel.find('> td').first().prepend(
+      $panel.prepend(
         '<div class="json-detail-header">' +
           '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level">&larr; Back</button>' +
           '<button type="button" class="close json-detail-close" aria-label="Close details">&times;</button>' +
