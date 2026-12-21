@@ -22,19 +22,35 @@
     {% endfor %}
   {% endif %}
 {% elsif include.data contains "REF" %}
-  <a class="btn btn-outline-primary btn-sm" role="button" data-toggle="collapse" data-target="#{{COLLAPSE_ID}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}">{{include.data.title}}</a>
+  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{include.propName | default: include.data.title}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{include.data.title}} details">{{include.data.title}}</a>
   {% if include.data contains "default" %}
     &nbsp;<small><span class="text-secondary">default</span></small>&nbsp;<span class="text-{{type}}">{{include.data.default}}</span>
   {% endif %}
   {% capture INCLUDE_AFTER %}
   {{INCLUDE_AFTER}}
-  <tr class="collapse" id="{{COLLAPSE_ID}}">
-    <td colspan="3">
-      {% include json_schema.html schema=include.data id=include.id %}
-    </td>
-  </tr>
+  <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+    {% include json_schema.html schema=include.data id=include.id %}
+  </div>
   {% endcapture %}
-{% elsif include.data contains "oneOf" %}
+{% elsif include.propName == "array" and include.data contains "properties" %}
+  {% if include.itemTitle %}
+    {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
+  {% elsif include.data.title %}
+    {% capture TITLE %}{{ include.data.title }}{% endcapture %}
+  {% else %}
+    {% capture TITLE %}object{% endcapture %}
+  {% endif %}
+  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{TITLE}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{TITLE}} details">{{TITLE}}</a>
+  {% capture INCLUDE_AFTER %}
+  {{INCLUDE_AFTER}}
+  <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+    {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    {% if include.data.oneOf or include.data.anyOf %}
+      {% include json_schema_object_property.html id=COLLAPSE_ID name="" data=include.data required=include.data.required has_description=false pattern=false %}
+    {% endif %}
+  </div>
+  {% endcapture %}
+{% elsif include.data contains "oneOf" or include.data contains "anyOf" %}
   {% include json_schema_object_property.html id=include.id name=include.name data=include.data required=include.required has_description=false pattern=false %}
 {% elsif include.data contains "type" %}
   {% assign type = include.data.type %}
@@ -57,22 +73,22 @@
     {% else %}
       {% assign minItems = "" %}
     {% endif %}
-  {% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}
+  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID itemTitle=include.propName %}</span>
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
-    {% if include.data.title %}
+    {% if include.itemTitle %}
+      {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
+    {% elsif include.data.title %}
       {% capture TITLE %}{{ include.data.title }}{% endcapture %}
     {% else %}
       {% capture TITLE %}object{% endcapture %}
     {% endif %}
-  <a class="btn btn-outline-primary btn-sm" role="button" data-toggle="collapse" data-target="#{{COLLAPSE_ID}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}">{{TITLE}}</a>
+  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{include.propName | default: TITLE}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{TITLE}} details">{{TITLE}}</a>
     {% capture INCLUDE_AFTER %}
     {{INCLUDE_AFTER}}
-    <tr class="collapse" id="{{COLLAPSE_ID}}">
-      <td colspan="3">
-        {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
-      </td>
-    </tr>
+    <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
+      {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    </div>
     {% endcapture %}
   {% else %}
     <span class="text-danger">Cannot handle object type: {{type}}</span>

@@ -56,6 +56,9 @@
             mkDocSite =
               {
                 online,
+                name ? "all",
+                withYAML ? true,
+                withDoxygen ? true,
                 withPython ? false,
               }:
               let
@@ -65,13 +68,7 @@
                 ]);
               in
               pkgs.stdenv.mkDerivation {
-                pname =
-                  if withPython then
-                    (if online then "mc-rtc-doc-online-python" else "mc-rtc-doc-python")
-                  else if online then
-                    "mc-rtc-doc-ci"
-                  else
-                    "mc-rtc-doc";
+                pname = if online then "mc-rtc-doc-online-${name}" else "mc-rtc-doc-${name}";
                 version = "2.17.1";
                 src = lib.cleanSourceWith {
                   src = ./.;
@@ -79,11 +76,13 @@
                     path: type: (lib.cleanSourceFilter path type) || lib.hasSuffix "/doc/GenerateDoxygen.cmake" path;
                 };
                 nativeBuildInputs = [
+                  pkgs.python3
+                  jekyllEnv
+                ]
+                ++ pkgs.lib.optionals withDoxygen [
                   pkgs.cmake
                   pkgs.doxygen
                   pkgs.doxygen-awesome-css
-                  pkgs.python3
-                  jekyllEnv
                 ]
                 ++ pkgs.lib.optionals withPython [
                   pythonDocEnv
@@ -122,7 +121,10 @@
                     dependencies="$TMPDIR/mc_rtc-dependencies"
                     pythonDoc="$TMPDIR/mc_rtc-python-doc"
                     site="$out/share/doc/mc_rtc/site"
-                    mkdir -p "$source/_plugins" "$doxygen" "$dependencies" "$site"
+                    mkdir -p "$source/_plugins" "$site"
+                    ${pkgs.lib.optionalString withDoxygen ''
+                      mkdir -p "$doxygen" "$dependencies"
+                    ''}
                     ${pkgs.lib.optionalString withPython ''
                       mkdir -p "$pythonDoc"
                       export MC_RTC_PYTHON_SITE_PACKAGES="${pkgs.mc-rtc}/${pkgs.python3.sitePackages}"
@@ -131,53 +133,57 @@
                         "$src/binding/nanobind/docs/source" \
                         "$pythonDoc"
                     ''}
-                    mkdir -p "$doxygenTheme"
-                    cp -r "${pkgs.doxygen-awesome-css}/share/doxygen-awesome-css/." "$doxygenTheme/"
-                    doxygenHeader="$TMPDIR/doxygen-header.html"
-                    ${pkgs.doxygen}/bin/doxygen -w html \
-                      "$doxygenHeader" "$TMPDIR/doxygen-footer.html" "$TMPDIR/doxygen-style.css" \
-                      >/dev/null
-                    ${pkgs.python3}/bin/python3 - "$doxygenHeader" <<'PY'
-                    import sys
-                    from pathlib import Path
+                    ${pkgs.lib.optionalString withDoxygen ''
+                      mkdir -p "$doxygenTheme"
+                      cp -r "${pkgs.doxygen-awesome-css}/share/doxygen-awesome-css/." "$doxygenTheme/"
+                      doxygenHeader="$TMPDIR/doxygen-header.html"
+                      ${pkgs.doxygen}/bin/doxygen -w html \
+                        "$doxygenHeader" "$TMPDIR/doxygen-footer.html" "$TMPDIR/doxygen-style.css" \
+                        >/dev/null
+                      ${pkgs.python3}/bin/python3 - "$doxygenHeader" <<'PY'
+                      import sys
+                      from pathlib import Path
 
-                    path = Path(sys.argv[1])
-                    text = path.read_text()
-                    scripts = """
-                    <style>
-                    doxygen-awesome-dark-mode-toggle {
-                      display: none !important;
-                    }
-                    </style>
-                    <script type="text/javascript">
-                    function setDoxygenTheme(dark) {
-                      document.documentElement.classList.toggle("dark-mode", dark)
-                      document.documentElement.classList.toggle("light-mode", !dark)
-                    }
-                    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
-                    const storedLight = localStorage.getItem("prefers-light-mode-in-dark-mode")
-                    const storedDark = localStorage.getItem("prefers-dark-mode-in-light-mode")
-                    setDoxygenTheme((systemDark && !storedLight) || (!systemDark && storedDark))
-                    window.addEventListener("message", function(event) {
-                      if (event.data && event.data.type === "mc_rtc-theme") {
-                        setDoxygenTheme(Boolean(event.data.dark))
+                      path = Path(sys.argv[1])
+                      text = path.read_text()
+                      scripts = """
+                      <style>
+                      doxygen-awesome-dark-mode-toggle {
+                        display: none !important;
                       }
-                    })
-                    new MutationObserver(function() {
-                      window.parent.postMessage({
-                        type: "mc_rtc-theme",
-                        dark: document.documentElement.classList.contains("dark-mode")
-                      }, "*")
-                    }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-                    </script>
-                    """
-                    path.write_text(text.replace("</head>", scripts + "</head>", 1))
-                    PY
-                    mkdir -p \
-                      "$dependencies/SpaceVecAlg" \
-                      "$dependencies/RBDyn" \
-                      "$dependencies/Tasks" \
-                      "$dependencies/Eigen"
+                      </style>
+                      <script type="text/javascript">
+                      function setDoxygenTheme(dark) {
+                        document.documentElement.classList.toggle("dark-mode", dark)
+                        document.documentElement.classList.toggle("light-mode", !dark)
+                      }
+                      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
+                      const storedLight = localStorage.getItem("prefers-light-mode-in-dark-mode")
+                      const storedDark = localStorage.getItem("prefers-dark-mode-in-light-mode")
+                      setDoxygenTheme((systemDark && !storedLight) || (!systemDark && storedDark))
+                      window.addEventListener("message", function(event) {
+                        if (event.data && event.data.type === "mc_rtc-theme") {
+                          setDoxygenTheme(Boolean(event.data.dark))
+                        }
+                      })
+                      new MutationObserver(function() {
+                        window.parent.postMessage({
+                          type: "mc_rtc-theme",
+                          dark: document.documentElement.classList.contains("dark-mode")
+                        }, "*")
+                      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+                      </script>
+                      """
+                      path.write_text(text.replace("</head>", scripts + "</head>", 1))
+                      PY
+                    ''}
+                    ${pkgs.lib.optionalString withDoxygen ''
+                      mkdir -p \
+                        "$dependencies/SpaceVecAlg" \
+                        "$dependencies/RBDyn" \
+                        "$dependencies/Tasks" \
+                        "$dependencies/Eigen"
+                    ''}
                     cp -r "$src/doc/." "$source/"
                     chmod -R u+w "$source"
 
@@ -190,149 +196,151 @@
                       "$src/doc/_plugins/doxygen.in.rb" \
                       > "$source/_plugins/doxygen.rb"
 
-                    cat > "$TMPDIR/sva_aliases.h" <<'EOF'
-                    namespace sva {
-                    using PTransformd = PTransform<double>;
-                    using MotionVecd = MotionVec<double>;
-                    using ForceVecd = ForceVec<double>;
-                    using ImpedanceVecd = ImpedanceVec<double>;
-                    using AdmittanceVecd = AdmittanceVec<double>;
-                    using RBInertiad = RBInertia<double>;
-                    using ABInertiad = ABInertia<double>;
-                    }
-                    EOF
+                    ${pkgs.lib.optionalString withDoxygen ''
+                      cat > "$TMPDIR/sva_aliases.h" <<'EOF'
+                      namespace sva {
+                      using PTransformd = PTransform<double>;
+                      using MotionVecd = MotionVec<double>;
+                      using ForceVecd = ForceVec<double>;
+                      using ImpedanceVecd = ImpedanceVec<double>;
+                      using AdmittanceVecd = AdmittanceVec<double>;
+                      using RBInertiad = RBInertia<double>;
+                      using ABInertiad = ABInertia<double>;
+                      }
+                      EOF
 
-                    generate_tagfile() {
-                      name="$1"
-                      input="$2"
-                      dependency_output="$3"
-                      tagfile="$TMPDIR/$name.doxytag"
-                      cat > "$TMPDIR/$name.Doxyfile" <<EOF
-                    PROJECT_NAME = $name
-                    INPUT = $input
-                    RECURSIVE = YES
-                    EXTRACT_ALL = YES
-                    EXTRACT_STATIC = YES
-                    HIDE_UNDOC_MEMBERS = NO
-                    GENERATE_HTML = ${if online then "NO" else "YES"}
-                    OUTPUT_DIRECTORY = $dependency_output
-                    HTML_OUTPUT = html
-                    GENERATE_XML = NO
-                    GENERATE_LATEX = NO
-                    USE_MATHJAX = YES
-                    GENERATE_TAGFILE = $tagfile
-                    QUIET = YES
-                    EOF
-                      ${pkgs.doxygen}/bin/doxygen "$TMPDIR/$name.Doxyfile"
-                    if [ "$name" = SpaceVecAlg ]; then
-                      ${pkgs.python3}/bin/python3 - "$tagfile" <<'PY'
-                    import sys
-                    import xml.etree.ElementTree as ET
+                      generate_tagfile() {
+                        name="$1"
+                        input="$2"
+                        dependency_output="$3"
+                        tagfile="$TMPDIR/$name.doxytag"
+                        cat > "$TMPDIR/$name.Doxyfile" <<EOF
+                      PROJECT_NAME = $name
+                      INPUT = $input
+                      RECURSIVE = YES
+                      EXTRACT_ALL = YES
+                      EXTRACT_STATIC = YES
+                      HIDE_UNDOC_MEMBERS = NO
+                      GENERATE_HTML = ${if online then "NO" else "YES"}
+                      OUTPUT_DIRECTORY = $dependency_output
+                      HTML_OUTPUT = html
+                      GENERATE_XML = NO
+                      GENERATE_LATEX = NO
+                      USE_MATHJAX = YES
+                      GENERATE_TAGFILE = $tagfile
+                      QUIET = YES
+                      EOF
+                        ${pkgs.doxygen}/bin/doxygen "$TMPDIR/$name.Doxyfile"
+                      if [ "$name" = SpaceVecAlg ]; then
+                        ${pkgs.python3}/bin/python3 - "$tagfile" <<'PY'
+                      import sys
+                      import xml.etree.ElementTree as ET
 
-                    tagfile = sys.argv[1]
-                    tree = ET.parse(tagfile)
-                    root = tree.getroot()
-                    targets = {
-                      "PTransformd": "classsva_1_1PTransform.html",
-                      "MotionVecd": "classsva_1_1MotionVec.html",
-                      "ForceVecd": "classsva_1_1ForceVec.html",
-                      "ImpedanceVecd": "classsva_1_1ImpedanceVec.html",
-                      "AdmittanceVecd": "classsva_1_1AdmittanceVec.html",
-                      "RBInertiad": "classsva_1_1RBInertia.html",
-                      "ABInertiad": "classsva_1_1ABInertia.html",
-                    }
-                    for compound in root.findall("compound"):
-                      if compound.findtext("name") != "sva":
-                          continue
-                      for member in compound.findall("member[@kind='typedef']"):
-                          name = member.findtext("name")
-                          if name in targets:
-                              member.find("anchorfile").text = targets[name]
-                              member.find("anchor").text = ""
-                    tree.write(tagfile, encoding="utf-8", xml_declaration=True)
-                    PY
-                    elif [ "$name" = Eigen ]; then
-                      ${pkgs.python3}/bin/python3 - "$tagfile" <<'PY'
-                    import sys
-                    import xml.etree.ElementTree as ET
+                      tagfile = sys.argv[1]
+                      tree = ET.parse(tagfile)
+                      root = tree.getroot()
+                      targets = {
+                        "PTransformd": "classsva_1_1PTransform.html",
+                        "MotionVecd": "classsva_1_1MotionVec.html",
+                        "ForceVecd": "classsva_1_1ForceVec.html",
+                        "ImpedanceVecd": "classsva_1_1ImpedanceVec.html",
+                        "AdmittanceVecd": "classsva_1_1AdmittanceVec.html",
+                        "RBInertiad": "classsva_1_1RBInertia.html",
+                        "ABInertiad": "classsva_1_1ABInertia.html",
+                      }
+                      for compound in root.findall("compound"):
+                        if compound.findtext("name") != "sva":
+                            continue
+                        for member in compound.findall("member[@kind='typedef']"):
+                            name = member.findtext("name")
+                            if name in targets:
+                                member.find("anchorfile").text = targets[name]
+                                member.find("anchor").text = ""
+                      tree.write(tagfile, encoding="utf-8", xml_declaration=True)
+                      PY
+                      elif [ "$name" = Eigen ]; then
+                        ${pkgs.python3}/bin/python3 - "$tagfile" <<'PY'
+                      import sys
+                      import xml.etree.ElementTree as ET
 
-                    tagfile = sys.argv[1]
-                    tree = ET.parse(tagfile)
-                    root = tree.getroot()
-                    targets = {
-                      "MatrixXd": "classEigen_1_1Matrix.html",
-                      "MatrixXf": "classEigen_1_1Matrix.html",
-                      "MatrixXi": "classEigen_1_1Matrix.html",
-                      "MatrixXcd": "classEigen_1_1Matrix.html",
-                      "MatrixXcf": "classEigen_1_1Matrix.html",
-                      "VectorXd": "classEigen_1_1Matrix.html",
-                      "VectorXf": "classEigen_1_1Matrix.html",
-                      "VectorXi": "classEigen_1_1Matrix.html",
-                      "VectorXcd": "classEigen_1_1Matrix.html",
-                      "VectorXcf": "classEigen_1_1Matrix.html",
-                      "Vector2d": "classEigen_1_1Matrix.html",
-                      "Vector3d": "classEigen_1_1Matrix.html",
-                      "Vector4d": "classEigen_1_1Matrix.html",
-                      "Vector6d": "classEigen_1_1Matrix.html",
-                      "RowVectorXd": "classEigen_1_1Matrix.html",
-                      "RowVectorXf": "classEigen_1_1Matrix.html",
-                      "RowVectorXi": "classEigen_1_1Matrix.html",
-                      "Quaterniond": "classEigen_1_1Quaternion.html",
-                      "Quaternionf": "classEigen_1_1Quaternion.html",
-                      "AngleAxisd": "classEigen_1_1AngleAxis.html",
-                      "AngleAxisf": "classEigen_1_1AngleAxis.html",
-                      "Isometry2d": "classEigen_1_1Transform.html",
-                      "Isometry3d": "classEigen_1_1Transform.html",
-                      "Affine2d": "classEigen_1_1Transform.html",
-                      "Affine3d": "classEigen_1_1Transform.html",
-                      "Projective2d": "classEigen_1_1Transform.html",
-                      "Projective3d": "classEigen_1_1Transform.html",
-                      "Translation2d": "classEigen_1_1Translation.html",
-                      "Translation3d": "classEigen_1_1Translation.html",
-                    }
-                    namespace = next(
-                        compound for compound in root.findall("compound")
-                        if compound.get("kind") == "namespace"
-                        and compound.findtext("name") == "Eigen"
-                    )
-                    members = {
-                        member.findtext("name"): member
-                        for member in namespace.findall("member[@kind='typedef']")
-                    }
-                    for name, anchorfile in targets.items():
-                        member = members.get(name)
-                        if member is None:
-                            member = ET.SubElement(namespace, "member", kind="typedef")
-                            ET.SubElement(member, "name").text = name
-                            ET.SubElement(member, "anchorfile")
-                            ET.SubElement(member, "anchor")
-                        member.find("anchorfile").text = anchorfile
-                        member.find("anchor").text = ""
-                    tree.write(tagfile, encoding="utf-8", xml_declaration=True)
-                    PY
-                    fi
-                      printf '%s\n' "$tagfile"
-                    }
+                      tagfile = sys.argv[1]
+                      tree = ET.parse(tagfile)
+                      root = tree.getroot()
+                      targets = {
+                        "MatrixXd": "classEigen_1_1Matrix.html",
+                        "MatrixXf": "classEigen_1_1Matrix.html",
+                        "MatrixXi": "classEigen_1_1Matrix.html",
+                        "MatrixXcd": "classEigen_1_1Matrix.html",
+                        "MatrixXcf": "classEigen_1_1Matrix.html",
+                        "VectorXd": "classEigen_1_1Matrix.html",
+                        "VectorXf": "classEigen_1_1Matrix.html",
+                        "VectorXi": "classEigen_1_1Matrix.html",
+                        "VectorXcd": "classEigen_1_1Matrix.html",
+                        "VectorXcf": "classEigen_1_1Matrix.html",
+                        "Vector2d": "classEigen_1_1Matrix.html",
+                        "Vector3d": "classEigen_1_1Matrix.html",
+                        "Vector4d": "classEigen_1_1Matrix.html",
+                        "Vector6d": "classEigen_1_1Matrix.html",
+                        "RowVectorXd": "classEigen_1_1Matrix.html",
+                        "RowVectorXf": "classEigen_1_1Matrix.html",
+                        "RowVectorXi": "classEigen_1_1Matrix.html",
+                        "Quaterniond": "classEigen_1_1Quaternion.html",
+                        "Quaternionf": "classEigen_1_1Quaternion.html",
+                        "AngleAxisd": "classEigen_1_1AngleAxis.html",
+                        "AngleAxisf": "classEigen_1_1AngleAxis.html",
+                        "Isometry2d": "classEigen_1_1Transform.html",
+                        "Isometry3d": "classEigen_1_1Transform.html",
+                        "Affine2d": "classEigen_1_1Transform.html",
+                        "Affine3d": "classEigen_1_1Transform.html",
+                        "Projective2d": "classEigen_1_1Transform.html",
+                        "Projective3d": "classEigen_1_1Transform.html",
+                        "Translation2d": "classEigen_1_1Translation.html",
+                        "Translation3d": "classEigen_1_1Translation.html",
+                      }
+                      namespace = next(
+                          compound for compound in root.findall("compound")
+                          if compound.get("kind") == "namespace"
+                          and compound.findtext("name") == "Eigen"
+                      )
+                      members = {
+                          member.findtext("name"): member
+                          for member in namespace.findall("member[@kind='typedef']")
+                      }
+                      for name, anchorfile in targets.items():
+                          member = members.get(name)
+                          if member is None:
+                              member = ET.SubElement(namespace, "member", kind="typedef")
+                              ET.SubElement(member, "name").text = name
+                              ET.SubElement(member, "anchorfile")
+                              ET.SubElement(member, "anchor")
+                          member.find("anchorfile").text = anchorfile
+                          member.find("anchor").text = ""
+                      tree.write(tagfile, encoding="utf-8", xml_declaration=True)
+                      PY
+                      fi
+                        printf '%s\n' "$tagfile"
+                      }
 
-                    sva_tagfile="$(generate_tagfile SpaceVecAlg "${pkgs.spacevecalg}/include $TMPDIR/sva_aliases.h" "$dependencies/SpaceVecAlg")"
-                    rbdyn_tagfile="$(generate_tagfile RBDyn ${pkgs.rbdyn}/include "$dependencies/RBDyn")"
-                    tasks_tagfile="$(generate_tagfile Tasks ${pkgs.tasks}/include "$dependencies/Tasks")"
-                    eigen_tagfile="$(generate_tagfile Eigen ${pkgs.eigen}/include/eigen3 "$dependencies/Eigen")"
+                      sva_tagfile="$(generate_tagfile SpaceVecAlg "${pkgs.spacevecalg}/include $TMPDIR/sva_aliases.h" "$dependencies/SpaceVecAlg")"
+                      rbdyn_tagfile="$(generate_tagfile RBDyn ${pkgs.rbdyn}/include "$dependencies/RBDyn")"
+                      tasks_tagfile="$(generate_tagfile Tasks ${pkgs.tasks}/include "$dependencies/Tasks")"
+                      eigen_tagfile="$(generate_tagfile Eigen ${pkgs.eigen}/include/eigen3 "$dependencies/Eigen")"
 
-                    cmake -DMC_RTC_DOCUMENTATION_TEMPLATE="$src/doc/Doxyfile.extra.in" \
-                      -DMC_RTC_DOXYFILE="$TMPDIR/mc_rtc.Doxyfile" \
-                      -DDOXYGEN_EXECUTABLE="${pkgs.doxygen}/bin/doxygen" \
-                      -DPROJECT_SOURCE_DIR="$src" \
-                      -DPROJECT_VERSION=2.17.1 \
-                      -DMC_RTC_DOXYGEN_OUTPUT_DIRECTORY="$doxygen" \
-                      -DMC_RTC_DOXYGEN_HTML_OUTPUT=doxygen-html \
-                      -DMC_RTC_DOXYGEN_GENERATE_TAGFILE="$doxygen/doxygen-html/mc_rtc.doxytag" \
-                      -DMC_RTC_DOXYGEN_HTML_HEADER="$doxygenHeader" \
-                      -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="$doxygenTheme/doxygen-awesome.css $doxygenTheme/doxygen-awesome-sidebar-only.css" \
-                      -DMC_RTC_DOXYGEN_EXTRA_FILES="$doxygenTheme/doxygen-awesome-fragment-copy-button.js $doxygenTheme/doxygen-awesome-paragraph-link.js $doxygenTheme/doxygen-awesome-interactive-toc.js $doxygenTheme/doxygen-awesome-tabs.js" \
-                      -DMC_RTC_DOXYGEN_TAGFILES="$sva_tagfile=${dependencyUrls.sva} $rbdyn_tagfile=${dependencyUrls.rbdyn} $tasks_tagfile=${dependencyUrls.tasks} $eigen_tagfile=${dependencyUrls.eigen}" \
-                      -DMC_RTC_DOXYGEN_PREDEFINED="PTransformd=PTransform<double> MotionVecd=MotionVec<double> ForceVecd=ForceVec<double> ImpedanceVecd=ImpedanceVec<double> AdmittanceVecd=AdmittanceVec<double> RBInertiad=RBInertia<double> ABInertiad=ABInertia<double>" \
-                      -P "$src/doc/GenerateDoxygen.cmake"
+                      cmake -DMC_RTC_DOCUMENTATION_TEMPLATE="$src/doc/Doxyfile.extra.in" \
+                        -DMC_RTC_DOXYFILE="$TMPDIR/mc_rtc.Doxyfile" \
+                        -DDOXYGEN_EXECUTABLE="${pkgs.doxygen}/bin/doxygen" \
+                        -DPROJECT_SOURCE_DIR="$src" \
+                        -DPROJECT_VERSION=2.17.1 \
+                        -DMC_RTC_DOXYGEN_OUTPUT_DIRECTORY="$doxygen" \
+                        -DMC_RTC_DOXYGEN_HTML_OUTPUT=doxygen-html \
+                        -DMC_RTC_DOXYGEN_GENERATE_TAGFILE="$doxygen/doxygen-html/mc_rtc.doxytag" \
+                        -DMC_RTC_DOXYGEN_HTML_HEADER="$doxygenHeader" \
+                        -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="$doxygenTheme/doxygen-awesome.css $doxygenTheme/doxygen-awesome-sidebar-only.css" \
+                        -DMC_RTC_DOXYGEN_EXTRA_FILES="$doxygenTheme/doxygen-awesome-fragment-copy-button.js $doxygenTheme/doxygen-awesome-paragraph-link.js $doxygenTheme/doxygen-awesome-interactive-toc.js $doxygenTheme/doxygen-awesome-tabs.js" \
+                        -DMC_RTC_DOXYGEN_TAGFILES="$sva_tagfile=${dependencyUrls.sva} $rbdyn_tagfile=${dependencyUrls.rbdyn} $tasks_tagfile=${dependencyUrls.tasks} $eigen_tagfile=${dependencyUrls.eigen}" \
+                        -DMC_RTC_DOXYGEN_PREDEFINED="PTransformd=PTransform<double> MotionVecd=MotionVec<double> ForceVecd=ForceVec<double> ImpedanceVecd=ImpedanceVec<double> AdmittanceVecd=AdmittanceVec<double> RBInertiad=RBInertia<double> ABInertiad=ABInertia<double>" \
+                        -P "$src/doc/GenerateDoxygen.cmake"
+                    ''}
 
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
@@ -347,6 +355,9 @@
                       # Deployed under https://jrl-umi3218.github.io/mc_rtc/
                       echo "baseurl: /mc_rtc" >> "$extraConfig"
                     ''}
+                    ${pkgs.lib.optionalString (!withYAML) ''
+                      export MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS=1
+                    ''}
                     ${jekyllEnv}/bin/jekyll build \
                       --source "$source" \
                       --destination "$site" \
@@ -355,22 +366,84 @@
                       mkdir -p "$site/python-api"
                       cp -r "$pythonDoc/." "$site/python-api/"
                     ''}
-                    mkdir -p "$site/dependencies"
-                    cp -r "$dependencies/." "$site/dependencies/"
-                    mkdir -p "$site/doxygen/HEAD"
-                    cp -r "$doxygen/doxygen-html/." "$site/doxygen/HEAD/"
+                    ${pkgs.lib.optionalString withDoxygen ''
+                      mkdir -p "$site/dependencies"
+                      cp -r "$dependencies/." "$site/dependencies/"
+                      mkdir -p "$site/doxygen/HEAD"
+                      cp -r "$doxygen/doxygen-html/." "$site/doxygen/HEAD/"
+                    ''}
                   '';
               };
           in
           {
-            packages.mc-rtc-doc = mkDocSite { online = false; };
-            packages.mc-rtc-doc-online = mkDocSite { online = true; };
+            packages.mc-rtc-doc = mkDocSite {
+              online = false;
+              name = "all";
+              withYAML = true;
+              withDoxygen = true;
+              withPython = true;
+            };
+            packages.mc-rtc-doc-online = mkDocSite {
+              online = true;
+              name = "all";
+              withYAML = true;
+              withDoxygen = true;
+              withPython = true;
+            };
+            packages.mc-rtc-doc-yaml = mkDocSite {
+              online = false;
+              name = "yaml";
+              withYAML = true;
+              withDoxygen = false;
+              withPython = false;
+            };
+            packages.mc-rtc-doc-online-yaml = mkDocSite {
+              online = true;
+              name = "yaml";
+              withYAML = true;
+              withDoxygen = false;
+              withPython = false;
+            };
+            packages.mc-rtc-doc-doxygen = mkDocSite {
+              online = false;
+              name = "doxygen";
+              withYAML = false;
+              withDoxygen = true;
+              withPython = false;
+            };
+            packages.mc-rtc-doc-online-doxygen = mkDocSite {
+              online = true;
+              name = "doxygen";
+              withYAML = false;
+              withDoxygen = true;
+              withPython = false;
+            };
             packages.mc-rtc-doc-python = mkDocSite {
               online = false;
+              name = "python";
+              withYAML = false;
+              withDoxygen = false;
               withPython = true;
             };
             packages.mc-rtc-doc-online-python = mkDocSite {
               online = true;
+              name = "python";
+              withYAML = false;
+              withDoxygen = false;
+              withPython = true;
+            };
+            packages.mc-rtc-doc-all = mkDocSite {
+              online = false;
+              name = "all";
+              withYAML = true;
+              withDoxygen = true;
+              withPython = true;
+            };
+            packages.mc-rtc-doc-online-all = mkDocSite {
+              online = true;
+              name = "all";
+              withYAML = true;
+              withDoxygen = true;
               withPython = true;
             };
           };
