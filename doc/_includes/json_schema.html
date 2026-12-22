@@ -8,6 +8,9 @@
       {% if include.schema.api %}
         <a href="{{site.baseurl}}/doxygen.html#{{include.schema.api}}">[API]</a>
       {% endif %}</span><br />
+    {% if include.schema.source_file %}
+      <small class="schema-source">defined in <code>{{include.schema.source_file}}</code></small>
+    {% endif %}
     <div class="float-right">
       <small class="text-muted text-right">{{include.schema.description | liquefy}}</small>
     </div>

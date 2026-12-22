@@ -111,11 +111,13 @@ module Jekyll
         return schema
       end
       if schema.has_key?("allOf")
+        source_file = schema["source_file"]
         schema["allOf"].each_index{ | index |
           resolveAllOf(schema["allOf"][index])
           schema = schema.deep_merge(resolveAllOf(schema["allOf"][index]))
         }
         schema.delete("allOf");
+        schema["source_file"] = source_file if source_file
       end
       schema.each{ | key, value |
         schema[key] = resolveAllOf(schema[key])
@@ -191,6 +193,12 @@ module Jekyll
 
     def generate(site)
       return if ENV['MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS'] == '1'
+
+      site.data["schemas"].each { |category, schemas|
+        schemas.each { |name, schema|
+          schema["source_file"] = "doc/_data/schemas/#{category}/#{name}.json"
+        }
+      }
 
       site.data["schemas"].each { |category, schemas|
         if category != "common"
