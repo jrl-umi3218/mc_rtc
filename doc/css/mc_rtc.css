@@ -410,6 +410,12 @@ footer hr {
     margin-right: 5px;
 }
 
+.json-category-drawer .list-group-item
+{
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .json-category-toggle,
 .json-category-backdrop,
 .json-category-drawer-header,
@@ -500,7 +506,7 @@ footer hr {
   gap: 0.75rem;
   align-items: center;
   padding: 0.75rem;
-  margin-right: 0.75rem;
+  margin: 0 0.75rem;
   border: 1px solid var(--mc-border);
   border-radius: 0.25rem;
   background: var(--mc-surface-muted);
@@ -536,6 +542,16 @@ footer hr {
 .json-schema-detail-trigger
 {
   border-radius: 999px;
+}
+
+.schema-one-of-option > .json-schema-detail-trigger
+{
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .json-empty-state
@@ -634,7 +650,7 @@ html[data-theme="dark"] .text-number
 
 .card-schema > .card-body
 {
-  padding-bottom: 5px;
+  padding-bottom: 1.25rem;
 }
 
 .object-property-description
