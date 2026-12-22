@@ -783,6 +783,11 @@ html[data-theme="dark"] .text-number
   margin-left: -15px;
 }
 
+.json-schema-content
+{
+  min-width: 0;
+}
+
 @media (min-width: 992px)
 {
   .json-documentation
