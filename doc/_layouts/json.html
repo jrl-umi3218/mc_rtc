@@ -389,7 +389,35 @@ $(function() {
         }
         $properties.append($property);
       });
-      if(schema.additionalProperties === true) {
+      if(schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+        var $additional = $('<div class="schema-property-card schema-map-property"></div>');
+        var additional = schema.additionalProperties;
+        var $additionalDescription = $('<div class="schema-property-description text-secondary"><small></small></div>').hide();
+        var $additionalValue = $('<div class="schema-property-value"></div>');
+        $additional.append($additionalDescription, $additionalValue);
+        if(additional.$ref) {
+          loadJson(new URL(additional.$ref, context.url).href).then(function(payload) {
+            return resolveRoot(payload.data, payload.url).then(function(resolved) {
+              return {schema: resolved, url: payload.url};
+            });
+          }).then(function(resolvedPayload) {
+            $additionalValue.empty().append(renderValue(resolvedPayload.schema, {url: resolvedPayload.url, schema: resolvedPayload.schema}, '*'));
+            if(resolvedPayload.schema.description) {
+              $additionalDescription.find('small').text(resolvedPayload.schema.description);
+              $additionalDescription.show();
+            }
+          }).catch(function(error) {
+            $additionalValue.empty().append($('<div class="text-danger"></div>').text('Unable to load additional property schema: ' + error));
+          });
+        } else {
+          $additionalValue.append(renderValue(additional, context, '*'));
+          if(additional.description) {
+            $additionalDescription.find('small').text(additional.description);
+            $additionalDescription.show();
+          }
+        }
+        $properties.append($additional);
+      } else if(schema.additionalProperties === true) {
         $properties.append($('<div class="schema-property-note"><span class="text-info"><strong>Note:</strong> Additional properties are allowed (any type).</span></div>'));
       } else if(schema.additionalProperties) {
         $properties.append($('<div class="schema-property-note"><span class="text-info"><i>This schema allows additional properties, please refer to the description and examples for details.</i></span></div>'));
