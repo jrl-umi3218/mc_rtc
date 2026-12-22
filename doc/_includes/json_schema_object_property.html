@@ -1,7 +1,7 @@
 {% capture INCLUDE_AFTER %}{% endcapture %}
 {% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.name}}{% endcapture %}
-<div class="schema-property-card">
-  {% if include.name != "*" %}
+<div class="schema-property-card{% if include.name == "" %} schema-property-card-no-name{% endif %}">
+  {% if include.name != "*" and include.name != "" %}
     <div class="schema-property-name">
       {% if include.required contains include.name %}<strong>{% endif %}
       {% if include.pattern %}<i>{% endif %}

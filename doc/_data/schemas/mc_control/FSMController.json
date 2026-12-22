@@ -72,10 +72,7 @@
       "type": "array",
       "description": "Distance constraints.",
       "items": {
-        "oneOf": [
-          { "$ref": "../ConstraintSet/DistanceConstraint.json" },
-          { "$ref": "../ConstraintSet/CollisionsConstraint.json" }
-        ]
+        "$ref": "../ConstraintSet/DistanceConstraint.json"
       }
     },
     "collisions": {

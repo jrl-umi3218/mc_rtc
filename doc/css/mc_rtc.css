@@ -483,6 +483,11 @@ footer hr {
   grid-column: 2 / -1;
 }
 
+.schema-property-card-no-name .schema-one-of
+{
+  grid-column: 1 / -1;
+}
+
 .schema-one-of-row
 {
   display: grid;
