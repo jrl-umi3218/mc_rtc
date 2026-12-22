@@ -161,15 +161,26 @@ $(document).ready(function()
     });
   }
 
-  var param=window.location.hash.substring(1);
-  if(param.length)
+  function showHash(param)
   {
+    if(!param.length)
+    {
+      return;
+    }
+
     var category = param.split('/')[0];
     var name = param.split('/')[1];
     if(name && name.length)
     {
+      $('.collapseSchema').collapse('hide');
       $('#collapse_' + category + '_' + name).collapse('show');
       $('#' + category + '_' + name + '_link').toggleClass('active', true);
+      setEmptyState(false);
+    }
+    else if($('#collapse_' + category + '.collapseSchema').length)
+    {
+      $('.collapseSchema').collapse('hide');
+      $('#collapse_' + category).collapse('show');
       setEmptyState(false);
     }
     else
@@ -182,6 +193,12 @@ $(document).ready(function()
     $('.chevron-right', $('#' + category + '_link')).toggle();
     $('#' + category + '-objects').collapse();
   }
+
+  showHash(window.location.hash.substring(1));
+  $(window).on('hashchange', function()
+  {
+    showHash(window.location.hash.substring(1));
+  });
 
   $('.list-group-item-category').on('click', function() {
             var $this = $(this);

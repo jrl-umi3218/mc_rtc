@@ -32,11 +32,11 @@
     {% include json_schema.html schema=include.data id=include.id %}
   </div>
   {% endcapture %}
-{% elsif include.propName == "array" and include.data contains "properties" %}
+{% elsif include.propName == "array" and (include.data contains "properties" or include.data contains "oneOf" or include.data contains "anyOf") %}
   {% if include.itemTitle %}
     {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
   {% elsif include.data.title %}
-    {% capture TITLE %}{{ include.data.title }}{% endcapture %}
+    {% capture TITLE %}[{{ include.data.title }}]{% endcapture %}
   {% else %}
     {% capture TITLE %}object{% endcapture %}
   {% endif %}
@@ -44,7 +44,9 @@
   {% capture INCLUDE_AFTER %}
   {{INCLUDE_AFTER}}
   <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
-    {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    {% if include.data.type %}
+      {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+    {% endif %}
     {% if include.data.oneOf or include.data.anyOf %}
       {% include json_schema_object_property.html id=COLLAPSE_ID name="" data=include.data required=include.data.required has_description=false pattern=false %}
     {% endif %}
@@ -73,7 +75,7 @@
     {% else %}
       {% assign minItems = "" %}
     {% endif %}
-  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID itemTitle=include.propName %}</span>
+  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}</span>
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
     {% if include.itemTitle %}

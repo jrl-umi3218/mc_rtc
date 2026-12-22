@@ -1,7 +1,7 @@
 {% capture INCLUDE_AFTER %}{% endcapture %}
 {% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.name}}{% endcapture %}
-<div class="schema-property-card">
-  {% if include.name != "*" %}
+<div class="schema-property-card{% if include.name == "" or include.name == "*" %} schema-property-card-no-name{% endif %}">
+  {% if include.name != "*" and include.name != "" %}
     <div class="schema-property-name">
       {% if include.required contains include.name %}<strong>{% endif %}
       {% if include.pattern %}<i>{% endif %}
@@ -21,7 +21,7 @@
           <div class="schema-one-of-row">
             <div class="schema-one-of-option">
               {% if data contains "properties" %}
-                {% if include.name == nil or include.name == "" %}
+                {% if include.name == nil or include.name == "" or include.name == "*" or include.name == "array" %}
                   {% assign alternative_title = data.title | default: "object" %}
                   {% capture alternative_id %}collapse_{{include.id}}_oneOf_{{forloop.index0}}{% endcapture %}
                   <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{alternative_id}}" data-detail-name="{{alternative_title}}" aria-expanded="false" aria-controls="{{alternative_id}}" aria-label="View {{alternative_title}} details">{{alternative_title}}</a>
@@ -54,13 +54,6 @@
             <div class="schema-one-of-description text-secondary">
               {% if data.description %}
                 <small>{{data.description | liquefy}}</small>
-              {% endif %}
-              {% if data.properties %}
-                {% for propData in data.properties %}
-                  {% if propData[1].description %}
-                    <small>{{propData[0]}}: {{propData[1].description | liquefy}}</small>
-                  {% endif %}
-                {% endfor %}
               {% endif %}
             </div>
           </div>

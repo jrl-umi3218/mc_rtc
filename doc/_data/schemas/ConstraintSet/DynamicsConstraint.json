@@ -6,6 +6,7 @@
     },
     {
       "title": "mc_solver::DynamicsConstraint",
+      "description": "Enforces the robot's dynamics and joint torque limits.",
       "type": "object",
       "properties":
       {

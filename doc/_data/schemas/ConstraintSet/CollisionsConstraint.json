@@ -1,6 +1,6 @@
 {
   "title": "mc_solver::CollisionsConstraint",
-  "description": "Deprecated, use mc_solver::DistanceConstraint (\"type\": \"distanceLimit\") instead",
+  "description": "Deprecated collision constraint; use mc_solver::DistanceConstraint to enforce distance limits.",
   "type": "object",
   "properties":
   {
