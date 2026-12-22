@@ -508,6 +508,23 @@ footer hr {
   grid-column: 1 / -1;
 }
 
+.schema-map-property .schema-one-of
+{
+  grid-column: 1 / -1;
+}
+
+.schema-map-property .schema-property-value
+{
+  grid-column: 1 / -1;
+  border-left: 0;
+}
+
+.schema-map-property .schema-property-description
+{
+  grid-column: 1 / -1;
+  padding: 0.85rem 0.85rem 0;
+}
+
 .schema-one-of-row
 {
   display: grid;
@@ -1249,6 +1266,14 @@ html[data-theme="dark"] .text-number
   {
     grid-column: auto;
     margin-right: 0;
+  }
+
+  .schema-map-property .schema-property-value,
+  .schema-map-property .schema-one-of,
+  .schema-map-property .schema-property-description
+  {
+    grid-column: auto;
+    padding: 0;
   }
 
   .schema-array-with-alternatives,

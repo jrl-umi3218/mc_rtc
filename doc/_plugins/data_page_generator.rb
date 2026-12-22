@@ -28,6 +28,15 @@ module Jekyll
       return @categories.include?(category)
     end
 
+    def schema_description(schema)
+      return schema["description"] if schema["description"]
+      Array(schema["allOf"]).each do |part|
+        description = schema_description(part) if part.is_a?(Hash)
+        return description if description
+      end
+      nil
+    end
+
     def initialize(site, base, out, schemas, categories, links = {})
       @site = site
       @base = base
@@ -63,7 +72,7 @@ module Jekyll
             self.data['schema_manifest'][category][name] = {
               "title" => schema["title"] || name,
               "display" => schema["title"] ? schema["title"].split("::").last : name,
-              "description" => schema["description"],
+              "description" => schema_description(schema),
               "schema_type" => schema["type"],
               "schema_url" => "json/schemas/#{category}/#{name}.json",
               "source_url" => schema["source_url"],

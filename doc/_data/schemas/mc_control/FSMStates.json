@@ -5,7 +5,6 @@
   "properties": {},
   "additionalProperties":
   {
-    "_expand": "true",
     "$ref": "../common/StatesProperty.json"
   }
 }
