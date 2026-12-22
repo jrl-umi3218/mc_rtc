@@ -1,4 +1,3 @@
-<!-- <pre>ITEM: {{ include | jsonify }}</pre>  -->
 {% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.propName}}{% endcapture %}
 {% if include.data contains "enum" or include.data contains "const" %}
   {% if include.data contains "const" %}
@@ -79,7 +78,6 @@
     {% endif %}
   <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}</span>
   {% elsif type == "object" %}
-    <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
     {% if include.itemTitle %}
       {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
     {% elsif include.data.title %}
