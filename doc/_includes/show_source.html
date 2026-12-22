@@ -9,7 +9,8 @@
 <div class="card bg-light card-source">
   <div class="card-body">
 {% if include.lang == "json" %}
-  {% highlight json %}{{ source }}{% endhighlight %}
+  {% capture highlighted_source %}{% highlight json %}{{ source }}{% endhighlight %}{% endcapture %}
+  {{ highlighted_source | link_json_references: include.references, include.reference_prefix }}
 {% elsif include.lang == "yaml" %}
   {% highlight yaml %}{{ source }}{% endhighlight %}
 {% elsif include.lang == "cpp" %}

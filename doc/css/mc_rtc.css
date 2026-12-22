@@ -544,6 +544,74 @@ footer hr {
   border-radius: 999px;
 }
 
+.schema-card-title-row
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.schema-card-title-row h6
+{
+  margin-bottom: 0;
+}
+
+.schema-card-actions
+{
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.schema-card-actions .schema-raw-trigger
+{
+  border-color: transparent;
+  color: var(--mc-muted);
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.schema-card-actions .schema-raw-trigger:hover,
+.schema-card-actions .schema-raw-trigger:focus
+{
+  border-color: var(--mc-border);
+  color: var(--mc-link);
+}
+
+.schema-card-description
+{
+  margin-top: 0.35rem;
+  text-align: right;
+}
+
+.schema-raw-reference-panels
+{
+  display: block;
+}
+
+.schema-raw-source
+{
+  display: block;
+  margin-top: 0.75rem;
+  text-align: right;
+}
+
+.schema-raw-references
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.schema-raw-reference-navigation
+{
+  margin-bottom: 0.75rem;
+}
+
 .schema-one-of-option > .json-schema-detail-trigger
 {
   align-self: center;

@@ -381,6 +381,7 @@ $(document).ready(function()
         panel: $open,
         trigger: $open.data('detail-trigger')
       });
+
       replacingDetail = true;
       $open.one('hidden.bs.collapse', function() {
         $target.collapse('show');
@@ -398,6 +399,10 @@ $(document).ready(function()
     {
       $target.collapse('show');
     }
+  });
+
+  $(document).on('click', '.json-close-detail-link', function() {
+    $('.json-nested-schema.show').collapse('hide');
   });
 
   $('#json-category-toggle').on('click', function() {

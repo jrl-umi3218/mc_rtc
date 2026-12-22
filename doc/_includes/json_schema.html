@@ -1,17 +1,21 @@
 {% if include.schema %}
+{% capture rawSchemaId %}collapse_{{include.id}}_raw{% endcapture %}
 <div class="card card-schema">
   <div class="card-header">
-    <span style="float:left;">
+    <div class="schema-card-title-row">
       <h6 class="text-primary font-weight-bold">{{ include.schema.title | default: "object" }}</h6>
-    </span>
-    <span style="float:right;">
+      <div class="schema-card-actions">
       {% if include.schema.api %}
         <a href="{{site.baseurl}}/doxygen.html#{{include.schema.api}}">[API]</a>
-      {% endif %}</span><br />
-    {% if include.schema.source_file %}
-      <small class="schema-source">defined in <code>{{include.schema.source_file}}</code></small>
-    {% endif %}
-    <div class="float-right">
+      {% endif %}
+      {% if include.schema.raw_source %}
+        <a class="btn btn-outline-primary btn-sm schema-raw-trigger json-schema-detail-trigger" role="button"
+           data-target="#{{rawSchemaId}}" data-detail-name="{{include.schema.title | default: "object"}}"
+           aria-expanded="false" aria-controls="{{rawSchemaId}}">Raw schema</a>
+      {% endif %}
+      </div>
+    </div>
+    <div class="schema-card-description">
       <small class="text-muted text-right">{{include.schema.description | liquefy}}</small>
     </div>
   </div>
@@ -32,6 +36,30 @@
     {% endif %}
   </div>
 </div>
+{% capture rawSchemaId %}collapse_{{include.id}}_raw{% endcapture %}
+{% if include.schema.raw_source %}
+<div class="collapse json-nested-schema" id="{{rawSchemaId}}">
+  {% include show_source.html source=include.schema.raw_source lang="json" id=rawSchemaId references=include.schema.raw_references reference_prefix=include.id %}
+  {% if include.schema.raw_references.size > 0 %}
+    <div class="schema-raw-reference-panels">
+      {% for reference in include.schema.raw_references %}
+        {% capture referenceId %}collapse_{{include.id}}_raw_ref_{{forloop.index0}}{% endcapture %}
+        <div class="collapse json-nested-schema" id="{{referenceId}}">
+          {% if reference.href %}
+            <div class="schema-raw-reference-navigation">
+              <a class="btn btn-primary btn-sm json-close-detail-link" href="{{site.baseurl}}/{{reference.href}}">View schema documentation</a>
+            </div>
+          {% endif %}
+          {% include show_source.html source=reference.source lang="json" id=referenceId references=include.schema.raw_references reference_prefix=include.id %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if include.schema.source_file %}
+    <small class="schema-source schema-raw-source">defined in <code>{{include.schema.source_file}}</code></small>
+  {% endif %}
+</div>
+{% endif %}
 {% else %}
 <div class="card card-schema">
   <div class="card-body">
