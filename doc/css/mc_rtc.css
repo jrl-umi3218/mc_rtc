@@ -584,7 +584,7 @@ footer hr {
 
 .schema-array-property-wide > .schema-property-description
 {
-  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 .schema-inline-property
