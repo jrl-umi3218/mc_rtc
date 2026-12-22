@@ -36,7 +36,7 @@
   {% if include.itemTitle %}
     {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
   {% elsif include.data.title %}
-    {% capture TITLE %}{{ include.data.title }}{% endcapture %}
+    {% capture TITLE %}[{{ include.data.title }}]{% endcapture %}
   {% else %}
     {% capture TITLE %}object{% endcapture %}
   {% endif %}
@@ -75,7 +75,7 @@
     {% else %}
       {% assign minItems = "" %}
     {% endif %}
-  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID itemTitle=include.propName %}</span>
+  <span class="schema-array-summary">{% include json_schema_array.html minItems=minItems maxItems=include.data.maxItems items=include.data.items id=COLLAPSE_ID %}</span>
   {% elsif type == "object" %}
     <!-- <pre>OBJECT: {{ include.data | jsonify }}</pre> -->
     {% if include.itemTitle %}
