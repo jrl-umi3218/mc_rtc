@@ -28,7 +28,7 @@
                   {% capture INCLUDE_AFTER %}
                   {{INCLUDE_AFTER}}
                   <div class="collapse json-nested-schema" id="{{alternative_id}}">
-                    {% include json_schema.html schema=data id=alternative_id %}
+                    {% include json_schema.html schema=data id=alternative_id show_raw=false %}
                   </div>
                   {% endcapture %}
                   {% if INCLUDE_AFTER != "" %}{{ INCLUDE_AFTER }}{% endif %}

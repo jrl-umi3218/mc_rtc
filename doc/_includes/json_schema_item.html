@@ -28,7 +28,7 @@
   {% capture INCLUDE_AFTER %}
   {{INCLUDE_AFTER}}
   <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
-    {% include json_schema.html schema=include.data id=include.id %}
+    {% include json_schema.html schema=include.data id=include.id show_raw=false %}
   </div>
   {% endcapture %}
   {% if include.data contains "default" %}
@@ -47,7 +47,7 @@
   {{INCLUDE_AFTER}}
   <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
     {% if include.data.type %}
-      {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+      {% include json_schema.html schema=include.data id=COLLAPSE_ID show_raw=false %}
     {% endif %}
     {% if include.data.oneOf or include.data.anyOf %}
       {% include json_schema_object_property.html id=COLLAPSE_ID name="" data=include.data required=include.data.required has_description=false pattern=false %}
@@ -91,7 +91,7 @@
     {% capture INCLUDE_AFTER %}
     {{INCLUDE_AFTER}}
     <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
-      {% include json_schema.html schema=include.data id=COLLAPSE_ID %}
+      {% include json_schema.html schema=include.data id=COLLAPSE_ID show_raw=false %}
     </div>
     {% endcapture %}
   {% else %}
