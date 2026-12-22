@@ -354,7 +354,7 @@ $(function() {
     var $title = $('<h6 class="text-primary font-weight-bold"></h6>').text(schema.title || title || 'object');
     var $actions = $('<div class="schema-card-actions"></div>');
     if(schema.api) $actions.append($('<a>').attr('href', joinUrl('doxygen.html#' + schema.api)).text('[API]'));
-    $actions.append(trigger('Raw schema', function() { openRaw(context.url, schema.title || title || 'Raw schema'); }, true));
+    $actions.append($('<a class="schema-raw-link"></a>').attr('href', context.url).text('Raw schema'));
     $header.find('.schema-card-title-row').append($title, $actions);
     if(schema.description) $header.append($('<div class="schema-card-description"><small class="text-muted text-right"></small></div>').find('small').text(schema.description).end());
     $card.append($header);
@@ -378,9 +378,10 @@ $(function() {
         if(value.oneOf || value.anyOf) {
           $property.append(renderValue(value, $.extend({}, context, {schema: schema}), name));
         } else if(wideArray) {
-          var $wideArray = $('<div class="schema-array-property-wide"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), name));
+          var $wideArray = $('<div class="schema-array-property-wide"></div>');
           var arrayDescription = value.description || (referencedArray && referencedArray.description);
           if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          $wideArray.append(renderValue(value, $.extend({}, context, {schema: schema}), name));
           $property.append($wideArray);
         } else {
           $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), name)));
@@ -433,9 +434,10 @@ $(function() {
         if(value.oneOf || value.anyOf) {
           $property.append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
         } else if(wideArray) {
-          var $wideArray = $('<div class="schema-array-property-wide"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
+          var $wideArray = $('<div class="schema-array-property-wide"></div>');
           var arrayDescription = value.description || (referencedArray && referencedArray.description);
           if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          $wideArray.append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
           $property.append($wideArray);
         } else {
           $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), pattern)));
@@ -547,7 +549,7 @@ $(function() {
     var $panel = $('<div class="json-nested-schema show"></div>');
     var $header = $('<div class="json-detail-header"><button type="button" class="btn btn-link json-detail-back">Back</button><div class="json-detail-breadcrumb"></div><button type="button" class="close json-detail-close">&times;</button></div>');
     $panel.append($header, entry.content);
-    $('#json-detail-backdrop').addClass('is-visible').attr('aria-hidden', 'false').empty().append($panel);
+    $('#json-detail-backdrop').addClass('is-visible').attr('aria-hidden', 'false').children().detach().end().append($panel);
     $('html, body').addClass('json-detail-overlay-open');
     renderBreadcrumb($header.find('.json-detail-breadcrumb'));
     $header.find('.json-detail-back').toggle(detailStack.length > 0);
@@ -610,6 +612,12 @@ $(function() {
   }
 
   $(document).on('click', '.json-detail-close', closeDetail);
+  $(document).on('keydown', function(event) {
+    if(event.key === 'Escape' && $('#json-detail-backdrop').hasClass('is-visible')) {
+      event.preventDefault();
+      closeDetail();
+    }
+  });
   $(document).on('click', '#json-detail-backdrop', function(event) {
     if(event.target === this) closeDetail();
   });
