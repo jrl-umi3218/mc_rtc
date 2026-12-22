@@ -4,10 +4,31 @@
 # Distributed under the conditions of the MIT License
 
 require 'active_support/core_ext/hash/deep_merge'
+require 'cgi'
 require 'json'
 require_relative 'doxygen.rb'
 
 module Jekyll
+
+  module SchemaReferenceFilters
+    def link_json_references(html, references, schema_id)
+      return html unless references.respond_to?(:each) && schema_id
+
+      references.each_with_index do |reference, index|
+        label = reference["label"]
+        next unless label.is_a?(String)
+
+        escaped_label = CGI.escapeHTML(label)
+        detail_name = CGI.escapeHTML(reference["title"] || label)
+        target = "collapse_#{schema_id}_raw_ref_#{index}"
+        link = %(<a class="json-schema-detail-trigger json-raw-ref-link" role="button" data-target="##{target}" data-detail-name="#{detail_name}" aria-expanded="false" aria-controls="#{target}" aria-label="View #{detail_name} raw schema">&quot;#{escaped_label}&quot;</a>)
+        html = html.gsub(/(<span class="s[0-9]+">)"#{Regexp.escape(label)}"(<\/span>)/, "\\1#{link}\\2")
+      end
+
+      html
+    end
+  end
+  Liquid::Template.register_filter(SchemaReferenceFilters)
 
   module Sanitizer
     # strip characters and whitespace to create valid filenames, also lowercase
@@ -100,6 +121,64 @@ module Jekyll
   class SchemaPagesGenerator < Generator
     safe true
 
+    def raw_references(site, category, name, source)
+      parsed = JSON.parse(source)
+      refs = []
+      visited_sources = {}
+      walk = lambda do |value|
+        if value.is_a?(Hash)
+          if value["$ref"].is_a?(String)
+            parts = (category.split('/') + value["$ref"].split('/')).reject { |part| part == "." }
+            normalized = []
+            parts.each do |part|
+              if part == ".."
+                normalized.pop
+              else
+                normalized << part
+              end
+            end
+            target_category = normalized[-2]
+            target_name = normalized[-1]&.sub(/\.json\z/, "")
+            if target_category && target_name && target_category != "definitions"
+              page = if target_category == "common"
+                       nil
+                     elsif %w[mc_rtc mc_control mc_rbdyn ConstraintSet MetaTask State Observers].include?(target_category)
+                       "json.html"
+                     else
+                       "json-full.html"
+                     end
+              target_path = File.join(site.source, '_data', 'schemas', target_category, "#{target_name}.json")
+              begin
+                target_source = File.read(target_path)
+                target_schema = JSON.parse(target_source)
+                refs << {
+                  "label" => value["$ref"],
+                  "title" => target_schema["title"] || target_name,
+                  "href" => page && "#{page}##{target_category}/#{target_name}",
+                  "source" => target_source
+                }
+                unless visited_sources[target_path]
+                  visited_sources[target_path] = true
+                  walk.call(JSON.parse(target_source))
+                end
+              rescue Errno::ENOENT
+                puts "[raw_references] WARNING: Source file does not exist: #{target_path}"
+              rescue JSON::ParserError
+                puts "[raw_references] WARNING: Invalid JSON source file: #{target_path}"
+              end
+            end
+          end
+          value.each_value { |child| walk.call(child) }
+        elsif value.is_a?(Array)
+          value.each { |child| walk.call(child) }
+        end
+      end
+      walk.call(parsed)
+      refs.uniq
+    rescue JSON::ParserError
+      []
+    end
+
     def resolveAllOf(schema)
       if schema.is_a?(Array)
         schema.each_index{ | index |
@@ -112,12 +191,16 @@ module Jekyll
       end
       if schema.has_key?("allOf")
         source_file = schema["source_file"]
+        raw_source = schema["raw_source"]
+        raw_references = schema["raw_references"]
         schema["allOf"].each_index{ | index |
           resolveAllOf(schema["allOf"][index])
           schema = schema.deep_merge(resolveAllOf(schema["allOf"][index]))
         }
         schema.delete("allOf");
         schema["source_file"] = source_file if source_file
+        schema["raw_source"] = raw_source if raw_source
+        schema["raw_references"] = raw_references if raw_references
       end
       schema.each{ | key, value |
         schema[key] = resolveAllOf(schema[key])
@@ -167,9 +250,18 @@ module Jekyll
           # Remove $ref from the referencing object before merging
           referencing = parent[key_out].dup
           referencing.delete("$ref")
+          raw_source = referencing["raw_source"]
+          raw_references = referencing["raw_references"]
 
           # Merge referenced schema and referencing object, referencing takes precedence
           merged = referenced.deep_merge(referencing)
+          merged["raw_source"] = raw_source if raw_source
+          merged["raw_references"] = raw_references if raw_references
+          # Keep the original reference available to the documentation renderer.
+          # The resolved schema still provides the parsed details, while the
+          # reference value can open the referenced schema's raw source.
+          merged["ref"] = value
+          merged["ref_target"] = value
 
           parent[key_out] = merged
         else
@@ -197,6 +289,14 @@ module Jekyll
       site.data["schemas"].each { |category, schemas|
         schemas.each { |name, schema|
           schema["source_file"] = "doc/_data/schemas/#{category}/#{name}.json"
+          schema_path = File.join(site.source, '_data', 'schemas', category, "#{name}.json")
+          begin
+            schema["raw_source"] = File.read(schema_path)
+            schema["raw_references"] = raw_references(site, category, name, schema["raw_source"])
+          rescue Errno::ENOENT
+            schema["raw_source"] = nil
+            schema["raw_references"] = []
+          end
         }
       }
 

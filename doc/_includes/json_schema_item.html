@@ -21,17 +21,19 @@
       <span class="text-enum">{{e}}</span>&nbsp;
     {% endfor %}
   {% endif %}
-{% elsif include.data contains "REF" %}
-  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button" data-target="#{{COLLAPSE_ID}}" data-detail-name="{{include.propName | default: include.data.title}}" aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{include.data.title}} details">{{include.data.title}}</a>
-  {% if include.data contains "default" %}
-    &nbsp;<small><span class="text-secondary">default</span></small>&nbsp;<span class="text-{{type}}">{{include.data.default}}</span>
-  {% endif %}
+{% elsif include.data.ref_target or include.data contains "REF" %}
+  <a class="btn btn-outline-primary btn-sm json-schema-detail-trigger" role="button"
+     data-target="#{{COLLAPSE_ID}}" data-detail-name="{{include.data.title | default: include.propName | default: include.data.ref_target}}"
+     aria-expanded="false" aria-controls="{{COLLAPSE_ID}}" aria-label="View {{include.data.title | default: include.data.ref_target}} details">{{include.data.title | default: include.data.ref_target}}</a>
   {% capture INCLUDE_AFTER %}
   {{INCLUDE_AFTER}}
   <div class="collapse json-nested-schema" id="{{COLLAPSE_ID}}">
     {% include json_schema.html schema=include.data id=include.id %}
   </div>
   {% endcapture %}
+  {% if include.data contains "default" %}
+    &nbsp;<small><span class="text-secondary">default</span></small>&nbsp;<span class="text-{{type}}">{{include.data.default}}</span>
+  {% endif %}
 {% elsif include.propName == "array" and (include.data contains "properties" or include.data contains "oneOf" or include.data contains "anyOf") %}
   {% if include.itemTitle %}
     {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
