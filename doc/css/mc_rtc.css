@@ -108,6 +108,11 @@ a:hover, .nav-link:hover, .navbar-brand:hover {
   color: var(--mc-link);
 }
 
+html.dark-mode .navbar-light .navbar-toggler-icon,
+html[data-theme="dark"] .navbar-light .navbar-toggler-icon {
+  filter: invert(1);
+}
+
 .theme-toggle {
   min-width: 2.5rem;
   padding: .25rem .75rem;
@@ -429,9 +434,9 @@ footer hr {
 .schema-property-card
 {
   display: grid;
-  grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 2fr) minmax(12rem, 1fr);
+  grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.25fr) minmax(16rem, 2fr);
   gap: 0.75rem;
-  align-items: start;
+  align-items: center;
   min-height: 3rem;
   padding: 0.85rem 0;
   border: 1px solid var(--mc-border);
@@ -493,6 +498,12 @@ footer hr {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
   gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  margin-right: 0.75rem;
+  border: 1px solid var(--mc-border);
+  border-radius: 0.25rem;
+  background: var(--mc-surface-muted);
 }
 
 .schema-one-of-option
@@ -506,7 +517,7 @@ footer hr {
 {
   color: var(--mc-muted);
   font-weight: 600;
-  padding-left: 0.85rem;
+  text-align: center;
 }
 
 .schema-inline-property
@@ -750,6 +761,20 @@ html[data-theme="dark"] .text-number
   margin-right: auto;
 }
 
+.json-documentation
+{
+  margin-right: -15px;
+  margin-left: -15px;
+}
+
+@media (min-width: 992px)
+{
+  .json-documentation
+  {
+    margin-top: 0.75rem;
+  }
+}
+
 @media (max-width: 991.98px)
 {
   .json-documentation
@@ -876,17 +901,32 @@ html[data-theme="dark"] .text-number
     padding-left: 0;
   }
 
+  .card-schema
+  {
+    margin-bottom: 0.5rem;
+  }
+
+  .card-schema > .card-body
+  {
+    padding: 0.5rem;
+  }
+
   .schema-property-card
   {
     grid-template-columns: 1fr;
     gap: 0.35rem;
-    padding: 0.75rem;
+    padding: 0.5rem;
     border: 1px solid var(--mc-border);
+  }
+
+  .schema-properties
+  {
+    gap: 0.35rem;
   }
 
   .schema-property-card + .schema-property-card
   {
-    margin-top: 0.5rem;
+    margin-top: 0;
   }
 
   .schema-property-name,
@@ -1065,6 +1105,11 @@ html[data-theme="dark"] .text-number
   {
     grid-template-columns: 1fr;
     gap: 0.35rem;
+    width: 100%;
+    padding: 0.5rem;
+    margin-right: 0;
+    margin-left: 0;
+    box-sizing: border-box;
   }
 
   .schema-one-of-separator
