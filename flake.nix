@@ -714,6 +714,8 @@
                     jekyll build \
                       --source "$source" \
                       --destination "$site"
+                    mkdir -p "$site/json/schemas"
+                    cp -r "$source/_data/schemas/." "$site/json/schemas/"
                     for file in $(find "$site" -type f); do
                       sed -i \
                         -e "s#$doc/share/doc/SpaceVecAlg/doxygen-html/#https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/#g" \

@@ -155,7 +155,9 @@ module Jekyll
                   "label" => value["$ref"],
                   "title" => target_schema["title"] || target_name,
                   "href" => page && "#{page}##{target_category}/#{target_name}",
-                  "source" => target_source
+                  "source" => target_source,
+                  "source_file" => "doc/_data/schemas/#{target_category}/#{target_name}.json",
+                  "source_url" => "json/schemas/#{target_category}/#{target_name}.json"
                 }
                 unless visited_sources[target_path]
                   visited_sources[target_path] = true
@@ -191,6 +193,8 @@ module Jekyll
       end
       if schema.has_key?("allOf")
         source_file = schema["source_file"]
+        source_url = schema["source_url"]
+        documentation_href = schema["documentation_href"]
         raw_source = schema["raw_source"]
         raw_references = schema["raw_references"]
         schema["allOf"].each_index{ | index |
@@ -199,6 +203,8 @@ module Jekyll
         }
         schema.delete("allOf");
         schema["source_file"] = source_file if source_file
+        schema["source_url"] = source_url if source_url
+        schema["documentation_href"] = documentation_href if documentation_href
         schema["raw_source"] = raw_source if raw_source
         schema["raw_references"] = raw_references if raw_references
       end
@@ -252,11 +258,17 @@ module Jekyll
           referencing.delete("$ref")
           raw_source = referencing["raw_source"]
           raw_references = referencing["raw_references"]
+          source_file = referencing["source_file"]
+          source_url = referencing["source_url"]
+          documentation_href = referencing["documentation_href"]
 
           # Merge referenced schema and referencing object, referencing takes precedence
           merged = referenced.deep_merge(referencing)
           merged["raw_source"] = raw_source if raw_source
           merged["raw_references"] = raw_references if raw_references
+          merged["source_file"] = source_file if source_file
+          merged["source_url"] = source_url if source_url
+          merged["documentation_href"] = documentation_href if documentation_href
           # Keep the original reference available to the documentation renderer.
           # The resolved schema still provides the parsed details, while the
           # reference value can open the referenced schema's raw source.
@@ -289,6 +301,12 @@ module Jekyll
       site.data["schemas"].each { |category, schemas|
         schemas.each { |name, schema|
           schema["source_file"] = "doc/_data/schemas/#{category}/#{name}.json"
+          schema["source_url"] = "json/schemas/#{category}/#{name}.json"
+          schema["documentation_href"] = if %w[mc_rtc mc_control mc_rbdyn ConstraintSet MetaTask State Observers].include?(category)
+                                          "json.html##{category}/#{name}"
+                                        else
+                                          "json-full.html##{category}/#{name}"
+                                        end
           schema_path = File.join(site.source, '_data', 'schemas', category, "#{name}.json")
           begin
             schema["raw_source"] = File.read(schema_path)

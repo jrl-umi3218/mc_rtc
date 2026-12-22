@@ -39,6 +39,11 @@
 {% capture rawSchemaId %}collapse_{{include.id}}_raw{% endcapture %}
 {% if include.schema.raw_source and include.show_raw != false %}
 <div class="collapse json-nested-schema" id="{{rawSchemaId}}">
+  {% if include.schema.documentation_href %}
+    <div class="schema-raw-reference-navigation">
+      <a class="btn btn-primary btn-sm json-close-detail-link" href="{{site.baseurl}}/{{include.schema.documentation_href}}">View schema documentation</a>
+    </div>
+  {% endif %}
   {% include show_source.html source=include.schema.raw_source lang="json" id=rawSchemaId references=include.schema.raw_references reference_prefix=include.id %}
   {% if include.schema.raw_references.size > 0 %}
     <div class="schema-raw-reference-panels">
@@ -51,12 +56,15 @@
             </div>
           {% endif %}
           {% include show_source.html source=reference.source lang="json" id=referenceId references=include.schema.raw_references reference_prefix=include.id %}
+                  {% if reference.source_file %}
+                    <small class="schema-source schema-raw-source">defined in <a href="{{site.baseurl}}/{{reference.source_url}}" target="_blank" rel="noopener noreferrer"><code>{{reference.source_file}}</code></a></small>
+                  {% endif %}
         </div>
       {% endfor %}
     </div>
   {% endif %}
   {% if include.schema.source_file %}
-    <small class="schema-source schema-raw-source">defined in <code>{{include.schema.source_file}}</code></small>
+    <small class="schema-source schema-raw-source">defined in <a href="{{site.baseurl}}/{{include.schema.source_url}}" target="_blank" rel="noopener noreferrer"><code>{{include.schema.source_file}}</code></a></small>
   {% endif %}
 </div>
 {% endif %}
