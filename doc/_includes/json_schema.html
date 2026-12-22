@@ -8,7 +8,7 @@
       {% if include.schema.api %}
         <a href="{{site.baseurl}}/doxygen.html#{{include.schema.api}}">[API]</a>
       {% endif %}
-      {% if include.schema.raw_source %}
+      {% if include.schema.raw_source and include.show_raw != false %}
         <a class="btn btn-outline-primary btn-sm schema-raw-trigger json-schema-detail-trigger" role="button"
            data-target="#{{rawSchemaId}}" data-detail-name="{{include.schema.title | default: "object"}}"
            aria-expanded="false" aria-controls="{{rawSchemaId}}">Raw schema</a>
@@ -37,7 +37,7 @@
   </div>
 </div>
 {% capture rawSchemaId %}collapse_{{include.id}}_raw{% endcapture %}
-{% if include.schema.raw_source %}
+{% if include.schema.raw_source and include.show_raw != false %}
 <div class="collapse json-nested-schema" id="{{rawSchemaId}}">
   {% include show_source.html source=include.schema.raw_source lang="json" id=rawSchemaId references=include.schema.raw_references reference_prefix=include.id %}
   {% if include.schema.raw_references.size > 0 %}
