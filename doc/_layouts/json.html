@@ -3,7 +3,7 @@ layout: default
 use_mathjax: true
 ---
 
-<div class="json-documentation">
+<div class="json-documentation" data-json-schema-page>
   <button id="json-category-toggle" class="btn btn-primary json-category-toggle" type="button"
           aria-controls="json-category-drawer" aria-expanded="false">
     Choose YAML object
@@ -11,416 +11,614 @@ use_mathjax: true
   <div id="json-category-backdrop" class="json-category-backdrop" aria-hidden="true"></div>
   <div id="json-detail-backdrop" class="json-detail-backdrop" aria-hidden="true"></div>
   <div class="row json-documentation-layout">
-  <div id="json-category-drawer" class="col-12 col-lg-3 json-category-drawer"
-       aria-label="Documentation categories">
-    <div class="json-category-drawer-header">
-      <strong>Categories</strong>
-      <button id="json-category-close" class="close" type="button" aria-label="Close categories">&times;</button>
-    </div>
-    <div class="list-group list-group-root well">
-    {% for cat in page.menu %}
-      {% assign category = cat[0] %}
-      <a id="{{category}}_link" href="#{{ cat[0] }}-objects" class="list-group-item list-group-item-category collapsed" data-toggle="collapse" data-category="{{cat[0]}}" role="button">
-        <span class="chevron-right">{% octicon chevron-right %}</span>
-        <span class="chevron-down" style="display:none;">{% octicon chevron-down %}</span>
-        {{ cat[0] }} objects
-      </a>
-      <div class="collapse collapseCategory" id="{{ cat[0] }}-objects">
-        <div class="list-group">
-          {% assign sorted_objects = cat[1] | sort %}
-          {% for obj in sorted_objects %}
-            {% assign name = obj[0] %}
-            {% capture id %}collapse_{{category}}_{{name}}{% endcapture %}
-            <a id="{{category}}_{{name}}_link" href="#{{id}}" class="list-group-item list-group-item-schema" data-toggle="collapse" role="button" aria-expanded="false" data-permalink="{{cat[0]}}/{{obj[0]}}" aria-controls="{{id}}">{{obj[1].display}}</a>
-          {% endfor %}
-        </div>
+    <div id="json-category-drawer" class="col-12 col-lg-3 json-category-drawer"
+         aria-label="Documentation categories">
+      <div class="json-category-drawer-header">
+        <strong>Categories</strong>
+        <button id="json-category-close" class="close" type="button" aria-label="Close categories">&times;</button>
       </div>
-    {% endfor %}
-    {% for link in page.links %}
-     <a href="{{ link[1] }}" class="list-group-item list-group-item-category">{% octicon chevron-right %} {{ link[0] }}</a>
-    {% endfor %}
-    </div>
-  </div>
-  <div id="json-content" class="col-12 col-lg json-schema-content">
-    <div id="json-empty-state" class="json-empty-state">
-      <h1>Schema documentation</h1>
-      <p>Select a category and an entry from <strong>Choose YAML object</strong> to view its documentation.</p>
-    </div>
-    {% for cat in page.all_schemas %}
-      {% for obj in cat[1] %}
-        {% assign schema = obj[1].schema %}
-        {% assign example = obj[1].example %}
+      <div class="list-group list-group-root well">
+      {% for cat in page.menu %}
         {% assign category = cat[0] %}
-        {% assign name = obj[0] %}
-        {% capture id %}{{category}}_{{name}}{% endcapture %}
-        {% include json_schema_with_examples.html schema=schema example_sources=example id=id %}
+        <a id="{{category}}_link" href="#{{ cat[0] }}-objects" class="list-group-item list-group-item-category collapsed" data-category="{{cat[0]}}" role="button">
+          <span class="chevron-right">{% octicon chevron-right %}</span>
+          <span class="chevron-down" style="display:none;">{% octicon chevron-down %}</span>
+          {{ cat[0] }} objects
+        </a>
+        <div class="collapse collapseCategory" id="{{ cat[0] }}-objects">
+          <div class="list-group">
+            {% assign sorted_objects = cat[1] | sort %}
+            {% for obj in sorted_objects %}
+              {% assign name = obj[0] %}
+              <a id="{{category}}_{{name}}_link" href="#{{category}}/{{name}}"
+                 class="list-group-item list-group-item-schema"
+                 data-permalink="{{category}}/{{name}}"
+                 data-category="{{category}}" data-schema="{{name}}">{{obj[1].display}}</a>
+            {% endfor %}
+          </div>
+        </div>
       {% endfor %}
-    {% endfor %}
-    {% for category in site.data.json_categories %}
-      {% include json_schema_category_description.html id=category.name description=category.desc %}
-    {% endfor %}
-  </div>
+      {% for link in page.links %}
+        <a href="{{ link[1] }}" class="list-group-item list-group-item-category">{% octicon chevron-right %} {{ link[0] }}</a>
+      {% endfor %}
+      </div>
+    </div>
+    <div id="json-content" class="col-12 col-lg json-schema-content">
+      <div id="json-empty-state" class="json-empty-state">
+        <h1>Schema documentation</h1>
+        <p>Select a category and an entry from <strong>Choose YAML object</strong> to view its documentation.</p>
+      </div>
+      <div id="json-schema-root" aria-live="polite"></div>
+      {% for category in site.data.json_categories %}
+        {% include json_schema_category_description.html id=category.name description=category.desc %}
+      {% endfor %}
+    </div>
   </div>
 </div>
 
-<script type="text/javascript">
-$(document).ready(function()
-{
-  $('.collapseSchema').collapse('hide');
+<script type="application/json" id="json-schema-manifest">{{ page.schema_manifest | jsonify }}</script>
+<script>
+$(function() {
+  var manifest = JSON.parse(document.getElementById('json-schema-manifest').textContent || '{}');
+  var cache = {};
+  var detailStack = [];
+  var currentDetail = null;
+  var baseurl = {{ site.baseurl | jsonify }};
+  var $root = $('#json-schema-root');
 
-  function setEmptyState(visible)
-  {
-    $('#json-empty-state').toggle(visible);
+  function joinUrl(path) {
+    return (baseurl || '') + '/' + path.replace(/^\/+/, '');
   }
 
-  function setCategoryDrawer(open)
-  {
-    $('body').toggleClass('json-category-drawer-open', open);
-    $('#json-category-drawer').toggleClass('is-open', open);
-    $('#json-category-backdrop').toggleClass('is-visible', open);
-    $('#json-category-toggle').attr('aria-expanded', open ? 'true' : 'false');
-    $('#json-category-backdrop').attr('aria-hidden', open ? 'false' : 'true');
+  function schemaUrl(category, name) {
+    return joinUrl('json/schemas/' + encodeURIComponent(category) + '/' + encodeURIComponent(name) + '.json');
   }
 
-  $(window).on('resize', function()
-  {
-    if(window.matchMedia('(min-width: 992px)').matches)
-    {
-      setCategoryDrawer(false);
+  function escapeHtml(value) {
+    return $('<div>').text(value == null ? '' : String(value)).html();
+  }
+
+  function titleForRef(ref, baseUrl) {
+    var resolved = new URL(ref, baseUrl || window.location.href).pathname;
+    var schemaMatch = resolved.match(/\/json\/schemas\/([^/]+)\/([^/#]+)\.json$/);
+    if(schemaMatch) {
+      var category = decodeURIComponent(schemaMatch[1]);
+      var name = decodeURIComponent(schemaMatch[2]);
+      if(manifest[category] && manifest[category][name]) return manifest[category][name].title;
     }
-  });
-
-  var detailHistory = [];
-  var replacingDetail = false;
-
-  function detailTriggerLabel($trigger)
-  {
-    return (($trigger.data('detail-name') || $trigger.text()).trim());
+    var match = Object.keys(manifest).map(function(category) {
+      return Object.keys(manifest[category]).map(function(name) {
+        var item = manifest[category][name];
+        return {name: name, category: category, item: item};
+      });
+    }).reduce(function(all, items) { return all.concat(items); }, []).filter(function(entry) {
+      return entry.item.schema_url === ref;
+    })[0];
+    return match ? match.item.title : ref.split('/').pop().replace(/\.json$/, '');
   }
 
-  function renderDetailBreadcrumb($panel, $trigger)
-  {
-    var items = [];
-    detailHistory.forEach(function(entry) {
-      if(entry.trigger && entry.trigger.length)
-      {
-        items.push({
-          label: detailTriggerLabel(entry.trigger),
-          index: items.length,
-          current: false
+  function manifestEntryForRef(ref, baseUrl) {
+    var resolved = new URL(ref, baseUrl || window.location.href).pathname;
+    var schemaMatch = resolved.match(/\/json\/schemas\/([^/]+)\/([^/#]+)\.json$/);
+    if(!schemaMatch) return null;
+    var category = decodeURIComponent(schemaMatch[1]);
+    var name = decodeURIComponent(schemaMatch[2]);
+    return manifest[category] && manifest[category][name] ? manifest[category][name] : null;
+  }
+
+  function descriptionForAlternative(option, context) {
+    if(option.description) return option.description;
+    if(!option.$ref) return null;
+    var resolved = new URL(option.$ref, context.url).pathname;
+    var schemaMatch = resolved.match(/\/json\/schemas\/([^/]+)\/([^/#]+)\.json$/);
+    if(!schemaMatch) return null;
+    var category = decodeURIComponent(schemaMatch[1]);
+    var name = decodeURIComponent(schemaMatch[2]);
+    return manifest[category] && manifest[category][name] ? manifest[category][name].description : null;
+  }
+
+  function localReferenceSchema(ref, context) {
+    if(!ref || ref.indexOf('#/') !== 0 || !context || !context.schema) return null;
+    return pointerValue(context.schema, ref);
+  }
+
+  function loadJson(url) {
+    var absolute = new URL(url, window.location.href).href;
+    var fetchUrl = absolute.split('#')[0];
+    if(cache[fetchUrl]) return cache[fetchUrl];
+    cache[fetchUrl] = fetch(fetchUrl).then(function(response) {
+      if(!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function(data) {
+      return {data: data, url: fetchUrl};
+    });
+    return cache[fetchUrl];
+  }
+
+  function pointerValue(data, fragment) {
+    if(!fragment || fragment === '#') return data;
+    if(fragment.indexOf('#/') !== 0) return null;
+    return fragment.substring(2).split('/').reduce(function(value, part) {
+      if(value == null) return null;
+      var key = decodeURIComponent(part.replace(/~1/g, '/').replace(/~0/g, '~'));
+      return value[key];
+    }, data);
+  }
+
+  function merge(target, source) {
+    var result = $.extend(true, {}, target || {});
+    Object.keys(source || {}).forEach(function(key) {
+      if(key === 'properties' || key === 'patternProperties' || key === 'definitions') {
+        result[key] = $.extend(true, {}, result[key] || {}, source[key]);
+      } else if(key === 'required') {
+        result[key] = Array.from(new Set((result[key] || []).concat(source[key] || [])));
+      } else if(key !== '$ref' && key !== 'allOf') {
+        if($.isPlainObject(source[key]) && $.isPlainObject(result[key])) {
+          result[key] = $.extend(true, {}, result[key], source[key]);
+        } else {
+          result[key] = source[key];
+        }
+      }
+    });
+    return result;
+  }
+
+  function resolveRoot(schema, url, stack) {
+    stack = stack || [];
+    var result = {};
+    if(schema.$ref) {
+      var refUrl = new URL(schema.$ref, url).href;
+      if(stack.indexOf(refUrl) !== -1) {
+        return Promise.resolve($.extend(true, {}, schema, {__cycle: true}));
+      }
+      return loadJson(refUrl).then(function(payload) {
+        var referenced = pointerValue(payload.data, refUrl.indexOf('#') === -1 ? '' : refUrl.substring(refUrl.indexOf('#')));
+        if(referenced == null) {
+          return $.extend(true, {}, schema, {__missingReference: schema.$ref});
+        }
+        return resolveRoot(referenced, payload.url, stack.concat([refUrl])).then(function(resolved) {
+          return merge(resolved, $.extend(true, {}, schema, {$ref: undefined}));
+        });
+      });
+    } else if(schema.allOf) {
+      var promise = Promise.resolve({});
+      schema.allOf.forEach(function(part) {
+        promise = promise.then(function(current) {
+          return resolveRoot(part, url, stack).then(function(resolved) {
+            return merge(current, resolved);
+          });
+        });
+      });
+      result = merge(result, schema);
+      delete result.allOf;
+      return promise.then(function(merged) { return merge(merged, result); });
+    } else {
+      result = schema;
+    }
+    return Promise.resolve(result);
+  }
+
+  function trigger(label, handler, raw) {
+    var $button = $('<button type="button" class="btn btn-outline-primary btn-sm json-schema-detail-trigger"></button>');
+    $button.text(label).attr('aria-label', 'View ' + label + (raw ? ' raw schema' : ' details'));
+    $button.on('click', handler);
+    return $button;
+  }
+
+  function appendDefault($target, value) {
+    if(value.default === undefined) return;
+    $target.append('&nbsp;')
+      .append($('<small><span class="text-secondary">default</span></small>'))
+      .append('&nbsp;')
+      .append($('<span>').addClass('text-' + (value.type || 'string')).text(String(value.default)));
+  }
+
+  function renderPrimitive(value) {
+    var $result = $('<span></span>');
+    if(value.const !== undefined) {
+      $result.append($('<span class="text-secondary">constant&nbsp;</span>'));
+      if(value.type) $result.append($('<span>').addClass('text-' + value.type).text(value.type)).append('&nbsp;');
+      $result.append($('<span class="text-enum"></span>').text(String(value.const)));
+      return $result;
+    }
+    if(value.enum) {
+      $result.append($('<span class="text-secondary"></span>').text(value.enum.length === 1 ? 'constant ' : 'enum '));
+      if(value.type) $result.append($('<span>').addClass('text-' + value.type).text(value.type)).append('&nbsp;');
+      value.enum.forEach(function(item) {
+        $result.append($('<span class="text-enum"></span>').text(String(item))).append('&nbsp;');
+      });
+      return $result;
+    }
+    var type = value.type;
+    if(type === 'string' || type === 'number' || type === 'integer' || type === 'boolean') {
+      var text;
+      if(value.minimum !== undefined && value.maximum !== undefined) {
+        text = value.minimum + ' <= ' + type + ' <= ' + value.maximum;
+      } else if(value.minimum !== undefined) {
+        text = type + ' >= ' + value.minimum;
+      } else if(value.maximum !== undefined) {
+        text = type + ' <= ' + value.maximum;
+      } else {
+        text = type;
+      }
+      $result.append($('<span>').addClass('text-' + type).text(text));
+      appendDefault($result, value);
+      return $result;
+    }
+    return null;
+  }
+
+  function renderArray(value, context, label) {
+    var items = Array.isArray(value.items) ? value.items : [value.items];
+    var hasAlternativeItems = items.some(function(item) {
+      return item && (item.oneOf || item.anyOf);
+    });
+    var hasDescribedItems = !value.__referencedSchema && items.some(function(item) {
+      return item && (item.__description || (item.$ref && manifestEntryForRef(item.$ref, context.url) && manifestEntryForRef(item.$ref, context.url).description));
+    });
+    var hasWideItems = hasAlternativeItems || hasDescribedItems;
+    var $result = $(hasWideItems ? '<div class="schema-array-summary schema-array-with-alternatives"></div>' : '<span class="schema-array-summary"></span>');
+    var cardinality = 'array';
+    if(value.minItems !== undefined && value.minItems === value.maxItems) {
+      cardinality += '[' + value.minItems + ']';
+    }
+    $result.append($('<span class="text-secondary"></span>').text(cardinality)).append('&nbsp;');
+    if(!items[0]) return $result;
+    var $items = $(hasWideItems ? '<div class="schema-array-items"></div>' : '<span class="schema-array-items"></span>');
+    items.forEach(function(item, index) {
+      if(index && !hasWideItems) $items.append(', ');
+      if(item && (item.oneOf || item.anyOf)) {
+        $items.append(renderAlternatives(item, context, value.itemTitle || label));
+      } else if(!value.__referencedSchema && item && (item.__description || (item.$ref && manifestEntryForRef(item.$ref, context.url) && manifestEntryForRef(item.$ref, context.url).description))) {
+        var itemDescription = item.__description || manifestEntryForRef(item.$ref, context.url).description;
+        $items.append($('<div class="schema-one-of-row schema-array-item-row"></div>')
+          .append($('<div class="schema-one-of-option"></div>').append(renderArrayItem(item, context, value.itemTitle || label)))
+          .append($('<div class="schema-one-of-description text-secondary"><small></small></div>').find('small').text(itemDescription).end()));
+      } else {
+        $items.append(renderArrayItem(item, context, value.itemTitle || label));
+      }
+    });
+    $result.append('[').append($items).append(']');
+    return $result;
+  }
+
+  function renderArrayItem(item, context, label) {
+    if(item && (item.$ref || item.oneOf || item.anyOf || item.type === 'object' || item.properties)) {
+      return renderValue(item, context, label, true);
+    }
+    return renderValue(item, context, label, false);
+  }
+
+  function renderAlternatives(value, context, label) {
+    var alternatives = value.oneOf || value.anyOf || [];
+    var $result = $('<div class="schema-one-of"></div>');
+    alternatives.forEach(function(option, index) {
+      if(index) $result.append($('<div class="schema-one-of-separator">OR</div>'));
+      var $row = $('<div class="schema-one-of-row"></div>');
+      var $option = $('<div class="schema-one-of-option"></div>');
+      $option.append(renderValue(option, context, label, false));
+      $row.append($option);
+      var optionDescription = descriptionForAlternative(option, context);
+      if(optionDescription) {
+        $row.append($('<div class="schema-one-of-description text-secondary"><small></small></div>')
+          .find('small').text(optionDescription).end());
+      }
+      $result.append($row);
+    });
+    return $result;
+  }
+
+  function renderValue(value, context, label, arrayItem) {
+    if(!value) return $('<span class="text-danger">Cannot handle empty schema</span>');
+    if(value.$ref) {
+      var localSchema = localReferenceSchema(value.$ref, context);
+      if(localSchema && localSchema.type && localSchema.type !== 'object' && localSchema.type !== 'array') {
+        var localValue = $.extend(true, {}, localSchema);
+        Object.keys(value).forEach(function(key) {
+          if(key !== '$ref') localValue[key] = value[key];
+        });
+        return renderValue(localValue, context, label, arrayItem);
+      }
+      var ref = value.$ref;
+      var refUrl = new URL(ref, context.url).href;
+      var refTitle = titleForRef(ref, context.url);
+      var refEntry = manifestEntryForRef(ref, context.url);
+      if(refEntry && refEntry.schema_type === 'array' && refEntry.items_ref) {
+        var itemEntry = manifestEntryForRef(refEntry.items_ref, refUrl);
+        return renderArray({
+          type: 'array',
+          __referencedSchema: true,
+          items: {
+            $ref: refEntry.items_ref,
+            __description: itemEntry && itemEntry.description
+          }
+        }, {url: refUrl}, label);
+      }
+      return trigger(refTitle, function() { openSchema(refUrl, refTitle); });
+    }
+    if(value.oneOf || value.anyOf) return renderAlternatives(value, context, label);
+    var primitive = renderPrimitive(value);
+    if(primitive) return primitive;
+    if(value.type === 'array') return renderArray(value, context, label);
+    if(value.type === 'object' || value.properties || value.additionalProperties || value.patternProperties) {
+      var title = value.title || label || 'object';
+      if(arrayItem && value.title) title = '[' + value.title + ']';
+      return trigger(title, function() { openSchema(context.url, title, value); });
+    }
+    return $('<span class="text-danger">Cannot handle schema type</span>');
+  }
+
+  function renderSchema(schema, context, title) {
+    var $card = $('<div class="card card-schema"></div>');
+    var $header = $('<div class="card-header"><div class="schema-card-title-row"></div></div>');
+    var $title = $('<h6 class="text-primary font-weight-bold"></h6>').text(schema.title || title || 'object');
+    var $actions = $('<div class="schema-card-actions"></div>');
+    if(schema.api) $actions.append($('<a>').attr('href', joinUrl('doxygen.html#' + schema.api)).text('[API]'));
+    $actions.append(trigger('Raw schema', function() { openRaw(context.url, schema.title || title || 'Raw schema'); }, true));
+    $header.find('.schema-card-title-row').append($title, $actions);
+    if(schema.description) $header.append($('<div class="schema-card-description"><small class="text-muted text-right"></small></div>').find('small').text(schema.description).end());
+    $card.append($header);
+    var $body = $('<div class="card-body"></div>');
+    if(schema.__cycle) {
+      $body.append($('<div class="alert alert-warning"></div>').text('Cyclic reference detected; open the referenced schema to continue.'));
+    } else if(schema.__missingReference) {
+      $body.append($('<div class="alert alert-danger"></div>').text('Referenced schema was not found: ' + schema.__missingReference));
+    } else     if(schema.type === 'array') {
+      $body.append(renderArray(schema, context, title));
+    } else if(schema.type === 'object' || schema.properties || schema.additionalProperties || schema.patternProperties) {
+      var $properties = $('<div class="schema-properties"></div>');
+      Object.keys(schema.properties || {}).forEach(function(name) {
+        var value = schema.properties[name];
+        var $property = $('<div class="schema-property-card"></div>');
+        var $name = $('<div class="schema-property-name"></div>').text(name);
+        if((schema.required || []).indexOf(name) !== -1) $name.wrapInner('<strong></strong>');
+        $property.append($name);
+        var referencedArray = value.$ref && manifestEntryForRef(value.$ref, context.url);
+        var wideArray = value.type === 'array' && value.items && !Array.isArray(value.items) && (value.items.oneOf || value.items.anyOf);
+        if(value.oneOf || value.anyOf) {
+          $property.append(renderValue(value, $.extend({}, context, {schema: schema}), name));
+        } else if(wideArray) {
+          var $wideArray = $('<div class="schema-array-property-wide"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), name));
+          var arrayDescription = value.description || (referencedArray && referencedArray.description);
+          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          $property.append($wideArray);
+        } else {
+          $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), name)));
+          var propertyDescription = value.description || (referencedArray && referencedArray.description);
+          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(propertyDescription).end());
+        }
+        $properties.append($property);
+      });
+      if(schema.additionalProperties === true) {
+        $properties.append($('<div class="schema-property-note"><span class="text-info"><strong>Note:</strong> Additional properties are allowed (any type).</span></div>'));
+      } else if(schema.additionalProperties) {
+        $properties.append($('<div class="schema-property-note"><span class="text-info"><i>This schema allows additional properties, please refer to the description and examples for details.</i></span></div>'));
+      }
+      Object.keys(schema.patternProperties || {}).forEach(function(pattern) {
+        var value = schema.patternProperties[pattern];
+        var $property = $('<div class="schema-property-card"></div>');
+        var $name = $('<div class="schema-property-name"><i></i> <small class="text-secondary">(pattern)</small></div>');
+        $name.find('i').text(pattern);
+        $property.append($name);
+        var referencedArray = value.$ref && manifestEntryForRef(value.$ref, context.url);
+        var wideArray = value.type === 'array' && value.items && !Array.isArray(value.items) && (value.items.oneOf || value.items.anyOf);
+        if(value.oneOf || value.anyOf) {
+          $property.append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
+        } else if(wideArray) {
+          var $wideArray = $('<div class="schema-array-property-wide"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
+          var arrayDescription = value.description || (referencedArray && referencedArray.description);
+          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          $property.append($wideArray);
+        } else {
+          $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), pattern)));
+          var propertyDescription = value.description || (referencedArray && referencedArray.description);
+          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(propertyDescription).end());
+        }
+        $properties.append($property);
+      });
+      $body.append($properties);
+    } else {
+      $body.append(renderValue(schema, context, title));
+    }
+    $card.append($body);
+    return $card;
+  }
+
+  function renderRaw(data, url, title) {
+    var $card = $('<div class="card card-schema"></div>');
+    var $body = $('<div class="card-body"></div>');
+    var source = JSON.stringify(data, null, 2);
+    var $pre = $('<pre class="highlight highlight_json schema-raw-source"></pre>');
+    var tokenPattern = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\],:]/g;
+    var lastIndex = 0;
+    var pendingRef = false;
+    var match;
+    while((match = tokenPattern.exec(source))) {
+      if(match.index > lastIndex) $pre.append(document.createTextNode(source.slice(lastIndex, match.index)));
+      var token = match[0];
+      var $token = $('<span></span>');
+      var className = null;
+      if(token[0] === '"') {
+        var value = JSON.parse(token);
+        var after = source.slice(tokenPattern.lastIndex).match(/^\s*:/);
+        className = after ? 's2' : 's';
+        if(pendingRef && typeof value === 'string') {
+          var refUrl = new URL(value, url).href;
+          var refTitle = titleForRef(value, url);
+          $token = $('<a class="json-raw-ref-link" href="#"></a>')
+            .text(token)
+            .attr('aria-label', 'Open raw schema ' + refTitle)
+            .on('click', function(event) {
+              event.preventDefault();
+              openRaw(refUrl, refTitle);
+            });
+          pendingRef = false;
+        } else {
+          pendingRef = value === '$ref' && !!after;
+          $token.text(token);
+        }
+      } else if(/^(true|false|null)$/.test(token)) {
+        className = 'kc';
+        $token.text(token);
+      } else if(/^-?\d/.test(token)) {
+        className = token.indexOf('.') >= 0 || /[eE]/.test(token) ? 'mf' : 'mi';
+        $token.text(token);
+      } else {
+        $token.text(token);
+      }
+      if(className) $token.addClass(className);
+      $pre.append($token);
+      lastIndex = tokenPattern.lastIndex;
+    }
+    if(lastIndex < source.length) $pre.append(document.createTextNode(source.slice(lastIndex)));
+    $body.append($pre);
+    var parsedLink = schemaDocumentationUrl(url);
+    if(parsedLink) {
+      $body.append($('<div class="schema-raw-reference-navigation text-right"><a class="btn btn-outline-primary btn-sm" href="' + parsedLink + '">View schema documentation</a></div>'));
+    }
+    $body.append($('<small class="schema-source schema-raw-source">defined in <a target="_blank" rel="noopener noreferrer"></a></small>')
+      .find('a').attr('href', url).text(url.split('/json/schemas/').pop()).end());
+    $card.append($body);
+    return $card;
+  }
+
+  function schemaDocumentationUrl(url) {
+    var normalized = url.split('#')[0];
+    var entries = [];
+    Object.keys(manifest).forEach(function(category) {
+      Object.keys(manifest[category] || {}).forEach(function(name) {
+        var item = manifest[category][name];
+        if(item.schema_url && new URL(joinUrl(item.schema_url), window.location.href).href.split('#')[0] === normalized) {
+          var pageName = window.location.pathname.split('/').pop() === 'json-full.html' ? 'json-full.html' : 'json.html';
+          entries.push(pageName + '#' + encodeURIComponent(category) + '/' + encodeURIComponent(name));
+        }
+      });
+    });
+    return entries[0] || null;
+  }
+
+  function renderBreadcrumb($breadcrumb) {
+    $breadcrumb.empty();
+    var entries = detailStack.concat(currentDetail ? [currentDetail] : []);
+    var compact = entries.length > 3;
+    $breadcrumb.toggleClass('is-compact', compact);
+    entries.forEach(function(entry, offset) {
+      if(offset) $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
+      var index = offset;
+      if(index < entries.length - 1) {
+        $breadcrumb.append($('<button type="button" class="json-detail-breadcrumb-link"></button>')
+          .text(entry.title).attr('data-detail-index', index));
+      } else {
+        $breadcrumb.append($('<span class="json-detail-breadcrumb-current"></span>').text(entry.title));
+      }
+    });
+  }
+
+  function displayDetail(entry) {
+    currentDetail = entry;
+    var $panel = $('<div class="json-nested-schema show"></div>');
+    var $header = $('<div class="json-detail-header"><button type="button" class="btn btn-link json-detail-back">Back</button><div class="json-detail-breadcrumb"></div><button type="button" class="close json-detail-close">&times;</button></div>');
+    $panel.append($header, entry.content);
+    $('#json-detail-backdrop').addClass('is-visible').attr('aria-hidden', 'false').empty().append($panel);
+    $('html, body').addClass('json-detail-overlay-open');
+    renderBreadcrumb($header.find('.json-detail-breadcrumb'));
+    $header.find('.json-detail-back').toggle(detailStack.length > 0);
+  }
+
+  function showDetail(title, content, back) {
+    if(!back) detailStack = [];
+    else if(currentDetail) detailStack.push(currentDetail);
+    displayDetail({title: title, content: content});
+  }
+
+  function openSchema(url, title, provided) {
+    var previous = currentDetail;
+    var promise = provided ? $.Deferred().resolve({data: provided, url: url}).promise() : loadJson(url);
+    promise.then(function(payload) {
+      return resolveRoot(payload.data, payload.url);
+    }).then(function(schema) {
+      showDetail(title, renderSchema(schema, {url: url}, title), !!previous);
+    }).catch(function() {
+      showDetail(title, $('<div class="alert alert-danger"></div>').text('Unable to load schema ' + url), !!previous);
+    });
+  }
+
+  function openRaw(url, title) {
+    loadJson(url).then(function(payload) {
+      var previous = currentDetail;
+      showDetail(title, renderRaw(payload.data, payload.url, title), !!previous);
+    });
+  }
+
+  function closeDetail() {
+    currentDetail = null;
+    detailStack = [];
+    $('#json-detail-backdrop').empty().removeClass('is-visible').attr('aria-hidden', 'true');
+    $('html, body').removeClass('json-detail-overlay-open');
+  }
+
+  function showHash(hash) {
+    if(!hash) return;
+    var parts = hash.split('/');
+    if(parts.length > 1) {
+      var category = parts[0], name = parts[1];
+      var item = manifest[category] && manifest[category][name];
+      if(item) {
+        $('.list-group-item-schema').removeClass('active');
+        $('#' + category + '_' + name + '_link').addClass('active');
+        $('.collapseCategory').collapse('hide');
+        $('#' + category + '-objects').collapse('show');
+        $('#json-empty-state').hide();
+        loadJson(joinUrl(item.schema_url)).then(function(payload) {
+          return resolveRoot(payload.data, payload.url).then(function(schema) {
+            $root.empty().append(renderSchema(schema, {url: payload.url}, item.title));
+          });
+        }).catch(function(error) {
+          console.error('Unable to load schema', item.title, error);
+          $root.empty().append($('<div class="alert alert-danger"></div>').text('Unable to load schema ' + item.title + ': ' + error));
         });
       }
-    });
-    if($trigger && $trigger.length)
-    {
-      items.push({
-        label: detailTriggerLabel($trigger),
-        index: items.length,
-        current: true
-      });
     }
-
-    var $breadcrumb = $panel.find('.json-detail-breadcrumb');
-    function renderItems(itemsToRender)
-    {
-      $breadcrumb.empty();
-      $breadcrumb.toggleClass('is-compact', itemsToRender.length === 3 && itemsToRender[1].ellipsis);
-      itemsToRender.forEach(function(item, index) {
-        if(index)
-        {
-          $('<span class="json-detail-breadcrumb-separator" aria-hidden="true">{% octicon chevron-right %}</span>').appendTo($breadcrumb);
-        }
-        if(item.ellipsis)
-        {
-          $('<span class="json-detail-breadcrumb-item json-detail-breadcrumb-ellipsis"></span>').text(item.label).appendTo($breadcrumb);
-        }
-        else if(item.current)
-        {
-          $('<span class="json-detail-breadcrumb-item json-detail-breadcrumb-current"></span>').text(item.label).appendTo($breadcrumb);
-        }
-        else
-        {
-          $('<button type="button" class="json-detail-breadcrumb-item json-detail-breadcrumb-link"></button>')
-            .text(item.label)
-            .attr('data-detail-index', item.index)
-            .appendTo($breadcrumb);
-        }
-      });
-    }
-
-    renderItems(items);
-    window.requestAnimationFrame(function() {
-      if(items.length > 2 && $breadcrumb[0].scrollWidth > $breadcrumb[0].clientWidth)
-      {
-        renderItems([
-          items[0],
-          {label: '...', index: -1, ellipsis: true},
-          items[items.length - 1]
-        ]);
-      }
-    });
   }
 
-  function showHash(param)
-  {
-    if(!param.length)
-    {
-      return;
-    }
-
-    var category = param.split('/')[0];
-    var name = param.split('/')[1];
-    if(name && name.length)
-    {
-      $('.collapseSchema').collapse('hide');
-      $('#collapse_' + category + '_' + name).collapse('show');
-      $('#' + category + '_' + name + '_link').toggleClass('active', true);
-      setEmptyState(false);
-    }
-    else if($('#collapse_' + category + '.collapseSchema').length)
-    {
-      $('.collapseSchema').collapse('hide');
-      $('#collapse_' + category).collapse('show');
-      setEmptyState(false);
-    }
-    else
-    {
-      $('#collapse_' + category).collapse('show');
-      $('#' + category + '_link').toggleClass('active', true);
-      setEmptyState(true);
-    }
-    $('.chevron-down', $('#' + category + '_link')).toggle();
-    $('.chevron-right', $('#' + category + '_link')).toggle();
-    $('#' + category + '-objects').collapse();
-  }
-
-  showHash(window.location.hash.substring(1));
-  $(window).on('hashchange', function()
-  {
-    showHash(window.location.hash.substring(1));
+  $(document).on('click', '.json-detail-close', closeDetail);
+  $(document).on('click', '#json-detail-backdrop', function(event) {
+    if(event.target === this) closeDetail();
   });
-
-  $('.list-group-item-category').on('click', function() {
-            var $this = $(this);
-            var was_active = !$this.hasClass('collapsed');
-            $('.collapseSchema').collapse('hide');
-            $('.collapseCategory').collapse('hide');
-            $('.chevron-down').toggle(false);
-            $('.chevron-right').toggle(true);
-            $('.chevron-down', this).toggle(!was_active);
-            $('.chevron-right', this).toggle(was_active);
-            var category = $this.data("category");
-            $('.list-group-item-category').toggleClass('active', false);
-            $('.list-group-item-schema').toggleClass('active', false);
-            setEmptyState(true);
-            if(!was_active)
-            {
-              $('#collapse_' + category).collapse('show');
-              $this.toggleClass('active', true);
-              window.location.hash = category;
-            }
-            else
-            {
-              $this.toggleClass('active', false);
-              window.location.hash = "";
-            }
-            $('.list-group-item-schema').toggleClass('active', false);
-  });
-
-  $('.list-group-item-schema').on('click', function() {
-            var $this = $(this);
-            $('.collapseSchema').collapse('hide');
-            var was_active = $this.hasClass('active');
-            $('.list-group-item-category').toggleClass('active', false);
-            $('.list-group-item-schema').toggleClass('active', false);
-            if(was_active)
-            {
-              var category = $this.data("permalink").split("/")[0];
-              $('#collapse_' + category).collapse('show');
-              $(`#${category}_link`).toggleClass('active', true);
-              setEmptyState(true);
-            }
-            else
-            {
-              $this.toggleClass('active', true);
-              setEmptyState(false);
-            }
-            window.location.hash = $this.data("permalink");
-            setCategoryDrawer(false);
-            window.scrollTo(0, 0);
-  });
-
-  $(document).on('show.bs.collapse', '.json-nested-schema', function(event) {
-    var $panel = $(this);
-    $('.json-nested-schema.show').not(this).collapse('hide');
-    var $trigger = $(event.relatedTarget);
-    if(!$trigger.length)
-    {
-      $trigger = $panel.data('detail-trigger');
-    }
-    $panel.data('detail-trigger', $trigger);
-    if(!$panel.data('detail-placeholder'))
-    {
-      var placeholder = document.createComment('json detail window');
-      $panel.before(placeholder);
-      $panel.data('detail-placeholder', placeholder);
-      $panel.appendTo(document.body);
-    }
-    if(!$panel.find('.json-detail-header').length)
-    {
-      $panel.prepend(
-        '<div class="json-detail-header">' +
-          '<button type="button" class="btn btn-link json-detail-back" aria-label="Back to previous level"><span class="json-detail-back-icon" aria-hidden="true">{% octicon arrow-left %}</span><span class="json-detail-back-label">Back</span></button>' +
-          '<div class="json-detail-breadcrumb" aria-label="Detail path"></div>' +
-          '<button type="button" class="close json-detail-close" aria-label="Close details">&times;</button>' +
-        '</div>'
-      );
-    }
-    renderDetailBreadcrumb($panel, $trigger);
-    $('html, body').addClass('json-detail-overlay-open');
-    $('#json-detail-backdrop').appendTo(document.body).addClass('is-visible').attr('aria-hidden', 'false');
-  });
-
   $(document).on('click', '.json-detail-back', function() {
-    var $panel = $('.json-nested-schema.show').first();
-    if($panel.length)
-    {
-      if(detailHistory.length)
-      {
-        var previous = detailHistory.pop();
-        replacingDetail = true;
-        $panel.one('hidden.bs.collapse', function() {
-          previous.panel.data('detail-trigger', previous.trigger);
-          previous.panel.collapse('show');
-          window.setTimeout(function() {
-            replacingDetail = false;
-          }, 0);
-        }).collapse('hide');
-      }
-      else
-      {
-        var $trigger = $panel.data('detail-trigger');
-        $panel.collapse('hide');
-        if($trigger && $trigger.length)
-        {
-          $trigger.trigger('focus');
-        }
-      }
-    }
+    var previous = detailStack.pop();
+    if(previous) {
+      displayDetail(previous);
+    } else closeDetail();
   });
-
   $(document).on('click', '.json-detail-breadcrumb-link', function() {
-    var targetIndex = Number($(this).attr('data-detail-index'));
-    var target = detailHistory[targetIndex];
-    var $current = $('.json-nested-schema.show').first();
-    if(!target || !target.panel || !target.panel.length || !$current.length || target.panel.is($current))
-    {
-      return;
-    }
-    detailHistory = detailHistory.slice(0, targetIndex);
-    replacingDetail = true;
-    $current.one('hidden.bs.collapse', function() {
-      target.panel.data('detail-trigger', target.trigger);
-      target.panel.collapse('show');
-      window.setTimeout(function() {
-        replacingDetail = false;
-      }, 0);
-    }).collapse('hide');
+    var index = Number($(this).attr('data-detail-index'));
+    if(!Number.isInteger(index) || index < 0 || index >= detailStack.length) return;
+    var selected = detailStack[index];
+    detailStack = detailStack.slice(0, index);
+    displayDetail(selected);
   });
-
-  $(document).on('click', '.json-detail-close', function() {
-    detailHistory = [];
-    $('.json-nested-schema.show').collapse('hide');
+  $('.list-group-item-schema').on('click', function() {
+    window.location.hash = $(this).data('permalink');
+    setTimeout(function() { showHash(window.location.hash.substring(1)); }, 0);
+    $('#json-category-drawer').removeClass('is-open');
   });
-
-  $(document).on('click', '#json-detail-backdrop', function() {
-    detailHistory = [];
-    $('.json-nested-schema.show').collapse('hide');
+  $('.list-group-item-category').on('click', function() {
+    var $this = $(this), category = $this.data('category');
+    if(!category) return;
+    $('.collapseCategory').not('#' + category + '-objects').collapse('hide');
+    $('#' + category + '-objects').collapse('toggle');
+    $('#json-empty-state').show();
   });
-
-  $(document).on('hidden.bs.collapse', '.json-nested-schema', function() {
-    var $panel = $(this);
-    var placeholder = $panel.data('detail-placeholder');
-    if(placeholder && placeholder.parentNode)
-    {
-      $(placeholder).before($panel);
-      placeholder.remove();
-      $panel.removeData('detail-placeholder');
-    }
-    if(!$('.json-nested-schema.show').length && !replacingDetail)
-    {
-      $('html, body').removeClass('json-detail-overlay-open');
-      $('#json-detail-backdrop').removeClass('is-visible').attr('aria-hidden', 'true');
-    }
-  });
-
-  $(document).on('keydown', function(event) {
-    if(event.key === 'Escape' && $('.json-nested-schema.show').length)
-    {
-      $('.json-detail-back').first().trigger('click');
-    }
-  });
-
-  $(window).on('resize', function() {
-    var $panel = $('.json-nested-schema.show').first();
-    if($panel.length)
-    {
-      renderDetailBreadcrumb($panel, $panel.data('detail-trigger'));
-    }
-  });
-
-  $(document).on('click', '.json-schema-detail-trigger', function() {
-    var $trigger = $(this);
-    var $target = $($trigger.attr('data-target'));
-    var $open = $('.json-nested-schema.show').first();
-    $trigger.blur();
-    $target.data('detail-trigger', $trigger);
-    if($open.length && !$open.is($target))
-    {
-      detailHistory.push({
-        panel: $open,
-        trigger: $open.data('detail-trigger')
-      });
-
-      replacingDetail = true;
-      $open.one('hidden.bs.collapse', function() {
-        $target.collapse('show');
-        window.setTimeout(function() {
-          replacingDetail = false;
-        }, 0);
-      }).collapse('hide');
-    }
-    else if($target.hasClass('show'))
-    {
-      detailHistory = [];
-      $target.collapse('hide');
-    }
-    else
-    {
-      $target.collapse('show');
-    }
-  });
-
-  $(document).on('click', '.json-close-detail-link', function() {
-    $('.json-nested-schema.show').collapse('hide');
-  });
-
   $('#json-category-toggle').on('click', function() {
-    setCategoryDrawer(true);
-    $('#json-category-close').trigger('focus');
+    $('#json-category-drawer').addClass('is-open');
+    $('#json-category-backdrop').addClass('is-visible');
   });
-
   $('#json-category-close, #json-category-backdrop').on('click', function() {
-    setCategoryDrawer(false);
-    $('#json-category-toggle').trigger('focus');
+    $('#json-category-drawer').removeClass('is-open');
+    $('#json-category-backdrop').removeClass('is-visible');
   });
-
-  $(document).on('keydown', function(event) {
-    if(event.key === 'Escape' && $('body').hasClass('json-category-drawer-open'))
-    {
-      setCategoryDrawer(false);
-      $('#json-category-toggle').trigger('focus');
-    }
-  });
+  $(window).on('hashchange', function() { showHash(window.location.hash.substring(1)); });
+  showHash(window.location.hash.substring(1));
 });
 </script>

@@ -474,6 +474,11 @@ footer hr {
   border-left: 1px solid var(--mc-border);
 }
 
+.schema-property-description-wide
+{
+  grid-column: 2 / -1;
+}
+
 .schema-property-description small,
 .schema-one-of-description small
 {
@@ -491,6 +496,10 @@ footer hr {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  width: auto;
+  min-width: 0;
+  justify-self: stretch;
+  margin-right: 0.85rem;
   grid-column: 2 / -1;
 }
 
@@ -504,9 +513,13 @@ footer hr {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
   gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
   align-items: center;
   padding: 0.75rem;
-  margin: 0 0.75rem;
+  margin: 0;
+  justify-self: stretch;
+  box-sizing: border-box;
   border: 1px solid var(--mc-border);
   border-radius: 0.25rem;
   background: var(--mc-surface-muted);
@@ -517,6 +530,7 @@ footer hr {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 .schema-one-of-separator
@@ -524,6 +538,36 @@ footer hr {
   color: var(--mc-muted);
   font-weight: 600;
   text-align: center;
+}
+
+.schema-array-with-alternatives
+{
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.schema-array-with-alternatives > .schema-array-items
+{
+  display: block;
+  width: 100%;
+}
+
+.schema-array-property-wide
+{
+  display: block;
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.schema-array-property-wide > .schema-array-with-alternatives
+{
+  width: 100%;
+}
+
+.schema-array-property-wide > .schema-property-description
+{
+  margin-top: 0.75rem;
 }
 
 .schema-inline-property
@@ -598,6 +642,22 @@ footer hr {
   text-align: right;
 }
 
+pre.highlight_json.schema-raw-source
+{
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  padding: 1rem;
+  text-align: left;
+  white-space: pre;
+}
+
+.schema-source.schema-raw-source
+{
+  text-align: right;
+}
+
 .schema-raw-references
 {
   display: flex;
@@ -615,7 +675,7 @@ footer hr {
 .schema-one-of-option > .json-schema-detail-trigger
 {
   align-self: center;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1186,6 +1246,14 @@ html[data-theme="dark"] .text-number
   }
 
   .schema-one-of
+  {
+    grid-column: auto;
+    margin-right: 0;
+  }
+
+  .schema-array-with-alternatives,
+  .schema-property-description-wide,
+  .schema-array-property-wide
   {
     grid-column: auto;
   }
