@@ -1,5 +1,6 @@
 {
   "title": "mc_solver::DistanceConstraint",
+  "description": "Maintains distance limits between selected robot bodies.",
   "type": "object",
   "properties":
   {

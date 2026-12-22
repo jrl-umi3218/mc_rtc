@@ -32,7 +32,7 @@
     {% include json_schema.html schema=include.data id=include.id %}
   </div>
   {% endcapture %}
-{% elsif include.propName == "array" and include.data contains "properties" %}
+{% elsif include.propName == "array" and (include.data contains "properties" or include.data contains "oneOf" or include.data contains "anyOf") %}
   {% if include.itemTitle %}
     {% capture TITLE %}[{{ include.itemTitle }}]{% endcapture %}
   {% elsif include.data.title %}

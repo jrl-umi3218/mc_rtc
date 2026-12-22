@@ -1,5 +1,6 @@
 {
   "title": "mc_solver::ContactConstraint",
+  "description": "Enforces contact constraints at acceleration, velocity, or position level.",
   "type": "object",
   "properties":
   {

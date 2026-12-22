@@ -1,5 +1,6 @@
 {
   "title": "mc_solver::BoundedSpeedConstr",
+  "description": "Limits a robot frame's linear and angular speed.",
   "type": "object",
   "properties":
   {
