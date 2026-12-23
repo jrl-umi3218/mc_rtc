@@ -320,6 +320,15 @@ $(function() {
     return $result;
   }
 
+  function detailBreadcrumb(context, label, typeTitle, typeUrl, typeProvided) {
+    return {
+      propertyName: context.arrayItemLabel || label || typeTitle,
+      typeTitle: typeTitle,
+      typeUrl: typeUrl,
+      typeProvided: typeProvided
+    };
+  }
+
   function renderValue(value, context, label, arrayItem) {
     if(!value) return $('<span class="text-danger">Cannot handle empty schema</span>');
     if(value.$ref) {
@@ -334,7 +343,8 @@ $(function() {
       if(localSchema && (localSchema.type === 'object' || localSchema.properties || localSchema.additionalProperties || localSchema.patternProperties)) {
         var localTitle = localSchema.title || label || 'object';
         return trigger(localTitle, function() {
-          openSchema(context.url, localTitle, localSchema, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+          openSchema(context.url, localTitle, localSchema, context.arrayItemLabel ? {label: context.arrayItemLabel} : null,
+            detailBreadcrumb(context, label, localTitle, context.url, localSchema));
         });
       }
       var ref = value.$ref;
@@ -353,7 +363,8 @@ $(function() {
         }, {url: refUrl}, label);
       }
       return trigger(refTitle, function() {
-        openSchema(refUrl, refTitle, undefined, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+        openSchema(refUrl, refTitle, undefined, context.arrayItemLabel ? {label: context.arrayItemLabel} : null,
+          detailBreadcrumb(context, label, refTitle, refUrl));
       });
     }
     if(value.oneOf || value.anyOf) return renderAlternatives(value, context, label);
@@ -361,7 +372,8 @@ $(function() {
       var allOfRef = value.allOf.filter(function(part) { return part && part.$ref; })[0];
       var allOfTitle = allOfRef ? titleForRef(allOfRef.$ref, context.url) : (value.title || 'object');
       return trigger(allOfTitle, function() {
-        openSchema(context.url, allOfTitle, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+        openSchema(context.url, allOfTitle, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null,
+          detailBreadcrumb(context, label, allOfTitle, context.url, value));
       });
     }
     var primitive = renderPrimitive(value);
@@ -370,7 +382,8 @@ $(function() {
     if(value.type === 'object' || value.properties || value.additionalProperties || value.patternProperties) {
       var title = value.title || label || 'object';
       return trigger(title, function() {
-        openSchema(context.url, title, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+        openSchema(context.url, title, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null,
+          detailBreadcrumb(context, label, title, context.url, value));
       });
     }
     return $('<span class="text-danger">Cannot handle schema type</span>');
@@ -620,26 +633,37 @@ $(function() {
     var compact = entries.length > 3;
     $breadcrumb.toggleClass('is-compact', compact);
     entries.forEach(function(entry, offset) {
-      if(offset) $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
       var index = offset;
-      if(entry.arrayContext) {
-        $breadcrumb.append($('<span class="json-detail-breadcrumb-array" aria-label="Array item"></span>')
-          .text('[' + entry.arrayContext.label + ']'));
-        $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
-      }
-      if(index < entries.length - 1) {
-        $breadcrumb.append($('<button type="button" class="json-detail-breadcrumb-link"></button>')
-          .text(entry.title).attr('data-detail-index', index));
+      if(offset) $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
+      var isCurrent = index === entries.length - 1;
+      var $entry = $('<div class="json-detail-breadcrumb-entry"></div>');
+      var $property;
+      var $type;
+      if(isCurrent) {
+        $property = $('<div class="json-detail-breadcrumb-property"></div>')
+          .text(entry.propertyName || entry.title);
+        $type = $('<button type="button" class="json-detail-breadcrumb-type"></button>')
+          .text(entry.typeTitle || entry.title)
+          .attr('aria-label', 'View ' + (entry.typeTitle || entry.title) + ' details');
+        $type.prop('disabled', true);
       } else {
-        $breadcrumb.append($('<span class="json-detail-breadcrumb-current"></span>').text(entry.title));
+        $property = $('<div class="json-detail-breadcrumb-property"></div>')
+          .text(entry.propertyName || entry.title);
+        $type = $('<button type="button" class="json-detail-breadcrumb-link json-detail-breadcrumb-type"></button>')
+          .text(entry.typeTitle || entry.title).attr('data-detail-index', index);
       }
+      if(entry.arrayContext) {
+        $property.append($('<span class="json-detail-breadcrumb-array" aria-label="Array item">array of:</span>'));
+      }
+      $entry.append($property, $type);
+      $breadcrumb.append($entry);
     });
   }
 
   function displayDetail(entry) {
     currentDetail = entry;
     var $panel = $('<div class="json-nested-schema show"></div>');
-    var $header = $('<div class="json-detail-header"><button type="button" class="btn btn-link json-detail-back">Back</button><div class="json-detail-breadcrumb"></div><button type="button" class="close json-detail-close">&times;</button></div>');
+    var $header = $('<div class="json-detail-header"><button type="button" class="btn btn-link json-detail-back" aria-label="Back" title="Back"><span class="json-detail-back-icon">&larr;</span></button><div class="json-detail-breadcrumb"></div><button type="button" class="close json-detail-close">&times;</button></div>');
     $panel.append($header, entry.content);
     $('#json-detail-backdrop').addClass('is-visible').attr('aria-hidden', 'false').children().detach().end().append($panel);
     $('html, body').addClass('json-detail-overlay-open');
@@ -647,19 +671,29 @@ $(function() {
     $header.find('.json-detail-back').toggle(detailStack.length > 0);
   }
 
-  function showDetail(title, content, back, arrayContext) {
+  function showDetail(title, content, back, arrayContext, breadcrumb) {
     if(!back) detailStack = [];
     else if(currentDetail) detailStack.push(currentDetail);
-    displayDetail({title: title, arrayContext: arrayContext, content: content});
+    breadcrumb = breadcrumb || {};
+    displayDetail({
+      title: title,
+      propertyName: breadcrumb.propertyName || title,
+      typeTitle: breadcrumb.typeTitle || title,
+      typeUrl: breadcrumb.typeUrl,
+      typeProvided: breadcrumb.typeProvided,
+      arrayContext: arrayContext,
+      content: content
+    });
   }
 
-  function openSchema(url, title, provided, arrayContext) {
+  function openSchema(url, title, provided, arrayContext, breadcrumb) {
     var previous = currentDetail;
     var promise = provided ? $.Deferred().resolve({data: provided, url: url}).promise() : loadJson(url);
     promise.then(function(payload) {
       return resolveRoot(payload.data, payload.url);
     }).then(function(schema) {
-      showDetail(title, renderSchema(schema, {url: url}, title), !!previous, arrayContext);
+      showDetail(title, renderSchema(schema, {url: url}, title), !!previous, arrayContext,
+        breadcrumb || {propertyName: title, typeTitle: title, typeUrl: url, typeProvided: provided});
     }).catch(function() {
       showDetail(title, $('<div class="alert alert-danger"></div>').text('Unable to load schema ' + url), !!previous);
     });
