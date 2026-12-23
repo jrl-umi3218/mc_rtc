@@ -44,6 +44,16 @@
               },
               "init_pos": { "$ref": "../SpaceVecAlg/PTransformd.json", "description": "Initial position of the robot in the world frame." }
             },
+            "examples": [
+              { "module": "env/ground" },
+              {
+                "module": "object/box",
+                "init_pos": {
+                  "translation": [0, 0, 1],
+                  "rotation": [0, 0, 0]
+                }
+              }
+            ],
             "required": ["module"]
           },
           {
@@ -52,6 +62,23 @@
               {
                 "properties": {
                 "init_pos": { "$ref": "../SpaceVecAlg/PTransformd.json", "description": "Initial position of the robot in the world frame." }
+                }
+              }
+            ],
+            "examples": [
+              {
+                "name": "red_box",
+                "origin": {
+                  "translation": [0, 0, 0],
+                  "rotation": [0, 0, 0]
+                },
+                "geometry": {
+                  "box": {
+                    "size": [1.0, 0.5, 2.0]
+                  }
+                },
+                "inertia": {
+                  "mass": 10.0
                 }
               }
             ],

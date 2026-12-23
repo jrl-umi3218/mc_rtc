@@ -337,6 +337,11 @@ $(function() {
       return trigger(refTitle, function() { openSchema(refUrl, refTitle); });
     }
     if(value.oneOf || value.anyOf) return renderAlternatives(value, context, label);
+    if(value.allOf) {
+      var allOfRef = value.allOf.filter(function(part) { return part && part.$ref; })[0];
+      var allOfTitle = allOfRef ? titleForRef(allOfRef.$ref, context.url) : (value.title || 'object');
+      return trigger(allOfTitle, function() { openSchema(context.url, allOfTitle, value); });
+    }
     var primitive = renderPrimitive(value);
     if(primitive) return primitive;
     if(value.type === 'array') return renderArray(value, context, label);
@@ -346,6 +351,63 @@ $(function() {
       return trigger(title, function() { openSchema(context.url, title, value); });
     }
     return $('<span class="text-danger">Cannot handle schema type</span>');
+  }
+
+  var examplesSectionId = 0;
+
+  function renderExamples(examples) {
+    if(!Array.isArray(examples) || !examples.length) return null;
+    var contentId = 'schema-examples-content-' + (++examplesSectionId);
+    var $section = $('<section class="schema-examples" aria-label="Examples"></section>');
+    var $header = $('<div class="schema-examples-header"></div>');
+    $header.append('<h6 class="text-secondary">Examples</h6>');
+    var $toggle = $('<button type="button" class="btn btn-link schema-examples-toggle" aria-expanded="false"></button>')
+      .attr('aria-controls', contentId)
+      .attr('aria-label', 'Show examples')
+      .attr('title', 'Show examples');
+    $toggle.append('<span class="schema-examples-toggle-icon" aria-hidden="true"></span>');
+    $toggle.append('<span class="sr-only">Show examples</span>');
+    $header.append($toggle);
+    $section.append($header);
+    var $content = $('<div class="schema-examples-content"></div>').attr('id', contentId).hide();
+    examples.forEach(function(example, index) {
+      var $example = $('<div class="schema-example"></div>');
+      $example.append($('<div class="schema-example-label"></div>').text('Example ' + (index + 1)));
+      var source = JSON.stringify(example, null, 2);
+      var $pre = $('<pre class="highlight highlight_json schema-example-source"></pre>');
+      var tokenPattern = /"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}\[\],:]/g;
+      var lastIndex = 0;
+      var match;
+      while((match = tokenPattern.exec(source))) {
+        if(match.index > lastIndex) $pre.append(document.createTextNode(source.slice(lastIndex, match.index)));
+        var token = match[0];
+        var $token = $('<span></span>').text(token);
+        if(token[0] === '"') {
+          var after = source.slice(tokenPattern.lastIndex).match(/^\s*:/);
+          $token.addClass(after ? 's2' : 's');
+        } else if(/^(true|false|null)$/.test(token)) {
+          $token.addClass('kc');
+        } else if(/^-?\d/.test(token)) {
+          $token.addClass(token.indexOf('.') >= 0 || /[eE]/.test(token) ? 'mf' : 'mi');
+        }
+        $pre.append($token);
+        lastIndex = tokenPattern.lastIndex;
+      }
+      if(lastIndex < source.length) $pre.append(document.createTextNode(source.slice(lastIndex)));
+      $example.append($pre);
+      $content.append($example);
+    });
+    $section.on('click', function() {
+      var expanded = $toggle.attr('aria-expanded') === 'true';
+      var label = expanded ? 'Show examples' : 'Hide examples';
+      $toggle.attr('aria-expanded', String(!expanded)).attr('aria-label', label).attr('title', label);
+      $toggle.find('.sr-only').text(label);
+      $toggle.find('.schema-examples-toggle-icon').toggleClass('is-expanded', !expanded);
+      if(expanded) $content.hide();
+      else $content.show();
+    });
+    $section.append($content);
+    return $section;
   }
 
   function renderSchema(schema, context, title) {
@@ -359,6 +421,7 @@ $(function() {
     if(schema.description) $header.append($('<div class="schema-card-description"><small class="text-muted text-right"></small></div>').find('small').text(schema.description).end());
     $card.append($header);
     var $body = $('<div class="card-body"></div>');
+    var $examples = renderExamples(schema.examples);
     if(schema.__cycle) {
       $body.append($('<div class="alert alert-warning"></div>').text('Cyclic reference detected; open the referenced schema to continue.'));
     } else if(schema.__missingReference) {
@@ -402,7 +465,7 @@ $(function() {
               return {schema: resolved, url: payload.url};
             });
           }).then(function(resolvedPayload) {
-            $additionalValue.empty().append(renderValue(resolvedPayload.schema, {url: resolvedPayload.url, schema: resolvedPayload.schema}, '*'));
+            $additionalValue.empty().append(renderValue(resolvedPayload.schema, {url: resolvedPayload.url, schema: resolvedPayload.schema}, 'object'));
             if(resolvedPayload.schema.description) {
               $additionalDescription.find('small').text(resolvedPayload.schema.description);
               $additionalDescription.show();
@@ -411,7 +474,7 @@ $(function() {
             $additionalValue.empty().append($('<div class="text-danger"></div>').text('Unable to load additional property schema: ' + error));
           });
         } else {
-          $additionalValue.append(renderValue(additional, context, '*'));
+          $additionalValue.append(renderValue(additional, context, 'object'));
           if(additional.description) {
             $additionalDescription.find('small').text(additional.description);
             $additionalDescription.show();
@@ -450,6 +513,7 @@ $(function() {
     } else {
       $body.append(renderValue(schema, context, title));
     }
+    if($examples) $body.append($examples);
     $card.append($body);
     return $card;
   }
