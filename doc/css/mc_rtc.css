@@ -85,6 +85,12 @@ html[data-theme="dark"] pre {
   color: var(--mc-text);
 }
 
+.json-detail-breadcrumb-array
+{
+  color: var(--mc-muted);
+  font-weight: 600;
+}
+
 a, .nav-link, .navbar-brand {
   color: var(--mc-link);
 }
