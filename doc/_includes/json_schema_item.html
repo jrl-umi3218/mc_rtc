@@ -1,4 +1,5 @@
-{% capture COLLAPSE_ID %}collapse_{{include.id}}_{{include.propName}}{% endcapture %}
+{% capture RAW_COLLAPSE_ID %}collapse_{{include.id}}_{{include.propName}}{% endcapture %}
+{% assign COLLAPSE_ID = RAW_COLLAPSE_ID | replace: "<", "" | replace: ">", "" | replace: "#", "" | replace: "/", "-" | replace: " ", "-" %}
 {% if include.data contains "enum" or include.data contains "const" %}
   {% if include.data contains "const" %}
     <span class="text-secondary">constant&nbsp;</span>

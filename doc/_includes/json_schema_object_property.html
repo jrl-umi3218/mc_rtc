@@ -53,7 +53,7 @@
             </div>
             <div class="schema-one-of-description text-secondary">
               {% if data.description %}
-                <small>{{data.description | liquefy}}</small>
+                <small>{{data.description | replace: "<robot_name>", "robot_name" | liquefy}}</small>
               {% endif %}
             </div>
           </div>
@@ -68,11 +68,11 @@
     </div>
     {% if include.has_description %}
       <div class="schema-property-description text-secondary">
-        <small>{{include.description | liquefy}}</small>
+        <small>{{include.description | replace: "<robot_name>", "robot_name" | liquefy}}</small>
       </div>
     {% elsif include.data.description %}
       <div class="schema-property-description text-secondary">
-        <small>{{include.data.description | liquefy}}</small>
+        <small>{{include.data.description | replace: "<robot_name>", "robot_name" | liquefy}}</small>
       </div>
     {% endif %}
   {% endif %}
