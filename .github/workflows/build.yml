@@ -146,6 +146,7 @@ jobs:
         cmake -S ${GITHUB_WORKSPACE}/mc-rtc-superbuild \
               -B ${TMPDIR-/tmp}/build-mc-rtc \
               -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+              -DCMAKE_INSTALL_PREFIX=${TMPDIR-/tmp}/mc-rtc-install \
               -DDEVELOPPER_MODE=ON  \
               -DINSTALL_DOCUMENTATION=ON \
               -DMC_RTC_SUPERBUILD_OVERRIDE_mc_rtc_GITHUB=${GITHUB_REPO_TRIGGER} \
