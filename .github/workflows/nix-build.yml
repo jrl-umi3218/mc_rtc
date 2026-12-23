@@ -89,7 +89,7 @@ jobs:
       - run: nix flake check -L ${{ steps.flags.outputs.args }}
       - run: nix build -L ${{ steps.flags.outputs.args }}
       - name: Build documentation website
-        if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
+        if: matrix.ccache == true && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'))
         run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online-all --out-link result-doc
       - name: Publish documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
@@ -97,6 +97,26 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./result-doc/share/doc/mc_rtc/site
+          # keep PR previews (pr/<number>/) published by docs-publish.yml
+          keep_files: true
+      - name: Prepare pull request documentation preview
+        if: matrix.ccache == true && github.event_name == 'pull_request'
+        run: |
+          site=result-doc/share/doc/mc_rtc/site
+          cp -rL "$site" doc-site
+          preview_baseurl="/${GITHUB_REPOSITORY#*/}/pr/${{ github.event.pull_request.number }}"
+          find doc-site -type f \
+            \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.json' -o -name '*.xml' -o -name '*.txt' \) \
+            -print0 \
+            | xargs -0 sed -i "s#/mc_rtc/#${preview_baseurl}/#g"
+          chmod -R u+w doc-site
+      - name: Upload documentation preview artifact
+        if: matrix.ccache == true && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation
+          path: doc-site
+          retention-days: 7
       - name: Export closure to a NAR archive
         if: ${{ env.CACHIX_AUTH_TOKEN == '' }}
         run: |
@@ -107,5 +127,6 @@ jobs:
         if: ${{ env.CACHIX_AUTH_TOKEN == '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: nix-closure
+          name: nix-closure-ccache-${{ matrix.ccache }}
           path: ./nix-result-closure.nar
+          retention-days: 7
