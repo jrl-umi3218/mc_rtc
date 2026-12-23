@@ -1,0 +1,99 @@
+# Maintainers can add the publish-docs label to a fork PR to publish a
+# documentation preview under the PR-specific GitHub Pages path.
+name: Publish fork documentation
+
+on:
+  pull_request_target:
+    types:
+      - labeled
+      - reopened
+      - synchronize
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'publish-docs')
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ''
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          allow-unsafe-pr-checkout: true
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Build documentation website
+        run: |
+          nix build -L .#mc-rtc-doc-online-all --out-link result-doc
+          preview_baseurl="/${GITHUB_REPOSITORY#*/}/pr/${{ github.event.pull_request.number }}"
+          find result-doc/share/doc/mc_rtc/site -type f \
+            \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.json' -o -name '*.xml' -o -name '*.txt' \) \
+            -print0 \
+            | xargs -0 sed -i "s#/mc_rtc/#${preview_baseurl}/#g"
+
+      - name: Upload documentation website
+        uses: actions/upload-artifact@v7
+        with:
+          name: fork-documentation
+          path: result-doc/share/doc/mc_rtc/site
+          retention-days: 7
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download documentation website
+        uses: actions/download-artifact@v7
+        with:
+          name: fork-documentation
+          path: site
+
+      - name: Publish documentation website
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          destination_dir: pr/${{ github.event.pull_request.number }}
+          keep_files: true
+          commit_message: "Publish documentation preview for PR #${{ github.event.pull_request.number }}"
+
+      - name: Comment preview URL
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const number = context.payload.pull_request.number;
+            const url = `https://${context.repo.owner}.github.io/${context.repo.repo}/pr/${number}/`;
+            const marker = '<!-- fork-documentation-preview -->';
+            const body = `${marker}\nDocumentation preview: ${url}`;
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner: context.repo.owner, repo: context.repo.repo, issue_number: number }
+            );
+            const existing = comments.find(comment => comment.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: number,
+                body
+              });
+            }
