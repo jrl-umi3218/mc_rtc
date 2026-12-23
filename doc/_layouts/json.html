@@ -276,17 +276,18 @@ $(function() {
     $result.append($('<span class="text-secondary"></span>').text(cardinality)).append('&nbsp;');
     if(!items[0]) return $result;
     var $items = $(hasWideItems ? '<div class="schema-array-items"></div>' : '<span class="schema-array-items"></span>');
+    var arrayContext = $.extend({}, context, {arrayItemLabel: value.itemTitle || label});
     items.forEach(function(item, index) {
       if(index && !hasWideItems) $items.append(', ');
       if(item && (item.oneOf || item.anyOf)) {
-        $items.append(renderAlternatives(item, context, value.itemTitle || label));
+        $items.append(renderAlternatives(item, arrayContext, value.itemTitle || label));
       } else if(!value.__referencedSchema && item && !item.$ref && !hasAlternativeReferenceItems && item.__description) {
         var itemDescription = item.__description;
         $items.append($('<div class="schema-one-of-row schema-array-item-row"></div>')
-          .append($('<div class="schema-one-of-option"></div>').append(renderArrayItem(item, context, value.itemTitle || label)))
+          .append($('<div class="schema-one-of-option"></div>').append(renderArrayItem(item, arrayContext, value.itemTitle || label)))
           .append($('<div class="schema-one-of-description text-secondary"><small></small></div>').find('small').text(itemDescription).end()));
       } else {
-        $items.append(renderArrayItem(item, context, value.itemTitle || label));
+        $items.append(renderArrayItem(item, arrayContext, value.itemTitle || label));
       }
     });
     $result.append('[').append($items).append(']');
@@ -332,7 +333,9 @@ $(function() {
       }
       if(localSchema && (localSchema.type === 'object' || localSchema.properties || localSchema.additionalProperties || localSchema.patternProperties)) {
         var localTitle = localSchema.title || label || 'object';
-        return trigger(localTitle, function() { openSchema(context.url, localTitle, localSchema); });
+        return trigger(localTitle, function() {
+          openSchema(context.url, localTitle, localSchema, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+        });
       }
       var ref = value.$ref;
       var refUrl = new URL(ref, context.url).href;
@@ -349,22 +352,26 @@ $(function() {
           }
         }, {url: refUrl}, label);
       }
-      var displayTitle = arrayItem ? '[' + refTitle + ']' : refTitle;
-      return trigger(displayTitle, function() { openSchema(refUrl, refTitle); });
+      return trigger(refTitle, function() {
+        openSchema(refUrl, refTitle, undefined, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+      });
     }
     if(value.oneOf || value.anyOf) return renderAlternatives(value, context, label);
     if(value.allOf) {
       var allOfRef = value.allOf.filter(function(part) { return part && part.$ref; })[0];
       var allOfTitle = allOfRef ? titleForRef(allOfRef.$ref, context.url) : (value.title || 'object');
-      return trigger(allOfTitle, function() { openSchema(context.url, allOfTitle, value); });
+      return trigger(allOfTitle, function() {
+        openSchema(context.url, allOfTitle, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+      });
     }
     var primitive = renderPrimitive(value);
     if(primitive) return primitive;
     if(value.type === 'array') return renderArray(value, context, label);
     if(value.type === 'object' || value.properties || value.additionalProperties || value.patternProperties) {
       var title = value.title || label || 'object';
-      if(arrayItem && value.title) title = '[' + value.title + ']';
-      return trigger(title, function() { openSchema(context.url, title, value); });
+      return trigger(title, function() {
+        openSchema(context.url, title, value, context.arrayItemLabel ? {label: context.arrayItemLabel} : null);
+      });
     }
     return $('<span class="text-danger">Cannot handle schema type</span>');
   }
@@ -615,6 +622,11 @@ $(function() {
     entries.forEach(function(entry, offset) {
       if(offset) $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
       var index = offset;
+      if(entry.arrayContext) {
+        $breadcrumb.append($('<span class="json-detail-breadcrumb-array" aria-label="Array item"></span>')
+          .text('[' + entry.arrayContext.label + ']'));
+        $breadcrumb.append($('<span class="json-detail-breadcrumb-separator">/</span>'));
+      }
       if(index < entries.length - 1) {
         $breadcrumb.append($('<button type="button" class="json-detail-breadcrumb-link"></button>')
           .text(entry.title).attr('data-detail-index', index));
@@ -635,19 +647,19 @@ $(function() {
     $header.find('.json-detail-back').toggle(detailStack.length > 0);
   }
 
-  function showDetail(title, content, back) {
+  function showDetail(title, content, back, arrayContext) {
     if(!back) detailStack = [];
     else if(currentDetail) detailStack.push(currentDetail);
-    displayDetail({title: title, content: content});
+    displayDetail({title: title, arrayContext: arrayContext, content: content});
   }
 
-  function openSchema(url, title, provided) {
+  function openSchema(url, title, provided, arrayContext) {
     var previous = currentDetail;
     var promise = provided ? $.Deferred().resolve({data: provided, url: url}).promise() : loadJson(url);
     promise.then(function(payload) {
       return resolveRoot(payload.data, payload.url);
     }).then(function(schema) {
-      showDetail(title, renderSchema(schema, {url: url}, title), !!previous);
+      showDetail(title, renderSchema(schema, {url: url}, title), !!previous, arrayContext);
     }).catch(function() {
       showDetail(title, $('<div class="alert alert-danger"></div>').text('Unable to load schema ' + url), !!previous);
     });
