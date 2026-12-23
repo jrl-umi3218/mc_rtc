@@ -78,6 +78,10 @@ $(function() {
     return $('<div>').text(value == null ? '' : String(value)).html();
   }
 
+  function displayDescription(value) {
+    return String(value == null ? '' : value).replace(/<([A-Za-z_][A-Za-z0-9_-]*)>/g, '$1');
+  }
+
   function titleForRef(ref, baseUrl) {
     var resolved = new URL(ref, baseUrl || window.location.href).pathname;
     var schemaMatch = resolved.match(/\/json\/schemas\/([^/]+)\/([^/#]+)\.json$/);
@@ -250,13 +254,20 @@ $(function() {
 
   function renderArray(value, context, label) {
     var items = Array.isArray(value.items) ? value.items : [value.items];
+    function isAlternativeReferenceItem(item) {
+      var entry = item && item.$ref && manifestEntryForRef(item.$ref, context.url);
+      return !!(entry && entry.has_alternatives);
+    }
     var hasAlternativeItems = items.some(function(item) {
       return item && (item.oneOf || item.anyOf);
     });
-    var hasDescribedItems = !value.__referencedSchema && items.some(function(item) {
-      return item && (item.__description || (item.$ref && manifestEntryForRef(item.$ref, context.url) && manifestEntryForRef(item.$ref, context.url).description));
+    var hasAlternativeReferenceItems = items.some(function(item) {
+      return isAlternativeReferenceItem(item);
     });
-    var hasWideItems = hasAlternativeItems || hasDescribedItems;
+    var hasDescribedItems = !value.__referencedSchema && items.some(function(item) {
+      return item && !item.$ref && !hasAlternativeReferenceItems && item.__description;
+    });
+    var hasWideItems = hasAlternativeItems || (hasDescribedItems && !hasAlternativeReferenceItems);
     var $result = $(hasWideItems ? '<div class="schema-array-summary schema-array-with-alternatives"></div>' : '<span class="schema-array-summary"></span>');
     var cardinality = 'array';
     if(value.minItems !== undefined && value.minItems === value.maxItems) {
@@ -269,8 +280,8 @@ $(function() {
       if(index && !hasWideItems) $items.append(', ');
       if(item && (item.oneOf || item.anyOf)) {
         $items.append(renderAlternatives(item, context, value.itemTitle || label));
-      } else if(!value.__referencedSchema && item && (item.__description || (item.$ref && manifestEntryForRef(item.$ref, context.url) && manifestEntryForRef(item.$ref, context.url).description))) {
-        var itemDescription = item.__description || manifestEntryForRef(item.$ref, context.url).description;
+      } else if(!value.__referencedSchema && item && !item.$ref && !hasAlternativeReferenceItems && item.__description) {
+        var itemDescription = item.__description;
         $items.append($('<div class="schema-one-of-row schema-array-item-row"></div>')
           .append($('<div class="schema-one-of-option"></div>').append(renderArrayItem(item, context, value.itemTitle || label)))
           .append($('<div class="schema-one-of-description text-secondary"><small></small></div>').find('small').text(itemDescription).end()));
@@ -319,6 +330,10 @@ $(function() {
         });
         return renderValue(localValue, context, label, arrayItem);
       }
+      if(localSchema && (localSchema.type === 'object' || localSchema.properties || localSchema.additionalProperties || localSchema.patternProperties)) {
+        var localTitle = localSchema.title || label || 'object';
+        return trigger(localTitle, function() { openSchema(context.url, localTitle, localSchema); });
+      }
       var ref = value.$ref;
       var refUrl = new URL(ref, context.url).href;
       var refTitle = titleForRef(ref, context.url);
@@ -334,7 +349,8 @@ $(function() {
           }
         }, {url: refUrl}, label);
       }
-      return trigger(refTitle, function() { openSchema(refUrl, refTitle); });
+      var displayTitle = arrayItem ? '[' + refTitle + ']' : refTitle;
+      return trigger(displayTitle, function() { openSchema(refUrl, refTitle); });
     }
     if(value.oneOf || value.anyOf) return renderAlternatives(value, context, label);
     if(value.allOf) {
@@ -443,13 +459,13 @@ $(function() {
         } else if(wideArray) {
           var $wideArray = $('<div class="schema-array-property-wide"></div>');
           var arrayDescription = value.description || (referencedArray && referencedArray.description);
-          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(displayDescription(arrayDescription)).end());
           $wideArray.append(renderValue(value, $.extend({}, context, {schema: schema}), name));
           $property.append($wideArray);
         } else {
           $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), name)));
           var propertyDescription = value.description || (referencedArray && referencedArray.description);
-          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(propertyDescription).end());
+          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(displayDescription(propertyDescription)).end());
         }
         $properties.append($property);
       });
@@ -499,13 +515,13 @@ $(function() {
         } else if(wideArray) {
           var $wideArray = $('<div class="schema-array-property-wide"></div>');
           var arrayDescription = value.description || (referencedArray && referencedArray.description);
-          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(arrayDescription).end());
+          if(arrayDescription) $wideArray.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(displayDescription(arrayDescription)).end());
           $wideArray.append(renderValue(value, $.extend({}, context, {schema: schema}), pattern));
           $property.append($wideArray);
         } else {
           $property.append($('<div class="schema-property-value"></div>').append(renderValue(value, $.extend({}, context, {schema: schema}), pattern)));
           var propertyDescription = value.description || (referencedArray && referencedArray.description);
-          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(propertyDescription).end());
+          if(propertyDescription) $property.append($('<div class="schema-property-description text-secondary"><small></small></div>').find('small').text(displayDescription(propertyDescription)).end());
         }
         $properties.append($property);
       });

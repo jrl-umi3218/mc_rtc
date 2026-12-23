@@ -74,6 +74,7 @@ module Jekyll
               "display" => schema["title"] ? schema["title"].split("::").last : name,
               "description" => schema_description(schema),
               "schema_type" => schema["type"],
+              "has_alternatives" => !!(schema["oneOf"] || schema["anyOf"]),
               "schema_url" => "json/schemas/#{category}/#{name}.json",
               "source_url" => schema["source_url"],
               "documentation_href" => schema["documentation_href"],
