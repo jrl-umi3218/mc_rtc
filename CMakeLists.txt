@@ -1,5 +1,5 @@
 #
-# Copyright 2015-2020 CNRS-UM LIRMM, CNRS-AIST JRL
+# Copyright 2015-2026 CNRS-UM LIRMM, CNRS-AIST JRL
 #
 
 cmake_minimum_required(VERSION 3.22)
@@ -208,16 +208,22 @@ jrl_export_dependency(
   EXPECTED_TARGETS
   ${boost_export_targets}
 )
-jrl_find_package(Tasks REQUIRED)
-jrl_find_package(mc_rtc_ros_compat REQUIRED)
-jrl_find_package(TVM REQUIRED)
+jrl_find_package(Tasks REQUIRED EXPECTED_TARGETS Tasks::Tasks)
+jrl_find_package(
+  mc_rtc_ros_compat REQUIRED EXPECTED_TARGETS mc_rtc_ros_compat::mc_rtc_ros_compat
+)
+jrl_find_package(TVM REQUIRED EXPECTED_TARGETS TVM::TVM)
 if(NOT TARGET RBDyn::Parsers)
   message(FATAL_ERROR "RBDyn must be built with parsers support")
 endif()
-jrl_find_package(eigen-quadprog REQUIRED)
-jrl_find_package(state-observation REQUIRED)
-jrl_find_package(ndcurves REQUIRED)
-jrl_find_package(mesh_sampling REQUIRED)
+jrl_find_package(
+  eigen-quadprog REQUIRED EXPECTED_TARGETS eigen-quadprog::eigen-quadprog
+)
+jrl_find_package(
+  state-observation REQUIRED EXPECTED_TARGETS state-observation::state-observation
+)
+jrl_find_package(ndcurves REQUIRED EXPECTED_TARGETS ndcurves::ndcurves)
+jrl_find_package(mesh_sampling REQUIRED EXPECTED_TARGETS mesh_sampling::mesh_sampling)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/CMakeModules)
 
@@ -330,7 +336,7 @@ else()
 endif()
 
 # spdlog
-jrl_find_package(spdlog 1.5.0 REQUIRED)
+jrl_find_package(spdlog 1.5.0 REQUIRED EXPECTED_TARGETS spdlog::spdlog)
 
 macro(find_description_package PACKAGE)
   set(PACKAGE_PATH_VAR "${PACKAGE}_PATH")
