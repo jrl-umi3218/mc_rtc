@@ -705,7 +705,7 @@
                   cp -r doc/doxygen-html/. "$doxygen/"
                     cp -r "$src/doc/." "$source"
                     chmod -R u+w "$source"
-                    cp "$out/share/doc/jekyll/plugins/"*.rb "$source/_plugins/"
+                    cp "$out/share/doc/mc_rtc/jekyll/plugins/"*.rb "$source/_plugins/"
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true
