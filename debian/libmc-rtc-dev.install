@@ -1,7 +1,6 @@
 usr/include/mc_control/*
 usr/include/mc_observers/*
 usr/include/mc_rbdyn/*
-usr/include/mc_robots/*
 usr/include/mc_rtc/*
 usr/include/mc_solver/*
 usr/include/mc_tasks/*
@@ -9,7 +8,6 @@ usr/include/mc_tvm/*
 usr/include/mc_trajectory/*
 usr/include/mc_planning/*
 usr/include/mc_filter/*
-usr/lib/*/pkgconfig/*
 usr/lib/*/cmake/mc_rtc/*.cmake
 usr/lib/*/libmc_rtc_loader.so
 usr/lib/*/libmc_rtc_utils.so

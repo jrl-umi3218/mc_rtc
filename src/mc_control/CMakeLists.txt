@@ -92,7 +92,3 @@ endif()
 
 add_subdirectory(HalfSitPose)
 add_subdirectory(Passthrough)
-
-if(${PYTHON_BINDING})
-  add_subdirectory(python)
-endif()

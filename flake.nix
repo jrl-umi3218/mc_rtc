@@ -629,6 +629,7 @@
                 enableParallelChecking = false;
                 cmakeFlags = [
                   (lib.cmakeBool "BUILD_TESTING" true)
+                  (lib.cmakeBool "BUILD_DOCUMENTATION" false)
                   (lib.cmakeBool "PYTHON_BINDING" true)
                   "-GNinja"
                   (lib.cmakeBool "USE_SYSTEM_QHULL" true)
@@ -697,15 +698,15 @@
                     -P "$src/doc/GenerateDoxygen.cmake"
                 '';
                 postInstall = ''
-                    site="$doc/share/doc/mc_rtc/site"
+                    site="$out/share/doc/mc_rtc/site"
                     source="$TMPDIR/mc_rtc-doc"
-                  doxygen="$doc/share/doc/mc_rtc/doxygen-html"
+                  doxygen="$out/share/doc/mc_rtc/doxygen-html"
                     mkdir -p "$site"
                   mkdir -p "$doxygen"
                   cp -r doc/doxygen-html/. "$doxygen/"
                     cp -r "$src/doc/." "$source"
                     chmod -R u+w "$source"
-                    cp "$out/share/doc/jekyll/plugins/"*.rb "$source/_plugins/"
+                    cp "$out/share/doc/mc_rtc/jekyll/plugins/"*.rb "$source/_plugins/"
                     export LANG=C.UTF-8
                     export LC_ALL=C.UTF-8
                     export BUNDLE_FORCE_RUBY_PLATFORM=true

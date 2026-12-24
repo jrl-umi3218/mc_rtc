@@ -470,7 +470,7 @@ if(${BUILD_CONTROLLER_SAMPLES})
     INPUT "${PROJECT_SOURCE_DIR}/src/mc_control/samples/Text/etc/Text.conf"
   )
 
-  if(NANOBIND_BINDINGS)
+  if(PYTHON_BINDING)
     if(WIN32)
       set(PYTHON_SAMPLE_PATH_SEP ";")
     else()
@@ -711,7 +711,7 @@ set(TEST_PLUGINS "")
 set(PLUGINS_MODULE_PATH "")
 
 # Test nanobind bindings
-if(NANOBIND_BINDINGS AND NOT APPLE)
+if(PYTHON_BINDING AND NOT APPLE)
   file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
   set(LOG_ENABLED "true")
   set(PYTHON nanobind)
@@ -806,153 +806,6 @@ if(NANOBIND_BINDINGS AND NOT APPLE)
       env
       "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
     )
-  endforeach()
-  unset(OBSERVER_PIPELINES)
-endif()
-
-# Test Python bindings
-if(PYTHON_BINDING
-   AND NOT NANOBIND_BINDINGS
-   AND NOT APPLE
-)
-  file(READ "ObserverPipelinesPython.json" OBSERVER_PIPELINES)
-  set(LOG_ENABLED "true")
-  get_python_names(python_names)
-  add_library(TestPythonState SHARED TestPythonState.cpp)
-  target_link_libraries(
-    TestPythonState PUBLIC mc_control_fsm Boost::unit_test_framework
-  )
-  if(NOT Boost_USE_STATIC_LIBS)
-    target_link_libraries(TestPythonState PUBLIC Boost::dynamic_linking)
-  endif()
-  set_target_properties(
-    TestPythonState
-    PROPERTIES COMPILE_FLAGS "-DMC_CONTROL_EXPORTS"
-               PREFIX ""
-               ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestPythonState
-               LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestPythonState
-               RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/TestPythonState
-  )
-  foreach(PYTHON ${python_names})
-    set(TEST_CONTROLLER_NAME "${PYTHON}#test_python.TestPythonController")
-    set(PYTHON_STATE_CLASS "${PYTHON}#test_python.TestPythonState")
-    set(PYTHON_CONTROLLER_PATH "${CMAKE_BINARY_DIR}/src/mc_control/python")
-    set(ROBOT_MODULE_PATH "${CMAKE_BINARY_DIR}/src/mc_robots")
-    set(TEST_CONTROLLER_PATH "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}")
-    if(CMAKE_CONFIGURATION_TYPES)
-      set(PYTHON_CONTROLLER_PATH "${PYTHON_CONTROLLER_PATH}/$<CONFIGURATION>")
-      set(ROBOT_MODULE_PATH "${ROBOT_MODULE_PATH}/$<CONFIGURATION>")
-      set(TEST_CONTROLLER_PATH "${TEST_CONTROLLER_PATH}/$<CONFIGURATION>")
-    endif()
-    if(WIN32)
-      set(PATH_SEP ";")
-    else()
-      set(PATH_SEP ":")
-    endif()
-    set(CONFIG_OUT
-        "${CMAKE_CURRENT_BINARY_DIR}/Test${PYTHON}/mc_rtc-Test${PYTHON}.conf"
-    )
-    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/mc_rtc.conf.in" "${CONFIG_OUT}")
-    if(CMAKE_CONFIGURATION_TYPES)
-      set(CONFIG_IN "${CONFIG_OUT}")
-      set(CONFIG_OUT
-          "${CMAKE_CURRENT_BINARY_DIR}/Test${PYTHON}/$<CONFIGURATION>/mc_rtc-Test${PYTHON}.conf"
-      )
-      file(
-        GENERATE
-        OUTPUT "${CONFIG_OUT}"
-        INPUT "${CONFIG_IN}"
-      )
-    endif()
-    string(TOLOWER "${PYTHON}" PYTHON_LOWER)
-    set(PYTHONPATH
-        "${PROJECT_BINARY_DIR}/binding/python/${PYTHON}/$<CONFIG>/mc_rtc${PATH_SEP}${CMAKE_CURRENT_SOURCE_DIR}"
-    )
-    if(WIN32)
-      set(LDPATH_VAR "PATH")
-    else()
-      set(LDPATH_VAR "LD_LIBRARY_PATH")
-    endif()
-    set(LDPATH "$<TARGET_FILE_DIR:mc_control_fsm>")
-    set(LDPATH_CONTROL "$<TARGET_FILE_DIR:mc_control>")
-    if(ENABLE_FAST_TESTS)
-      set(NRITER 5)
-    else()
-      set(NRITER 400)
-    endif()
-    add_global_controller_test_run(
-      Test${PYTHON}Controller
-      ${CONFIG_OUT}
-      ${NRITER}
-      ""
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "${LDPATH_VAR}=${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
-    )
-    if(NOT DEFINED PYTHON_DEB_ROOT)
-      addlogtest(
-        Test${PYTHON}Log "${TEST_CONTROLLER_NAME}" ${NRITER} "${UTILS_BIN_DIR}"
-      )
-      setup_test_log_fixture(Test${PYTHON}Controller Test${PYTHON}Log)
-    endif()
-    macro(setup_test_python_state VARIANT)
-      set(TEST_CONTROLLER_NAME TestPythonState${VARIANT})
-      # This is not a path with library but we use this to output the controller
-      # configuration
-      set(PYTHON_CONTROLLER_PATH
-          "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}/${PYTHON}/$<CONFIG>"
-      )
-      set(TEST_CONTROLLER_PATH "$<TARGET_FILE_DIR:TestPythonState>")
-      set(CTL_CFG_OUT
-          "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}/${PYTHON}/${TEST_CONTROLLER_NAME}.cmake.yaml"
-      )
-      set(CONFIG_OUT
-          "${CMAKE_CURRENT_BINARY_DIR}/${TEST_CONTROLLER_NAME}/${PYTHON}/mc_rtc.cmake.conf"
-      )
-      set(NRITER 5)
-      configure_file(TestPythonState.in.yaml "${CTL_CFG_OUT}")
-      configure_file(mc_rtc.conf.in "${CONFIG_OUT}")
-      set(CTL_CFG_IN "${CTL_CFG_OUT}")
-      string(REPLACE "${TEST_CONTROLLER_NAME}.cmake.yaml"
-                     "$<CONFIG>/etc/${TEST_CONTROLLER_NAME}.yaml" CTL_CFG_OUT
-                     "${CTL_CFG_OUT}"
-      )
-      file(
-        GENERATE
-        OUTPUT "${CTL_CFG_OUT}"
-        INPUT "${CTL_CFG_IN}"
-      )
-      set(CONFIG_IN "${CONFIG_OUT}")
-      string(REPLACE "mc_rtc.cmake.conf" "$<CONFIG>/mc_rtc.conf" CONFIG_OUT
-                     "${CONFIG_OUT}"
-      )
-      file(
-        GENERATE
-        OUTPUT "${CONFIG_OUT}"
-        INPUT "${CONFIG_IN}"
-      )
-      add_global_controller_test_run(
-        Test${PYTHON}State${VARIANT}
-        ${CONFIG_OUT}
-        ${NRITER}
-        ""
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "PYTHONPATH=${PYTHONPATH}${PATH_SEP}$ENV{PYTHONPATH}"
-        ${CMAKE_COMMAND}
-        -E
-        env
-        "${LDPATH_VAR}=${LDPATH}${PATH_SEP}${LDPATH_CONTROL}${PATH_SEP}$ENV{${LDPATH_VAR}}"
-      )
-    endmacro()
-    setup_test_python_state("")
-    setup_test_python_state("_TVM")
   endforeach()
   unset(OBSERVER_PIPELINES)
 endif()

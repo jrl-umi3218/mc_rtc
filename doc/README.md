@@ -24,7 +24,7 @@ Serving locally
 Execute the following commands:
 
 ```bash
-$ export MC_RTC_JEKYLL_PLUGINS=<mc_rtc_install_prefix>/share/doc/jekyll/plugins
+$ export MC_RTC_JEKYLL_PLUGINS=<mc_rtc_install_prefix>/share/doc/mc_rtc/jekyll/plugins
 $ bundle exec jekyll serve --trace --plugins $MC_RTC_JEKYLL_PLUGINS
 ```
 
@@ -46,7 +46,7 @@ Doxygen integration
 Doxygen integration is made in CI. If you want to browse it locally simply copy the installed documentatio, e.g.:
 
 ```bash
-$ cp -r ${CMAKE_INSTALL_PREFIX}/share/doc/mc_rtc/doxygen-html .
+$ cp -r ${CMAKE_INSTALL_PREFIX}/share/doc/mc_rtc/doxygen/html .
 ```
 
 HTML proofer

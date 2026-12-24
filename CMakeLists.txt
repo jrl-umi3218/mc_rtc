@@ -1,5 +1,5 @@
 #
-# Copyright 2015-2020 CNRS-UM LIRMM, CNRS-AIST JRL
+# Copyright 2015-2026 CNRS-UM LIRMM, CNRS-AIST JRL
 #
 
 cmake_minimum_required(VERSION 3.22)
@@ -30,17 +30,14 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON) # for static bundled qhull
 
-option(PYTHON_BINDING "Build the python bindings" ON)
-
 find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
 
 include(cmake/get-jrl-cmakemodules.cmake)
 jrl_configure_defaults()
-jrl_option(MC_RTC_BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
+jrl_option(BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
 # XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
 # should probably remove them
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
-set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
 include(GNUInstallDirs)
 # CMake can leave the GNUInstallDirs "full" variables relative when the
 # install prefix was initially provided as a relative path. The generated
@@ -52,8 +49,6 @@ get_filename_component(
 get_filename_component(
   CMAKE_INSTALL_FULL_LIBDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}" ABSOLUTE
 )
-get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
-
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 project(
@@ -64,6 +59,8 @@ project(
   HOMEPAGE_URL "https://jrl.cnrs.fr/mc_rtc"
   LANGUAGES C CXX
 )
+set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
+get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
 set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
@@ -107,7 +104,7 @@ jrl_option(BUILD_CONTROLLER_SAMPLES "Build sample controllers in the project" ON
 jrl_option(DISABLE_CONTROLLER_TESTS "Disable controller unit tests" OFF)
 jrl_option(DISABLE_ROBOT_TESTS "Disable RobotModule unit tests" OFF)
 jrl_option(ENABLE_FAST_TESTS "Run controllers tests for a few iterations" OFF)
-jrl_option(NANOBIND_BINDINGS "Build nanobind Python bindings" ON)
+jrl_option(PYTHON_BINDING "Build nanobind Python bindings" ON)
 
 jrl_option(BUILD_BENCHMARKS "Build benchmarks" OFF)
 
@@ -211,16 +208,22 @@ jrl_export_dependency(
   EXPECTED_TARGETS
   ${boost_export_targets}
 )
-jrl_find_package(Tasks REQUIRED)
-jrl_find_package(mc_rtc_ros_compat REQUIRED)
-jrl_find_package(TVM REQUIRED)
+jrl_find_package(Tasks REQUIRED EXPECTED_TARGETS Tasks::Tasks)
+jrl_find_package(
+  mc_rtc_ros_compat REQUIRED EXPECTED_TARGETS mc_rtc_ros_compat::mc_rtc_ros_compat
+)
+jrl_find_package(TVM REQUIRED EXPECTED_TARGETS TVM::TVM)
 if(NOT TARGET RBDyn::Parsers)
   message(FATAL_ERROR "RBDyn must be built with parsers support")
 endif()
-jrl_find_package(eigen-quadprog REQUIRED)
-jrl_find_package(state-observation REQUIRED)
-jrl_find_package(ndcurves REQUIRED)
-jrl_find_package(mesh_sampling REQUIRED)
+jrl_find_package(
+  eigen-quadprog REQUIRED EXPECTED_TARGETS eigen-quadprog::eigen-quadprog
+)
+jrl_find_package(
+  state-observation REQUIRED EXPECTED_TARGETS state-observation::state-observation
+)
+jrl_find_package(ndcurves REQUIRED EXPECTED_TARGETS ndcurves::ndcurves)
+jrl_find_package(mesh_sampling REQUIRED EXPECTED_TARGETS mesh_sampling::mesh_sampling)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/CMakeModules)
 
@@ -333,7 +336,7 @@ else()
 endif()
 
 # spdlog
-jrl_find_package(spdlog 1.5.0 REQUIRED)
+jrl_find_package(spdlog 1.5.0 REQUIRED EXPECTED_TARGETS spdlog::spdlog)
 
 macro(find_description_package PACKAGE)
   set(PACKAGE_PATH_VAR "${PACKAGE}_PATH")
@@ -436,7 +439,7 @@ add_subdirectory(src)
 add_subdirectory(plugins)
 add_subdirectory(utils)
 
-if(NANOBIND_BINDINGS OR PYTHON_BINDING)
+if(PYTHON_BINDING)
   add_subdirectory(binding)
 endif()
 
