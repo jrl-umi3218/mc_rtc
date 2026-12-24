@@ -45,8 +45,7 @@ if(BUILD_DOCUMENTATION)
   configure_file("${MC_RTC_DOXYGEN_TEMPLATE}" "${MC_RTC_DOXYGEN_CONFIG}" @ONLY)
 
   add_custom_target(
-    mc_rtc-doxygen
-    ALL
+    mc_rtc-doxygen ALL
     COMMAND "${DOXYGEN_EXECUTABLE}" "${MC_RTC_DOXYGEN_CONFIG}"
     BYPRODUCTS "${MC_RTC_DOXYGEN_GENERATE_TAGFILE}"
     COMMENT "Generate mc_rtc Doxygen documentation"
