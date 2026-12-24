@@ -49,6 +49,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         ccache: [true, false]
+        extends: [ "mc-rtc" ]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -87,7 +88,7 @@ jobs:
           fi
           sudo ls -ld /var/cache/ccache
       - run: nix flake check -L ${{ steps.flags.outputs.args }}
-      - run: nix build -L ${{ steps.flags.outputs.args }}
+      - run: nix build -L ${{ steps.flags.outputs.args }} ".#{{ matrix.extends }}"
       - name: Build documentation website
         if: matrix.ccache == true && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'))
         env:
