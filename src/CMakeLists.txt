@@ -732,7 +732,7 @@ target_link_libraries(
   mc_control PUBLIC mc_tasks mc_solver mc_rtc_loader mc_rtc_utils mc_rtc_gui
 )
 if(NOT MC_RTC_DISABLE_NETWORK)
-  target_link_libraries(mc_control PUBLIC nanomsg)
+  target_link_libraries(mc_control PRIVATE nanomsg)
 else()
   target_compile_definitions(mc_control PUBLIC MC_RTC_DISABLE_NETWORK)
 endif()
