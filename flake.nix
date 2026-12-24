@@ -629,6 +629,7 @@
                 enableParallelChecking = false;
                 cmakeFlags = [
                   (lib.cmakeBool "BUILD_TESTING" true)
+                  (lib.cmakeBool "BUILD_DOCUMENTATION" false)
                   (lib.cmakeBool "PYTHON_BINDING" true)
                   "-GNinja"
                   (lib.cmakeBool "USE_SYSTEM_QHULL" true)
@@ -697,9 +698,9 @@
                     -P "$src/doc/GenerateDoxygen.cmake"
                 '';
                 postInstall = ''
-                    site="$doc/share/doc/mc_rtc/site"
+                    site="$out/share/doc/mc_rtc/site"
                     source="$TMPDIR/mc_rtc-doc"
-                  doxygen="$doc/share/doc/mc_rtc/doxygen-html"
+                  doxygen="$out/share/doc/mc_rtc/doxygen-html"
                     mkdir -p "$site"
                   mkdir -p "$doxygen"
                   cp -r doc/doxygen-html/. "$doxygen/"
