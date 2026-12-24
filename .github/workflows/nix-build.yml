@@ -90,7 +90,14 @@ jobs:
       - run: nix build -L ${{ steps.flags.outputs.args }}
       - name: Build documentation website
         if: matrix.ccache == true && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'))
-        run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online-all --out-link result-doc
+        env:
+          MC_RTC_DOC_BASEURL: /${{ github.event.repository.name }}/pr/${{ github.event.pull_request.number }}
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            nix build --impure -L .#mc-rtc-doc-online-all --out-link result-doc
+          else
+            nix build -L .#mc-rtc-doc-online-all --out-link result-doc
+          fi
       - name: Publish documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
         uses: peaceiris/actions-gh-pages@v4
@@ -99,18 +106,10 @@ jobs:
           publish_dir: ./result-doc/share/doc/mc_rtc/site
           # keep PR previews (pr/<number>/) published by docs-publish.yml
           keep_files: true
-      - name: Prepare pull request documentation preview
+      - name: Materialize documentation preview artifact
         if: matrix.ccache == true && github.event_name == 'pull_request'
-        run: |
-          site=result-doc/share/doc/mc_rtc/site
-          cp -rL "$site" doc-site
-          preview_baseurl="/${GITHUB_REPOSITORY#*/}/pr/${{ github.event.pull_request.number }}"
-          find doc-site -type f \
-            \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.json' -o -name '*.xml' -o -name '*.txt' \) \
-            -print0 \
-            | xargs -0 sed -i "s#/mc_rtc/#${preview_baseurl}/#g"
-          chmod -R u+w doc-site
-      - name: Upload documentation preview artifact
+        run: cp -rL result-doc/share/doc/mc_rtc/site doc-site
+      - name: Upload documentation preview
         if: matrix.ccache == true && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:

@@ -53,6 +53,11 @@
               name = "mc-rtc-jekyll";
               gemdir = ./doc;
             };
+            docBaseUrl =
+              let
+                configured = builtins.getEnv "MC_RTC_DOC_BASEURL";
+              in
+              if configured == "" then "/mc_rtc" else configured;
             mkDocSite =
               {
                 online,
@@ -352,8 +357,7 @@
                       echo "python_api: true" >> "$extraConfig"
                     ''}
                     ${pkgs.lib.optionalString online ''
-                      # Deployed under https://jrl-umi3218.github.io/mc_rtc/
-                      echo "baseurl: /mc_rtc" >> "$extraConfig"
+                      echo "baseurl: ${docBaseUrl}" >> "$extraConfig"
                     ''}
                     ${pkgs.lib.optionalString (!withYAML) ''
                       export MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS=1
