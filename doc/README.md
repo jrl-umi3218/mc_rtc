@@ -46,7 +46,7 @@ Doxygen integration
 Doxygen integration is made in CI. If you want to browse it locally simply copy the installed documentatio, e.g.:
 
 ```bash
-$ cp -r ${CMAKE_INSTALL_PREFIX}/share/doc/mc_rtc/doxygen-html .
+$ cp -r ${CMAKE_INSTALL_PREFIX}/share/doc/mc_rtc/doxygen/html .
 ```
 
 HTML proofer

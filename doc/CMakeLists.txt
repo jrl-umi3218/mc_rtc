@@ -4,15 +4,15 @@
 
 set(MC_RTC_JEKYLL_PLUGINS_PATH "${CMAKE_INSTALL_DOCDIR}/jekyll/plugins")
 
-if(MC_RTC_BUILD_DOCUMENTATION)
+if(BUILD_DOCUMENTATION)
   find_package(Doxygen REQUIRED)
 
   set(MC_RTC_DOXYGEN_OUTPUT_DIRECTORY
-      "${CMAKE_CURRENT_BINARY_DIR}"
+      "${CMAKE_BINARY_DIR}/share/doc/mc_rtc/doxygen"
       CACHE PATH "Doxygen output directory"
   )
   set(MC_RTC_DOXYGEN_HTML_OUTPUT
-      "doxygen-html"
+      "html"
       CACHE STRING "Doxygen HTML output directory"
   )
   set(MC_RTC_DOXYGEN_GENERATE_TAGFILE
@@ -46,10 +46,17 @@ if(MC_RTC_BUILD_DOCUMENTATION)
 
   add_custom_target(
     mc_rtc-doxygen
+    ALL
     COMMAND "${DOXYGEN_EXECUTABLE}" "${MC_RTC_DOXYGEN_CONFIG}"
     BYPRODUCTS "${MC_RTC_DOXYGEN_GENERATE_TAGFILE}"
     COMMENT "Generate mc_rtc Doxygen documentation"
     VERBATIM
+  )
+
+  install(
+    DIRECTORY "${MC_RTC_DOXYGEN_OUTPUT_DIRECTORY}/${MC_RTC_DOXYGEN_HTML_OUTPUT}"
+    DESTINATION "${CMAKE_INSTALL_DOCDIR}/doxygen"
+    COMPONENT doc
   )
 endif()
 

@@ -34,11 +34,10 @@ find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
 
 include(cmake/get-jrl-cmakemodules.cmake)
 jrl_configure_defaults()
-jrl_option(MC_RTC_BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
+jrl_option(BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
 # XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
 # should probably remove them
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
-set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
 include(GNUInstallDirs)
 # CMake can leave the GNUInstallDirs "full" variables relative when the
 # install prefix was initially provided as a relative path. The generated
@@ -50,8 +49,6 @@ get_filename_component(
 get_filename_component(
   CMAKE_INSTALL_FULL_LIBDIR "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}" ABSOLUTE
 )
-get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
-
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 project(
@@ -62,6 +59,8 @@ project(
   HOMEPAGE_URL "https://jrl.cnrs.fr/mc_rtc"
   LANGUAGES C CXX
 )
+set(CMAKE_INSTALL_DOCDIR "${CMAKE_INSTALL_PREFIX}/share/doc/${PROJECT_NAME}")
+get_filename_component(CMAKE_INSTALL_FULL_DOCDIR "${CMAKE_INSTALL_DOCDIR}" ABSOLUTE)
 set(CONFIG_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
 set(MC_RTC_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
