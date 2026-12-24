@@ -88,16 +88,17 @@ jobs:
           fi
           sudo ls -ld /var/cache/ccache
       - run: nix flake check -L ${{ steps.flags.outputs.args }}
-      - run: nix build -L ${{ steps.flags.outputs.args }} ".#{{ matrix.extends }}"
+      - run: nix build -L ${{ steps.flags.outputs.args }} ".#${{ matrix.extends }}"
       - name: Build documentation website
         if: matrix.ccache == true && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'))
         env:
           MC_RTC_DOC_BASEURL: /${{ github.event.repository.name }}/pr/${{ github.event.pull_request.number }}
         run: |
+          read -r -a nix_args <<< "${{ steps.flags.outputs.args }}"
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            nix build --impure -L .#mc-rtc-doc-online-all --out-link result-doc
+            nix build --impure -L "${nix_args[@]}" .#mc-rtc-doc-online-all --out-link result-doc
           else
-            nix build -L .#mc-rtc-doc-online-all --out-link result-doc
+            nix build -L "${nix_args[@]}" .#mc-rtc-doc-online-all --out-link result-doc
           fi
       - name: Publish documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
