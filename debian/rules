@@ -19,7 +19,7 @@ override_dh_auto_configure:
 		echo "Ninja is required. Please install it with: sudo apt-get install ninja-build"; \
 		exit 1; \
 	fi
-	dh_auto_configure --buildsystem=cmake+ninja -- -DPYTHON_DEB_ROOT=$(TMP) -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
+	dh_auto_configure --buildsystem=cmake+ninja -- -DPYTHON_BINDING=OFF -DPYTHON_DEB_ROOT=$(TMP) -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 
 override_dh_auto_install:
 	dh_auto_install

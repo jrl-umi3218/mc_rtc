@@ -30,8 +30,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON) # for static bundled qhull
 
-option(PYTHON_BINDING "Build the python bindings" ON)
-
 find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
 
 include(cmake/get-jrl-cmakemodules.cmake)
@@ -107,7 +105,7 @@ jrl_option(BUILD_CONTROLLER_SAMPLES "Build sample controllers in the project" ON
 jrl_option(DISABLE_CONTROLLER_TESTS "Disable controller unit tests" OFF)
 jrl_option(DISABLE_ROBOT_TESTS "Disable RobotModule unit tests" OFF)
 jrl_option(ENABLE_FAST_TESTS "Run controllers tests for a few iterations" OFF)
-jrl_option(NANOBIND_BINDINGS "Build nanobind Python bindings" ON)
+jrl_option(PYTHON_BINDING "Build nanobind Python bindings" ON)
 
 jrl_option(BUILD_BENCHMARKS "Build benchmarks" OFF)
 
@@ -436,7 +434,7 @@ add_subdirectory(src)
 add_subdirectory(plugins)
 add_subdirectory(utils)
 
-if(NANOBIND_BINDINGS OR PYTHON_BINDING)
+if(PYTHON_BINDING)
   add_subdirectory(binding)
 endif()
 

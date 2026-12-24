@@ -66,47 +66,6 @@ add_fsm_state_simple(Parallel)
 add_fsm_state_simple(StabilizerStandingState)
 add_fsm_state_simple(EnableController)
 
-# PythonState
-if(${PYTHON_BINDING})
-  foreach(PYTHON_NAME ${PYTHON_BINDING_VERSIONS})
-    set(SRC "${CMAKE_CURRENT_BINARY_DIR}/generated/${PYTHON_NAME}State.cpp")
-    configure_file(PythonState.cpp "${SRC}")
-    add_library(${PYTHON_NAME}State SHARED "${SRC}")
-    set_target_properties(${PYTHON_NAME}State PROPERTIES PREFIX "")
-    set_target_properties(${PYTHON_NAME}State PROPERTIES FOLDER controllers/fsm/states)
-    target_link_libraries(
-      ${PYTHON_NAME}State PRIVATE ${PYTHON_NAME}::Python mc_control_fsm
-    )
-    target_include_directories(${PYTHON_NAME}State PRIVATE "${PROJECT_SOURCE_DIR}/src")
-    add_dependencies(
-      ${PYTHON_NAME}State mc_control_fsm_${PYTHON_NAME} mc_control_${PYTHON_NAME}
-      mc_rbdyn_${PYTHON_NAME}
-    )
-    target_include_directories(
-      ${PYTHON_NAME}State
-      PRIVATE
-        $<TARGET_PROPERTY:mc_control_fsm_${PYTHON_NAME},INTERFACE_INCLUDE_DIRECTORIES>
-    )
-    target_compile_definitions(
-      ${PYTHON_NAME}State
-      PRIVATE
-        $<TARGET_PROPERTY:mc_control_fsm_${PYTHON_NAME},INTERFACE_COMPILE_DEFINITIONS>
-    )
-    install(
-      TARGETS ${PYTHON_NAME}State
-      ARCHIVE
-        DESTINATION
-          "${MC_FSM_STATES_LIBRARY_INSTALL_PREFIX}$<$<CONFIG:debug>:${MC_RTC_LOADER_DEBUG_SUFFIX}>"
-      LIBRARY
-        DESTINATION
-          "${MC_FSM_STATES_LIBRARY_INSTALL_PREFIX}$<$<CONFIG:debug>:${MC_RTC_LOADER_DEBUG_SUFFIX}>"
-      RUNTIME
-        DESTINATION
-          "${MC_FSM_STATES_RUNTIME_INSTALL_PREFIX}$<$<CONFIG:debug>:${MC_RTC_LOADER_DEBUG_SUFFIX}>"
-    )
-  endforeach()
-endif()
-
 if(NOT MC_RTC_BUILD_STATIC)
   install(
     EXPORT mc_rtc_fsm_states
