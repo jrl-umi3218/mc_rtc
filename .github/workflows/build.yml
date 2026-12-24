@@ -136,6 +136,9 @@ jobs:
         ./utils/bootstrap-linux.sh
         git config --global user.email "arn.tanguy@gmail.com"
         git config --global user.name "Arnaud Tanguy (Automated CI update)"
+        # pytest finds ROS dependencies and tries to load launch_testing plugin from ROS packages, which seems to be incompatible with pytest version in the venv
+        echo "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1" >> $GITHUB_ENV
+
 
     - name: "[superbuild] Install system dependencies"
       if: matrix.os != 'windows-latest'
