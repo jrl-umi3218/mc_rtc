@@ -49,6 +49,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         ccache: [true, false]
+        extends: [ "mc-rtc" ]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -87,16 +88,36 @@ jobs:
           fi
           sudo ls -ld /var/cache/ccache
       - run: nix flake check -L ${{ steps.flags.outputs.args }}
-      - run: nix build -L ${{ steps.flags.outputs.args }}
+      - run: nix build -L ${{ steps.flags.outputs.args }} ".#${{ matrix.extends }}"
       - name: Build documentation website
-        if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
-        run: nix build -L ${{ steps.flags.outputs.args }} .#mc-rtc-doc-online-all --out-link result-doc
+        if: matrix.ccache == true && (github.event_name == 'pull_request' || (github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'))
+        env:
+          MC_RTC_DOC_BASEURL: /${{ github.event.repository.name }}/pr/${{ github.event.pull_request.number }}
+        run: |
+          read -r -a nix_args <<< "${{ steps.flags.outputs.args }}"
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            nix build --impure -L "${nix_args[@]}" .#mc-rtc-doc-online-all --out-link result-doc
+          else
+            nix build -L "${nix_args[@]}" .#mc-rtc-doc-online-all --out-link result-doc
+          fi
       - name: Publish documentation website
         if: matrix.ccache == true && github.ref == 'refs/heads/master' && github.repository == 'jrl-umi3218/mc_rtc'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./result-doc/share/doc/mc_rtc/site
+          # keep PR previews (pr/<number>/) published by docs-publish.yml
+          keep_files: true
+      - name: Materialize documentation preview artifact
+        if: matrix.ccache == true && github.event_name == 'pull_request'
+        run: cp -rL result-doc/share/doc/mc_rtc/site doc-site
+      - name: Upload documentation preview
+        if: matrix.ccache == true && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation
+          path: doc-site
+          retention-days: 7
       - name: Export closure to a NAR archive
         if: ${{ env.CACHIX_AUTH_TOKEN == '' }}
         run: |
@@ -107,5 +128,6 @@ jobs:
         if: ${{ env.CACHIX_AUTH_TOKEN == '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: nix-closure
+          name: nix-closure-ccache-${{ matrix.ccache }}
           path: ./nix-result-closure.nar
+          retention-days: 7

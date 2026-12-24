@@ -1,5 +1,7 @@
-# Maintainers can add a push-cachix label to a PR to trigger a nix build and
-# push the result to the binary cache (with CACHIX_AUTH_TOKEN secret)
+# Maintainers can add a push-cachix label to a PR to push the Nix closure built
+# by the PR's CI run to the binary cache (with the CACHIX_AUTH_TOKEN secret).
+# No code from the PR is checked out or executed: only the NAR closure
+# artifact produced by nix-build.yml is imported.
 name: Push to cachix
 
 on:
@@ -7,66 +9,73 @@ on:
     types:
       - labeled
 
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
 jobs:
   push-to-cachix:
     if: github.event.label.name == 'push-cachix'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
     steps:
-      - name: Download nix-closure artifact from PR build run
+      - name: Download nix-closure artifacts from the PR CI run
         uses: dawidd6/action-download-artifact@v28
-        id: download
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: nix-build.yml
-          pr: ${{ github.event.pull_request.number }}
-          name: nix-closure
+          # nix-build.yml is a reusable workflow: runs are attached to nix.yml
+          workflow: nix.yml
+          event: pull_request
+          commit: ${{ github.event.pull_request.head.sha }}
+          name: nix-closure-ccache-.*
+          name_is_regexp: true
           path: ./artifact-dir
-          search_artifacts: true
-        continue-on-error: true # Allow workflow to continue if artifact is missing or expired
+        continue-on-error: true # missing or expired artifacts are handled below
 
       - name: Check artifact existence
         id: artifact_check
         run: |
-          if [ -f ./artifact-dir/nix-result-closure.nar ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Artifact found."
+          if [ -n "$(find ./artifact-dir -name '*.nar' 2>/dev/null | head -n1)" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Artifact not found."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Remove Label and Comment (Artifact Missing)
+      - name: Remove label and comment (artifact missing)
         if: steps.artifact_check.outputs.exists == 'false'
         run: |
-          LABEL_NAME="push-cachix"
-          PR_NUMBER=${{ github.event.pull_request.number }}
-          COMMENT="[push-cachix label]: The build closure artifact is not yet available. Please wait for the Nix build to complete before pushing to Cachix."
-
-          curl -s -X DELETE -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-            "https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/labels/${LABEL_NAME}"
-
-          curl -s -X POST -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-            -d "{\"body\": \"${COMMENT}\"}" \
-            "https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments"
+          gh pr edit "$PR_NUMBER" --remove-label push-cachix
+          gh pr comment "$PR_NUMBER" --body "[push-cachix label]: The Nix closure artifact for commit ${{ github.event.pull_request.head.sha }} is not available (CI still running, failed, or artifact expired). Wait for the Nix build to succeed, then add the label again."
 
       - name: Install Nix
-        uses: cachix/install-nix-action@v32
         if: steps.artifact_check.outputs.exists == 'true'
+        uses: cachix/install-nix-action@v32
 
       - name: Setup Cachix
-        uses: cachix/cachix-action@v17
         if: steps.artifact_check.outputs.exists == 'true'
+        uses: cachix/cachix-action@v17
         with:
           name: mc-rtc-nix
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           extraPullNames: ros,gepetto
+          skipPush: true
 
-      - name: Import closure and Push to Cachix
+      - name: Import closures and push to Cachix
         if: steps.artifact_check.outputs.exists == 'true'
         run: |
-          # Import the NAR archive back into the runner's /nix/store
-          STORE_PATHS=$(nix-store --import < ./artifact-dir/nix-result-closure.nar)
-          echo "Imported store paths: $STORE_PATHS"
+          for nar in $(find ./artifact-dir -name '*.nar'); do
+            paths=$(nix-store --import < "$nar")
+            echo "Imported store paths from $nar:"
+            echo "$paths"
+            echo "$paths" | cachix push mc-rtc-nix
+          done
 
-          # Push the imported paths to Cachix
-          cachix push mc-rtc-nix $STORE_PATHS
+      - name: Remove label and comment (done)
+        if: steps.artifact_check.outputs.exists == 'true'
+        run: |
+          gh pr edit "$PR_NUMBER" --remove-label push-cachix
+          gh pr comment "$PR_NUMBER" --body "[push-cachix label]: Nix closure for commit ${{ github.event.pull_request.head.sha }} pushed to Cachix."

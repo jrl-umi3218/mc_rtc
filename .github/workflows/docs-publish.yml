@@ -1,0 +1,116 @@
+# Maintainers can add the publish-docs label to a PR to publish the documentation
+# built by the PR's CI run (artifact "documentation" from nix-build.yml) to
+# gh-pages under pr/<number>/. The preview is removed when the PR is closed.
+# No code from the PR is checked out or executed.
+name: Publish PR documentation
+
+on:
+  pull_request_target:
+    types:
+      - labeled
+      - closed
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  MARKER: "<!-- docs-preview -->"
+
+jobs:
+  publish:
+    if: github.event.action == 'labeled' && github.event.label.name == 'publish-docs'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the labeler can write to the repository
+        run: |
+          perm=$(gh api "repos/$GH_REPO/collaborators/${{ github.event.sender.login }}/permission" --jq .permission)
+          case "$perm" in admin|maintain|write) ;; *) echo "::error::${{ github.event.sender.login }} has '$perm' permission"; exit 1 ;; esac
+
+      - name: Download documentation artifact from the PR CI run
+        id: download
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: nix.yml
+          event: pull_request
+          commit: ${{ github.event.pull_request.head.sha }}
+          name: documentation
+          path: ./preview-incoming
+        continue-on-error: true
+
+      - name: Report missing artifact
+        if: steps.download.outcome != 'success'
+        run: |
+          gh pr edit "$PR_NUMBER" --remove-label publish-docs
+          gh pr comment "$PR_NUMBER" --body "[publish-docs label]: no documentation artifact for commit ${{ github.event.pull_request.head.sha }} (CI still running, failed, or expired). Wait for the Nix build to succeed, then add the label again."
+          exit 1
+
+      - name: Validate artifact (static files only)
+        run: |
+          cd preview-incoming
+          if find . -type l | grep -q .; then echo "::error::symlinks are not allowed"; exit 1; fi
+          if find . -type f -links +1 | grep -q .; then echo "::error::hardlinks are not allowed"; exit 1; fi
+          if find . ! -type f ! -type d | grep -q .; then echo "::error::special files are not allowed"; exit 1; fi
+          if find . -type f -name '.*' | grep -q .; then echo "::error::hidden files are not allowed"; exit 1; fi
+          bad=$(find . -type f ! -regex '.*\.\(html\|css\|js\|json\|xml\|txt\|svg\|png\|jpg\|jpeg\|gif\|ico\|webp\|woff\|woff2\|ttf\|eot\|map\|webmanifest\|gz\)' | head)
+          if [ -n "$bad" ]; then echo "::error::unexpected file types:"; echo "$bad"; exit 1; fi
+          size=$(du -sm . | cut -f1)
+          if [ "$size" -gt 500 ]; then echo "::error::artifact too large (${size}MB)"; exit 1; fi
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+          persist-credentials: true
+
+      - name: Deploy preview
+        run: |
+          cd gh-pages
+          rm -rf "pr/$PR_NUMBER"
+          mkdir -p "pr/$PR_NUMBER"
+          cp -r ../preview-incoming/. "pr/$PR_NUMBER/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "pr/$PR_NUMBER"
+          git commit -m "Publish documentation preview for PR #$PR_NUMBER" || echo "No changes"
+          for i in 1 2 3; do git push && break; git pull --rebase; done
+
+      - name: Comment preview URL
+        run: |
+          owner=${GH_REPO%/*}; repo=${GH_REPO#*/}
+          body=$(printf '%s\nDocumentation preview for %s: https://%s.github.io/%s/pr/%s/' "$MARKER" "${{ github.event.pull_request.head.sha }}" "$owner" "$repo" "$PR_NUMBER")
+          id=$(gh api "repos/$GH_REPO/issues/$PR_NUMBER/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -n1)
+          if [ -n "$id" ]; then gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body"
+          else gh pr comment "$PR_NUMBER" --body "$body"; fi
+
+  cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout gh-pages
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: gh-pages
+          persist-credentials: true
+
+      - name: Remove preview
+        run: |
+          cd gh-pages
+          if [ -d "pr/$PR_NUMBER" ]; then
+            git rm -rq "pr/$PR_NUMBER"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Remove documentation preview for PR #$PR_NUMBER"
+            for i in 1 2 3; do git push && break; git pull --rebase; done
+          fi
