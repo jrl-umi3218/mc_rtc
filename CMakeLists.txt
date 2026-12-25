@@ -34,7 +34,14 @@ find_package(jrl-cmakemodules 2.0.0 CONFIG QUIET)
 
 include(cmake/get-jrl-cmakemodules.cmake)
 jrl_configure_defaults()
-jrl_option(BUILD_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF)
+jrl_option(
+  MC_RTC_BUILD_DOXYGEN_DOCUMENTATION "Build the mc_rtc Doxygen documentation" OFF
+)
+jrl_option(
+  MC_RTC_BUILD_SPHINX_DOCUMENTATION "Build the mc_rtc Sphinx documentation" OFF
+)
+jrl_option(MC_RTC_INSTALL_JEKYLL_PLUGINS "Install mc_rtc Jekyll plugins" ON)
+jrl_option(MC_RTC_INSTALL_JSON_SCHEMAS "Install mc_rtc JSON schemas" ON)
 # XXX: Legacy variables that used to be set by the old jrl-cmakemodules in base.cmake We
 # should probably remove them
 set(MC_RTC_SOURCE_DIR "${PROJECT_DIR}")
@@ -434,9 +441,7 @@ endif(MSVC)
 include(CMakeModules/ListAllFiles.cmake)
 
 add_subdirectory(CMakeModules)
-if(BUILD_DOCUMENTATION)
-  add_subdirectory(doc)
-endif()
+add_subdirectory(doc)
 add_subdirectory(src)
 add_subdirectory(plugins)
 add_subdirectory(utils)
