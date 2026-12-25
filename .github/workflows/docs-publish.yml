@@ -45,6 +45,7 @@ jobs:
           commit: ${{ github.event.pull_request.head.sha }}
           name: documentation
           path: ./preview-incoming
+          allow_forks: true
         continue-on-error: true
 
       - name: Report missing artifact
