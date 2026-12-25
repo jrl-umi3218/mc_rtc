@@ -55,6 +55,43 @@
           };
         flakoboros =
           let
+            # Excluded from every package source:
+            # - .github/ and repository automation/configuration files
+            # - .clang-format,
+            # - .mergify.yml
+            # - .pre-commit-config.yaml
+            # - mc-rtc uses .gitignore in CMakeModules/ListAllFiles.cmake so we keep it
+            ignoredSourceFiles = [
+              ".clang-format"
+              ".mergify.yml"
+              ".pre-commit-config.yaml"
+            ];
+            baseSourceFilter =
+              path: type:
+              let
+                relativePath = lib.removePrefix "${toString ./.}/" (toString path);
+                ignored =
+                  relativePath == ".github"
+                  || lib.hasPrefix ".github/" relativePath
+                  || builtins.elem relativePath ignoredSourceFiles;
+              in
+              !ignored && lib.cleanSourceFilter path type;
+            sourceFilter =
+              path: type:
+              let
+                relativePath = lib.removePrefix "${toString ./.}/" (toString path);
+              in
+              # Used by the mc-rtc derivation:
+              # - excludes everything in baseSourceFilter
+              # - additionally excludes doc/
+              # - additionally excludes binding/nanobind/docs/
+              # This keeps compiled packages independent from documentation
+              # changes.
+              relativePath != "doc"
+              && !lib.hasPrefix "doc/" relativePath
+              && relativePath != "binding/nanobind/docs"
+              && !lib.hasPrefix "binding/nanobind/docs/" relativePath
+              && baseSourceFilter path type;
             docPackages =
               let
                 mkDocSite =
@@ -97,8 +134,7 @@
                     version = "2.17.1";
                     src = lib.cleanSourceWith {
                       src = ./.;
-                      filter =
-                        path: type: (lib.cleanSourceFilter path type) || lib.hasSuffix "/doc/GenerateDoxygen.cmake" path;
+                      filter = baseSourceFilter;
                     };
                     nativeBuildInputs = [
                       python3
@@ -602,8 +638,7 @@
                 ];
                 src = lib.cleanSourceWith {
                   src = ./.;
-                  filter =
-                    path: type: (lib.cleanSourceFilter path type) || lib.hasSuffix "/doc/GenerateDoxygen.cmake" path;
+                  filter = sourceFilter;
                 };
                 nativeBuildInputs =
                   with pkgs-final;
