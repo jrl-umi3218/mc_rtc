@@ -90,7 +90,8 @@
                     "doc/CMakeLists.txt"
                   ]
                   || isUnder "doc/_plugins"
-                  || isUnder "doc/_data/schemas";
+                  || isUnder "doc/_data/schemas"
+                  || isUnder "doc/_examples";
               in
               # Used by the mc-rtc derivation:
               # - excludes documentation sources and Sphinx docs
