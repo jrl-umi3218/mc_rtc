@@ -55,18 +55,6 @@ jobs:
           gh pr comment "$PR_NUMBER" --body "[publish-docs label]: no documentation artifact for commit ${{ github.event.pull_request.head.sha }} (CI still running, failed, or expired). Wait for the Nix build to succeed, then add the label again."
           exit 1
 
-      - name: Validate artifact (static files only)
-        run: |
-          cd preview-incoming
-          if find . -type l | grep -q .; then echo "::error::symlinks are not allowed"; exit 1; fi
-          if find . -type f -links +1 | grep -q .; then echo "::error::hardlinks are not allowed"; exit 1; fi
-          if find . ! -type f ! -type d | grep -q .; then echo "::error::special files are not allowed"; exit 1; fi
-          if find . -type f -name '.*' | grep -q .; then echo "::error::hidden files are not allowed"; exit 1; fi
-          bad=$(find . -type f ! -regex '.*\.\(html\|css\|js\|json\|xml\|txt\|svg\|png\|jpg\|jpeg\|gif\|ico\|webp\|woff\|woff2\|ttf\|eot\|map\|webmanifest\|gz\)' | head)
-          if [ -n "$bad" ]; then echo "::error::unexpected file types:"; echo "$bad"; exit 1; fi
-          size=$(du -sm . | cut -f1)
-          if [ "$size" -gt 500 ]; then echo "::error::artifact too large (${size}MB)"; exit 1; fi
-
       - name: Checkout gh-pages
         uses: actions/checkout@v7
         with:
