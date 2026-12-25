@@ -89,13 +89,14 @@
                     "doc"
                     "doc/CMakeLists.txt"
                   ]
+                  || isUnder "doc/_examples"
                   || isUnder "doc/_plugins"
                   || isUnder "doc/_data/schemas";
               in
               # Used by the mc-rtc derivation:
               # - excludes documentation sources and Sphinx docs
-              # - retains only CMakeLists.txt, Jekyll plugins, and JSON schemas
-              #   needed for installation
+              # - retains only CMakeLists.txt, Jekyll plugins, JSON schemas, and
+              #   examples needed for installation and tests
               (isPackageDocumentation || (!isUnder "doc" && !isUnder "binding/nanobind/docs"))
               && baseSourceFilter path type;
             docPackages =
