@@ -80,17 +80,23 @@
               path: type:
               let
                 relativePath = lib.removePrefix "${toString ./.}/" (toString path);
+                isUnder = directory: relativePath == directory || lib.hasPrefix "${directory}/" relativePath;
+                # The mc-rtc package still installs these documentation assets, but
+                # does not build documentation. Keeping only this subset avoids
+                # hashing the full documentation trees into the mc-rtc package.
+                isPackageDocumentation =
+                  builtins.elem relativePath [
+                    "doc"
+                    "doc/CMakeLists.txt"
+                  ]
+                  || isUnder "doc/_plugins"
+                  || isUnder "doc/_data/schemas";
               in
               # Used by the mc-rtc derivation:
-              # - excludes everything in baseSourceFilter
-              # - additionally excludes doc/
-              # - additionally excludes binding/nanobind/docs/
-              # This keeps compiled packages independent from documentation
-              # changes.
-              relativePath != "doc"
-              && !lib.hasPrefix "doc/" relativePath
-              && relativePath != "binding/nanobind/docs"
-              && !lib.hasPrefix "binding/nanobind/docs/" relativePath
+              # - excludes documentation sources and Sphinx docs
+              # - retains only CMakeLists.txt, Jekyll plugins, and JSON schemas
+              #   needed for installation
+              (isPackageDocumentation || (!isUnder "doc" && !isUnder "binding/nanobind/docs"))
               && baseSourceFilter path type;
             docPackages =
               let
@@ -632,10 +638,7 @@
                 };
               in
               {
-                outputs = [
-                  "out"
-                  "doc"
-                ];
+                outputs = [ "out" ];
                 src = lib.cleanSourceWith {
                   src = ./.;
                   filter = sourceFilter;
@@ -664,7 +667,10 @@
                 enableParallelChecking = false;
                 cmakeFlags = [
                   (lib.cmakeBool "BUILD_TESTING" true)
-                  (lib.cmakeBool "BUILD_DOCUMENTATION" false)
+                  (lib.cmakeBool "MC_RTC_BUILD_DOXYGEN_DOCUMENTATION" false)
+                  (lib.cmakeBool "MC_RTC_BUILD_SPHINX_DOCUMENTATION" false)
+                  (lib.cmakeBool "MC_RTC_INSTALL_JEKYLL_PLUGINS" true)
+                  (lib.cmakeBool "MC_RTC_INSTALL_JSON_SCHEMAS" true)
                   (lib.cmakeBool "PYTHON_BINDING" true)
                   "-GNinja"
                   (lib.cmakeBool "USE_SYSTEM_QHULL" true)
@@ -677,102 +683,6 @@
                   echo "To build the documentation, use:"
                   echo "$ bundle install"
                   echo "$ bundle exec jekyll serve"
-                '';
-                postBuild = ''
-                  doxygenHeader="$TMPDIR/doxygen-header.html"
-                  ${pkgs-final.doxygen}/bin/doxygen -w html \
-                    "$doxygenHeader" "$TMPDIR/doxygen-footer.html" "$TMPDIR/doxygen-style.css" \
-                    >/dev/null
-                  ${pkgs-final.python3}/bin/python3 - "$doxygenHeader" <<'PY'
-                  import sys
-                  from pathlib import Path
-
-                  path = Path(sys.argv[1])
-                  text = path.read_text()
-                  scripts = """
-                  <style>
-                  doxygen-awesome-dark-mode-toggle {
-                    display: none !important;
-                  }
-                  </style>
-                  <script type="text/javascript">
-                  function setDoxygenTheme(dark) {
-                    document.documentElement.classList.toggle("dark-mode", dark)
-                    document.documentElement.classList.toggle("light-mode", !dark)
-                  }
-                  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches
-                  const storedLight = localStorage.getItem("prefers-light-mode-in-dark-mode")
-                  const storedDark = localStorage.getItem("prefers-dark-mode-in-light-mode")
-                  setDoxygenTheme((systemDark && !storedLight) || (!systemDark && storedDark))
-                  window.addEventListener("message", function(event) {
-                  if (event.data && event.data.type === "mc_rtc-theme") {
-                    setDoxygenTheme(Boolean(event.data.dark))
-                  }
-                  })
-                  new MutationObserver(function() {
-                  window.parent.postMessage({
-                    type: "mc_rtc-theme",
-                    dark: document.documentElement.classList.contains("dark-mode")
-                  }, "*")
-                  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-                  </script>
-                  """
-                  path.write_text(text.replace("</head>", scripts + "</head>", 1))
-                  PY
-                  cmake -DMC_RTC_DOCUMENTATION_TEMPLATE="$src/doc/Doxyfile.extra.in" \
-                    -DMC_RTC_DOXYFILE="$PWD/doc/Doxyfile" \
-                    -DDOXYGEN_EXECUTABLE="${pkgs-final.doxygen}/bin/doxygen" \
-                    -DPROJECT_SOURCE_DIR="$src" \
-                    -DPROJECT_VERSION=2.17.1 \
-                    -DMC_RTC_DOXYGEN_OUTPUT_DIRECTORY="$PWD/doc" \
-                    -DMC_RTC_DOXYGEN_HTML_OUTPUT=doxygen-html \
-                    -DMC_RTC_DOXYGEN_GENERATE_TAGFILE="$PWD/doc/doxygen-html/mc_rtc.doxytag" \
-                    -DMC_RTC_DOXYGEN_HTML_HEADER="$doxygenHeader" \
-                    -DMC_RTC_DOXYGEN_EXTRA_STYLESHEET="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome.css ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-sidebar-only.css" \
-                    -DMC_RTC_DOXYGEN_EXTRA_FILES="${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-fragment-copy-button.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-paragraph-link.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-interactive-toc.js ${pkgs-final.doxygen-awesome-css}/share/doxygen-awesome-css/doxygen-awesome-tabs.js" \
-                    -P "$src/doc/GenerateDoxygen.cmake"
-                '';
-                postInstall = ''
-                    site="$out/share/doc/mc_rtc/site"
-                    source="$TMPDIR/mc_rtc-doc"
-                  doxygen="$out/share/doc/mc_rtc/doxygen-html"
-                    mkdir -p "$site"
-                  mkdir -p "$doxygen"
-                  cp -r doc/doxygen-html/. "$doxygen/"
-                    cp -r "$src/doc/." "$source"
-                    chmod -R u+w "$source"
-                    cp "$out/share/doc/mc_rtc/jekyll/plugins/"*.rb "$source/_plugins/"
-                    export LANG=C.UTF-8
-                    export LC_ALL=C.UTF-8
-                    export BUNDLE_FORCE_RUBY_PLATFORM=true
-                    export MC_RTC_DOXYGEN_TAGFILE="$doxygen/mc_rtc.doxytag"
-                    jekyll build \
-                      --source "$source" \
-                      --destination "$site"
-                    mkdir -p "$site/json/schemas"
-                    cp -r "$source/_data/schemas/." "$site/json/schemas/"
-                    for file in $(find "$site" -type f); do
-                      sed -i \
-                        -e "s#$doc/share/doc/SpaceVecAlg/doxygen-html/#https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/#g" \
-                        -e "s#$doc/share/doc/RBDyn/doxygen-html/#https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/#g" \
-                        -e "s#$doc/share/doc/Tasks/doxygen-html/#https://jrl-umi3218.github.io/Tasks/doxygen/HEAD/#g" \
-                        -e "s#$doc/share/doc/sch-core/doxygen-html/#https://jrl-umi3218.github.io/sch-core/doxygen/HEAD/#g" \
-                        -e "s#$doc/share/doc/mc_rbdyn_urdf/doxygen-html/#https://jrl-umi3218.github.io/mc_rbdyn_urdf/doxygen/HEAD/#g" \
-                        -e "s#$doc/share/doc/TVM/doxygen-html/#https://jrl-umi3218.github.io/tvm/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/SpaceVecAlg/doxygen-html/#https://jrl-umi3218.github.io/SpaceVecAlg/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/RBDyn/doxygen-html/#https://jrl-umi3218.github.io/RBDyn/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/Tasks/doxygen-html/#https://jrl-umi3218.github.io/Tasks/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/sch-core/doxygen-html/#https://jrl-umi3218.github.io/sch-core/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/mc_rbdyn_urdf/doxygen-html/#https://jrl-umi3218.github.io/mc_rbdyn_urdf/doxygen/HEAD/#g" \
-                        -e "s#/usr/local/share/doc/TVM/doxygen-html/#https://jrl-umi3218.github.io/tvm/doxygen/HEAD/#g" \
-                        "$file"
-                    done
-                    mkdir -p "$site/doxygen"
-                    if [ -d "$doxygen" ]; then
-                      cp -r "$doxygen" "$site/doxygen/HEAD"
-                    else
-                      echo "warning: mc_rtc Doxygen output was not generated"
-                    fi
                 '';
               };
             overrideAttrs.sch-core = { drv-prev, ... }: {

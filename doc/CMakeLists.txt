@@ -4,7 +4,7 @@
 
 set(MC_RTC_JEKYLL_PLUGINS_PATH "${CMAKE_INSTALL_DOCDIR}/jekyll/plugins")
 
-if(BUILD_DOCUMENTATION)
+if(MC_RTC_BUILD_DOXYGEN_DOCUMENTATION)
   find_package(Doxygen REQUIRED)
 
   set(MC_RTC_DOXYGEN_OUTPUT_DIRECTORY
@@ -59,20 +59,28 @@ if(BUILD_DOCUMENTATION)
   )
 endif()
 
-install(FILES _plugins/data_page_generator.rb DESTINATION ${MC_RTC_JEKYLL_PLUGINS_PATH})
+if(MC_RTC_INSTALL_JEKYLL_PLUGINS)
+  install(FILES _plugins/data_page_generator.rb
+          DESTINATION ${MC_RTC_JEKYLL_PLUGINS_PATH}
+  )
 
-configure_file(_plugins/doxygen.in.rb "${CMAKE_CURRENT_BINARY_DIR}/_plugins/doxygen.rb")
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/_plugins/doxygen.rb
-        DESTINATION ${MC_RTC_JEKYLL_PLUGINS_PATH}
-)
+  configure_file(
+    _plugins/doxygen.in.rb "${CMAKE_CURRENT_BINARY_DIR}/_plugins/doxygen.rb"
+  )
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/_plugins/doxygen.rb
+          DESTINATION ${MC_RTC_JEKYLL_PLUGINS_PATH}
+  )
 
-install(FILES _plugins/include_raw.rb _plugins/link.rb _plugins/pretty_json.rb
-        DESTINATION "${MC_RTC_JEKYLL_PLUGINS_PATH}"
-)
+  install(FILES _plugins/include_raw.rb _plugins/link.rb _plugins/pretty_json.rb
+          DESTINATION "${MC_RTC_JEKYLL_PLUGINS_PATH}"
+  )
+endif()
 
-install(
-  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/_data/schemas/
-  DESTINATION ${MC_RTC_JSON_SCHEMA_PATH}
-  FILES_MATCHING
-  PATTERN "*.json"
-)
+if(MC_RTC_INSTALL_JSON_SCHEMAS)
+  install(
+    DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/_data/schemas/
+    DESTINATION ${MC_RTC_JSON_SCHEMA_PATH}
+    FILES_MATCHING
+    PATTERN "*.json"
+  )
+endif()
