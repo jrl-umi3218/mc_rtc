@@ -685,6 +685,26 @@
                   echo "$ bundle install"
                   echo "$ bundle exec jekyll serve"
                 '';
+                postInstall =
+                  let
+                    pythonEnv = pkgs-final.python3Packages.python.withPackages (ps: [
+                      ps.gitpython
+                      ps.pyqt5
+                      ps.matplotlib
+                    ]);
+                    python3Packages = pkgs-final.python3Packages;
+                  in
+                  ''
+                    # TODO make it proper python projects
+                    mv $out/bin/mc_rtc_new_controller $out/bin/mc_rtc_new_controller.py
+                    makeWrapper ${python3Packages.python.interpreter} $out/bin/mc_rtc_new_controller \
+                      --add-flags $out/bin/mc_rtc_new_controller.py \
+                      --set PYTHONPATH "$out/${python3Packages.python.sitePackages}:${pythonEnv}/${python3Packages.python.sitePackages}:$out/bin:$PYTHONPATH"
+
+                    wrapProgram $out/bin/mc_rtc_new_fsm_controller \
+                      --set PYTHONPATH "$out/${python3Packages.python.sitePackages}:${pythonEnv}/${python3Packages.python.sitePackages}:$out/bin:$PYTHONPATH"
+
+                  '';
               };
             overrideAttrs.sch-core = { drv-prev, ... }: {
               src = inputs.sch-core;
