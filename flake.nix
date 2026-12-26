@@ -429,6 +429,8 @@
                           --source "$source" \
                           --destination "$site" \
                           --config "$source/_config.yml,$extraConfig"
+                        mkdir -p "$site/json/schemas"
+                        cp -r "$source/_data/schemas/." "$site/json/schemas/"
                         ${lib.optionalString withPython ''
                           mkdir -p "$site/python-api"
                           cp -r "$pythonDoc/." "$site/python-api/"
