@@ -34,6 +34,7 @@ jobs:
           name: nix-closure-ccache-.*
           name_is_regexp: true
           path: ./artifact-dir
+          allow_forks: true
         continue-on-error: true # missing or expired artifacts are handled below
 
       - name: Check artifact existence
