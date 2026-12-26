@@ -1,0 +1,16 @@
+{
+  "title": "mc_solver::ContactConstraint",
+  "description": "Enforces contact constraints at acceleration, velocity, or position level.",
+  "type": "object",
+  "properties":
+  {
+    "type": { "const": "contact" },
+    "contactType":
+    {
+      "description": "Defaults to velocity if absent",
+      "type": "string",
+      "enum": ["acceleration", "velocity", "position"]
+    }
+  },
+  "required": ["type"]
+}

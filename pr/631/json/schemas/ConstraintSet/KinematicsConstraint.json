@@ -1,0 +1,17 @@
+{
+  "allOf":
+  [
+    {
+      "$ref": "../common/KinematicsDynamicsConstraint.json"
+    },
+    {
+      "title": "mc_solver::KinematicsConstraint",
+      "description": "Enforces the robot's kinematics and joint position limits.",
+      "type": "object",
+      "properties":
+      {
+        "type": { "const": "kinematics" }
+      }
+    }
+  ]
+}

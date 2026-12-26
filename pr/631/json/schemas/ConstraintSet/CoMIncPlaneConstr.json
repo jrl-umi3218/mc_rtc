@@ -1,0 +1,11 @@
+{
+  "title": "mc_solver::CoMIncPlaneConstr",
+  "description": "Keeps the robot's center of mass on the specified side of an inclined plane.",
+  "type": "object",
+  "properties":
+  {
+    "type": { "const": "CoMIncPlane" },
+    "robot": { "$ref": "../common/ConstraintSet_robot.json" }
+  },
+  "required": ["type"]
+}
