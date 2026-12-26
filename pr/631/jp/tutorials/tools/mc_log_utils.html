@@ -1,0 +1,658 @@
+
+
+
+
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>チュートリアル - ログの操作 - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/jp/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/interfaces.html">インタフェース</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/robots.html">ロボット</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/jp/tutorials.html">チュートリアル</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/doxygen.html">C++ API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/python.html">Python API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/json.html">JSON/YAML ドキュメンテーション</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">オンラインデモ</a>
+    </div>
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/tutorials/tools/mc_log_utils.html">
+      
+      EN
+      
+        </a>
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+      JP
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>イントロダクション</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/configuration.html">設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>フレームワークの利用法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/logging.html">データのロギング</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/ros.html">ROS統合</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>ツール</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
+                        
+                      
+                        
+                        <li><strong>ログの操作</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_ui.html">ログの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>コントローラ実装の方法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-main-states.html">主なFSMの状態</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>サンプル</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>上級者向けのトピック</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-interface.html">新しいmc_rtcロボットインタフェースの実装方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-environment.html">mc_rtcにおける環境データの作成</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h2"><a href="#mc_bin_utils-汎用操作ツール">mc_bin_utils: 汎用操作ツール</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#mc_bin_utils-extract">mc_bin_utils extract</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#抽出するデータのキーを---key-で指定する操作モード">抽出するデータのキーを --key で指定する操作モード</a></li>
+<li class="toc-entry toc-h4"><a href="#時間範囲を---from---to-で指定する操作モード">時間範囲を --from --to で指定する操作モード</a></li>
+<li class="toc-entry toc-h4"><a href="#抽出する複数のデータを---keys-で指定する操作モード">抽出する複数のデータを --keys で指定する操作モード</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h3"><a href="#mc_bin_utils-convert">mc_bin_utils convert</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#mc_bin_perf-を用いたパフォーマンスの確認">mc_bin_perf を用いたパフォーマンスの確認</a></li>
+<li class="toc-entry toc-h2"><a href="#pythonでログを開く">Pythonでログを開く</a></li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcflatlogクラス">mc_rtc::FlatLogクラス</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>ログの操作</h1>
+        
+
+        <p>このドキュメントでは、<code class="language-plaintext highlighter-rouge">~/my_log.bin</code>にログを記録することを前提として説明します。</p>
+
+<h2 id="mc_bin_utils-汎用操作ツール"><code class="language-plaintext highlighter-rouge">mc_bin_utils</code>: 汎用操作ツール</h2>
+
+<p><code class="language-plaintext highlighter-rouge">mc_bin_utils</code>では、バイナリログに対してさまざまな操作が行えます。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_utils <span class="nt">--help</span>
+mc_bin_utils is a command-line tool to work with mc_rtc bin logs
+
+Available commands:
+    show      Display information about the log
+    <span class="nb">split     </span>Split a log into N part
+    extract   Extra part of a log
+    convert   Convert binary logs to various formats
+
+Use mc_bin_utils &lt;<span class="nb">command</span><span class="o">&gt;</span> <span class="nt">--help</span> <span class="k">for </span>usage of each <span class="nb">command</span>
+</code></pre></div></div>
+
+<p>ここでは、<code class="language-plaintext highlighter-rouge">extract</code>コマンドと<code class="language-plaintext highlighter-rouge">convert</code>コマンドについて説明します。<code class="language-plaintext highlighter-rouge">show</code>と<code class="language-plaintext highlighter-rouge">split</code>については、説明の必要はないためここでは割愛します。</p>
+
+<h3 id="mc_bin_utils-extract"><code class="language-plaintext highlighter-rouge">mc_bin_utils extract</code></h3>
+
+<p><code class="language-plaintext highlighter-rouge">mc_bin_utils extract</code>には3つの操作モードが用意されています。</p>
+
+<h4 id="抽出するデータのキーを---key-で指定する操作モード">抽出するデータのキーを <code class="language-plaintext highlighter-rouge">--key</code> で指定する操作モード</h4>
+
+<p>最初の操作モードは、ログ内において指定したキーが存在する箇所をすべて抽出するモードです。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_utils extract ~/my_log.bin my_log_out <span class="nt">--key</span> com_task_target
+</code></pre></div></div>
+
+<p>上記のコマンドを実行すると、<code class="language-plaintext highlighter-rouge">com_task_target</code>というキーが存在するセクションごとにログが生成されます。例えば、5秒のマークから15秒のマークの間にこのキーが存在し、30秒のマークから60秒のマークの間にもこのキーが存在する場合、<code class="language-plaintext highlighter-rouge">my_log_out_1.bin</code>と<code class="language-plaintext highlighter-rouge">my_log_out_2.bin</code>が生成されます。</p>
+
+<h4 id="時間範囲を---from---to-で指定する操作モード">時間範囲を <code class="language-plaintext highlighter-rouge">--from --to</code> で指定する操作モード</h4>
+
+<p>2番目の操作モードは、時間<code class="language-plaintext highlighter-rouge">t</code>の入力に基づいて、指定された時間範囲を直接抽出します。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_utils extract ~/my_log.bin my_log_out <span class="nt">--from</span> 50 <span class="nt">--to</span> 100
+</code></pre></div></div>
+
+<p>この例では、時間<code class="language-plaintext highlighter-rouge">t</code>が50秒から100秒の間のログが<code class="language-plaintext highlighter-rouge">my_log_out.bin</code>として生成されます。<code class="language-plaintext highlighter-rouge">from</code>あるいは<code class="language-plaintext highlighter-rouge">to</code>のいずれかを省略できます。その場合、出力されるログは、0秒から始まり（前者を省略した場合）、ログの最後で終了します（後者を省略した場合）。</p>
+
+<h4 id="抽出する複数のデータを---keys-で指定する操作モード">抽出する複数のデータを <code class="language-plaintext highlighter-rouge">--keys</code> で指定する操作モード</h4>
+
+<p>3つ目の操作モードは指定した複数のキーを用いてデータを抽出するモードです。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_utils extract ~/my_log.bin my_log_out <span class="nt">--keys</span> RightFootForceSensor com_target com_eval
+</code></pre></div></div>
+
+<p>この例では、指定したキーに対応するデータのみを含む <code class="language-plaintext highlighter-rouge">.bin</code> ファイルが生成されます。なお <code class="language-plaintext highlighter-rouge">t</code> キーに対応するデータは常に含まれます。ログファイルに指定したキーに対応するデータがいずれも存在しない範囲がある場合、複数のファイルが生成されます。</p>
+
+<p>このコマンドではワイルドカードも使用することができます。</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_utils extract ~/my_log.bin my_log_out <span class="nt">--keys</span> com_<span class="k">*</span>
+</code></pre></div></div>
+
+<p>この例では <code class="language-plaintext highlighter-rouge">com_</code> で始まる全てのキーに対応するデータが抽出されます。</p>
+
+<h3 id="mc_bin_utils-convert"><code class="language-plaintext highlighter-rouge">mc_bin_utils convert</code></h3>
+
+<p>このツールでは、<code class="language-plaintext highlighter-rouge">.bin</code>ログを以下に示す3つの形式のいずれかに変換できます（ROSサポートが無効になっている場合は2つの形式のみ）。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">.flat</code>は、<code class="language-plaintext highlighter-rouge">mc_log_ui</code>で使用される実際の形式です。同じログを頻繁に開く場合、この形式に変換しておくと時間を節約できます。</li>
+  <li><code class="language-plaintext highlighter-rouge">.csv</code>は、よく知られたデータ形式で、数多くのツール（特に、MATLABやExcel）に読み込むことができ、外部の共同作業者にデータを共有するのに便利です。</li>
+  <li><code class="language-plaintext highlighter-rouge">.bag</code>は、<code class="language-plaintext highlighter-rouge">rosbag</code>で使用される形式です。</li>
+</ul>
+
+<p>以下のスタンドアロンツールは決まったファイル形式間の変換に利用できます。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">mc_bin_to_flat</code> は <code class="language-plaintext highlighter-rouge">.bin</code> ファイルを <code class="language-plaintext highlighter-rouge">.flat</code> ファイルに変換します。</li>
+  <li><code class="language-plaintext highlighter-rouge">mc_bin_to_log</code> は <code class="language-plaintext highlighter-rouge">.bin</code> ファイルを <code class="language-plaintext highlighter-rouge">.csv</code> ファイルに変換します。</li>
+  <li><code class="language-plaintext highlighter-rouge">mc_bin_to_rosbag</code> は <code class="language-plaintext highlighter-rouge">.bin</code> ファイルを <code class="language-plaintext highlighter-rouge">.bag</code> ファイルに変換します。</li>
+</ul>
+
+<h2 id="mc_bin_perf-を用いたパフォーマンスの確認"><code class="language-plaintext highlighter-rouge">mc_bin_perf</code> を用いたパフォーマンスの確認</h2>
+
+<p><code class="language-plaintext highlighter-rouge">mc_bin_perf</code> を使ってmc_rtcのパフォーマンスに関する簡単な統計的データを確認することができます。このコマンドはログファイルから <code class="language-plaintext highlighter-rouge">perf_</code> で始まるデータを抽出し、それらの平均値や標準偏差、最大値、最小値を計算、表示します。</p>
+
+<p>実行例</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>mc_bin_perf /tmp/mc-control-CoM-latest.bin
+<span class="nt">----------------------------------------------------------------</span>
+|                     |  Average |    StdEv |      Min |   Max |
+<span class="nt">----------------------------------------------------------------</span>
+|       ControllerRun |    0.451 |   0.0639 |    0.378 |  1.14 |
+|       FrameworkCost |     7.64 |     2.81 |     2.55 |  52.8 |
+|           GlobalRun |    0.488 |   0.0703 |    0.401 |  1.18 |
+|                 Gui |   0.0035 |  0.00941 | 0.000543 | 0.322 |
+|                 Log |  0.00732 |  0.00476 |  0.00563 | 0.163 |
+|        ObserversRun | 6.79e-05 | 0.000215 |  2.4e-05 | 0.014 |
+|   Plugins_ROS_after |   0.0137 |   0.0124 |  0.00202 | 0.172 |
+| SolverBuildAndSolve |    0.422 |   0.0607 |    0.354 |  1.11 |
+|         SolverSolve |     0.32 |   0.0498 |    0.268 |     1 |
+<span class="nt">----------------------------------------------------------------</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">FrameworkCost</code> を除く全ての時間の単位はミリ秒です。</p>
+
+<p>表示されるエントリに関する簡単な説明は以下の通りです。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GlobalRun</code> は <code class="language-plaintext highlighter-rouge">mc_control::MCGlobalController::run()</code> の実行にかかった総時間を表します。すなわち、mc_rtc内部のグローバルプラグイン、オブザーバーパイプライン、コントローラ、ロガー、GUIの全ての実行にかかった時間です。これは<code class="language-plaintext highlighter-rouge">Plugins_* + ObserversRun + ControllerRun + Gui + Log</code>とほぼ同じ値になります。</li>
+  <li><code class="language-plaintext highlighter-rouge">ControllerRun</code> はコントローラの実行にかかった時間です。これは<code class="language-plaintext highlighter-rouge">SolverBuildAndSolve + コントローラ内部のコード実行に要した時間</code> とほぼ同じ時間になります。</li>
+  <li><code class="language-plaintext highlighter-rouge">SolverBuildAndSolve</code> と <code class="language-plaintext highlighter-rouge">SolverSolve</code> は <code class="language-plaintext highlighter-rouge">Tasks</code> の実行に要した時間です。<code class="language-plaintext highlighter-rouge">SolverSolve</code> は <code class="language-plaintext highlighter-rouge">SolverBuildAndSolve</code> に含まれ、QP問題を解くのにかかった時間を測っていることになります。</li>
+  <li><code class="language-plaintext highlighter-rouge">FrameworkCost</code> は <code class="language-plaintext highlighter-rouge">Tasks</code> 外でかかった時間の比率、すなわち <code class="language-plaintext highlighter-rouge">(GlobalRun - SolverBuildAndSolve) / GlobalRun</code> です。</li>
+</ul>
+
+<h2 id="pythonでログを開く">Pythonでログを開く</h2>
+
+<p>Pythonでログを開くこともできます。</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">mc_log_ui</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">mc_log_ui</span><span class="p">.</span><span class="n">read_log</span><span class="p">(</span><span class="s">'/tmp/mylog.bin'</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">log</code>は、mc_log_uiのツリーに表示されるエントリをキーとして持ち（例えば、<code class="language-plaintext highlighter-rouge">v3d</code>という名前の<code class="language-plaintext highlighter-rouge">Eigen::Vector3d</code>をログに記録した場合、<code class="language-plaintext highlighter-rouge">v3d_x</code>、<code class="language-plaintext highlighter-rouge">v3d_y</code>、<code class="language-plaintext highlighter-rouge">v3d_z</code>がキーとなります）、Numpy配列を値として持つPythonの辞書であり、これを使えばさまざまなことが行えます。　　</p>
+
+<h2 id="mc_rtcflatlogクラス"><code class="language-plaintext highlighter-rouge">mc_rtc::FlatLog</code>クラス</h2>
+
+<p><code class="language-plaintext highlighter-rouge">mc_rtc::FlatLog</code>クラスは、<code class="language-plaintext highlighter-rouge">mc_rtc_utils</code>ライブラリで定義されています。このクラスでは、ログを開き、元の型でデータを操作することができます。例えば、力覚センサーの測定値を<code class="language-plaintext highlighter-rouge">sva::ForceVecd</code>オブジェクトとして記録した場合、<code class="language-plaintext highlighter-rouge">mc_rtc::FlatLog</code>を使用してこの値をその形式のまま取得できます。使用方法とAPIの詳細については、クラスのドキュメントを参照してください。C++でのみ使用できます。.</p>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_ui.html">次のチュートリアル: ログの可視化</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/jp/credits.html">クレジット</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

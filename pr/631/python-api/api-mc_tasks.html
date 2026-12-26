@@ -1,0 +1,1349 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Solver API" href="api-mc_solver.html"><link rel="prev" title="Control FSM API" href="api-mc_control-fsm.html">
+        <link rel="prefetch" href="_static/mc_rtc_logo.png" as="image">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Tasks API</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/mc_rtc_theme.css?v=b554627c" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">mc_rtc</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="_static/mc_rtc_logo.png" alt="Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">mc_rtc</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration-migration.html">Configuration binding migration</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api-core.html">Core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_rtc.html">mc_rtc Core Submodule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-gui.html">GUI API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_rbdyn.html">Robot Dynamics API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_control.html">Control API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_control-fsm.html">Control FSM API</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Tasks API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_solver.html">Solver API</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/api-mc_tasks.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-mc_rtc.mc_tasks">
+<span id="tasks-api"></span><h1>Tasks API<a class="headerlink" href="#module-mc_rtc.mc_tasks" title="Link to this heading">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.BSplineTrajectoryTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">BSplineTrajectoryTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Track a B-spline curve with a robot surface.</p>
+<p>This task handles trajectory tracking along a B-spline curve, managing task
+target updates, orientation waypoint handling, and all functionalities from
+TrajectoryTaskGeneric.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.BSplineTrajectoryTask.posWaypoints">
+<span class="sig-name descname"><span class="pre">posWaypoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">posWp:</span> <span class="pre">collections.abc.Sequence[numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']]</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask.posWaypoints" title="Link to this definition">¶</a></dt>
+<dd><p>Set control points for the B-spline curve (position).</p>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>posWp<span class="classifier">list of Vector3d</span></dt><dd><p>Vector of position control points for the curve.
+Should not include the starting and target position (use target() instead).</p>
+</dd>
+</dl>
+</section>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.BSplineTrajectoryTask.spline">
+<span class="sig-name descname"><span class="pre">spline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">mc_trajectory::BSpline</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask.spline" title="Link to this definition">¶</a></dt>
+<dd><p>Get const reference to the underlying B-spline.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">CoMTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric" title="mc_rtc._mc_rtc.mc_tasks.TrajectoryTaskGeneric"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric</span></code></a></p>
+<p>Task for controlling the robot’s Center of Mass (CoM).</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask.actual">
+<span class="sig-name descname"><span class="pre">actual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask.actual" title="Link to this definition">¶</a></dt>
+<dd><p>Return the actual CoM position of the robot.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask.com">
+<span class="sig-name descname"><span class="pre">com</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">com:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask.com" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">com</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">com(self,</span> <span class="pre">com:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'])</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the CoM target to the given position.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">com(self)</span> <span class="pre">-&gt;</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></code></p></li>
+</ol>
+<p>Return the current CoM target.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Configuration" title="mc_rtc._mc_rtc.mc_rtc.Configuration"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Configuration</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask.load" title="Link to this definition">¶</a></dt>
+<dd><p>Load CoM task parameters from a configuration.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask.move_com">
+<span class="sig-name descname"><span class="pre">move_com</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">com:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask.move_com" title="Link to this definition">¶</a></dt>
+<dd><p>Increment the CoM target by the given 3D vector.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoMTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.CoMTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the CoM task target to the current CoM position.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.CoPTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">CoPTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.CoPTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Track Center-of-Pressure (CoP) references at a contact surface.</p>
+<p>This task extends AdmittanceTask by tracking CoP instead of torques.
+When surface pressure is zero, torque tracking is automatically disabled.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">ComplianceTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Force-compliant end-effector control task.</p>
+<p>This task uses a wrench sensor to drive an end-effector until a target
+force/torque level is reached, using a compliant behavior.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.dimWeight">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">dimW:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.dimWeight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dimWeight(self,</span> <span class="pre">dimW:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C'])</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set dimension-specific weights.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">dimWeight(self)</span> <span class="pre">-&gt;</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></code></p></li>
+</ol>
+<p>Return dimension-specific weights.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.dof">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dof</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.dof" title="Link to this definition">¶</a></dt>
+<dd><p>6×6 DoF selection matrix.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.eval">
+<span class="sig-name descname"><span class="pre">eval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.eval" title="Link to this definition">¶</a></dt>
+<dd><p>Return the evaluated wrench error.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.forceGain">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">forceGain</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.forceGain" title="Link to this definition">¶</a></dt>
+<dd><p>Force PD gains (P, D).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.forceThresh">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">forceThresh</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.forceThresh" title="Link to this definition">¶</a></dt>
+<dd><p>Force threshold.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.getFilteredWrench">
+<span class="sig-name descname"><span class="pre">getFilteredWrench</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.ForceVecd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.getFilteredWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Return the filtered wrench used internally.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.getTargetWrench">
+<span class="sig-name descname"><span class="pre">getTargetWrench</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.ForceVecd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.getTargetWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Return the current target wrench.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the target to the current end-effector position.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.resetJointsSelector">
+<span class="sig-name descname"><span class="pre">resetJointsSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.resetJointsSelector" title="Link to this definition">¶</a></dt>
+<dd><p>Reset joint selection.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.selectActiveJoints">
+<span class="sig-name descname"><span class="pre">selectActiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">activeJointsName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">std::vector&lt;std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">activeDofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping[std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:vector&lt;std::array&lt;int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">2ul&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;std::array&lt;int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">2ul&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.selectActiveJoints" title="Link to this definition">¶</a></dt>
+<dd><p>Select active joints for this task.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.selectUnactiveJoints">
+<span class="sig-name descname"><span class="pre">selectUnactiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">unactiveJointsName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">std::vector&lt;std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unactiveDofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping[std::__cxx11::basic_string&lt;char</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:char_traits&lt;char&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;char&gt;</span> <span class="pre">&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:vector&lt;std::array&lt;int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">2ul&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">:allocator&lt;std::array&lt;int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">2ul&gt;</span> <span class="pre">&gt;</span> <span class="pre">&gt;]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.selectUnactiveJoints" title="Link to this definition">¶</a></dt>
+<dd><p>Select unactive joints for this task.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.setTargetWrench">
+<span class="sig-name descname"><span class="pre">setTargetWrench</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wrench</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.ForceVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.setTargetWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Set the target wrench.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.speed">
+<span class="sig-name descname"><span class="pre">speed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.speed" title="Link to this definition">¶</a></dt>
+<dd><p>Return body velocity as 6D vector.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.stiffness">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stiffness</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.stiffness" title="Link to this definition">¶</a></dt>
+<dd><p>Task stiffness.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.torqueGain">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">torqueGain</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.torqueGain" title="Link to this definition">¶</a></dt>
+<dd><p>Torque PD gains (P, D).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.torqueThresh">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">torqueThresh</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.torqueThresh" title="Link to this definition">¶</a></dt>
+<dd><p>Torque threshold.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ComplianceTask.weight">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">weight</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ComplianceTask.weight" title="Link to this definition">¶</a></dt>
+<dd><p>Task weight.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">EndEffectorTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetaTask</span></code></a></p>
+<p>Controls an end-effector of the robot.</p>
+<p>This task wraps position and orientation tasks for a robot end-effector.
+The objective is defined in the world frame.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.add_ef_pose">
+<span class="sig-name descname"><span class="pre">add_ef_pose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.add_ef_pose" title="Link to this definition">¶</a></dt>
+<dd><p>Increment the end-effector target by the given transform.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.dimWeight">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">dimW:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.dimWeight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dimWeight(self,</span> <span class="pre">dimW:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C'])</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the dimensional weights for the task.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">dimWeight(self)</span> <span class="pre">-&gt;</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></code></p></li>
+</ol>
+<p>Get the dimensional weights for the task.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.get_ef_pose">
+<span class="sig-name descname"><span class="pre">get_ef_pose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.PTransformd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.get_ef_pose" title="Link to this definition">¶</a></dt>
+<dd><p>Get the current end-effector target transform.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.name" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">name(self)</span> <span class="pre">-&gt;</span> <span class="pre">str</span></code></p></li>
+</ol>
+<p>Get the task name.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">name(self,</span> <span class="pre">name:</span> <span class="pre">str)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the task name.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.orientationTask">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">orientationTask</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.orientationTask" title="Link to this definition">¶</a></dt>
+<dd><p>(self) -&gt; mc_rtc._mc_rtc.mc_tasks.OrientationTask</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.positionTask">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">positionTask</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.positionTask" title="Link to this definition">¶</a></dt>
+<dd><p>(self) -&gt; mc_rtc._mc_rtc.mc_tasks.PositionTask</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task objective to the current end-effector position.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.EndEffectorTask.set_ef_pose">
+<span class="sig-name descname"><span class="pre">set_ef_pose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.EndEffectorTask.set_ef_pose" title="Link to this definition">¶</a></dt>
+<dd><p>Set the end-effector target to the given transform.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.GazeTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">GazeTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.GazeTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Control the gaze of a robot body or camera frame.</p>
+<p>This task allows controlling the gaze towards a 2D point in the image plane or a 3D point in space.
+It is backend-aware:
+- Tasks backend: uses tasks::qp::GazeTask
+- TVM backend: uses details::TVMGazeTask</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.GazeTask.error">
+<span class="sig-name descname"><span class="pre">error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">point2d:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C'],</span> <span class="pre">point2d_ref:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C']</span> <span class="pre">=</span> <span class="pre">array([0.,</span> <span class="pre">0.])</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.GazeTask.error" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">point3d:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'],</span> <span class="pre">point2d_ref:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C']</span> <span class="pre">=</span> <span class="pre">array([0.,</span> <span class="pre">0.])</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">error(self,</span> <span class="pre">point2d:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C'],</span> <span class="pre">point2d_ref:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C']</span> <span class="pre">=</span> <span class="pre">array([0.,</span> <span class="pre">0.]))</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the current 2D error in the camera frame.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">error(self,</span> <span class="pre">point3d:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'],</span> <span class="pre">point2d_ref:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(2),</span> <span class="pre">order='C']</span> <span class="pre">=</span> <span class="pre">array([0.,</span> <span class="pre">0.]))</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the current 3D error in the camera frame.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.GazeTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.GazeTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task target to the current body orientation.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">ImpedanceTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask" title="mc_rtc._mc_rtc.mc_tasks.TransformTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">TransformTask</span></code></a></p>
+<p>Impedance control of an end-effector.</p>
+<p>This task wraps TransformTask and applies impedance control to the end-effector,
+allowing compliance, force control, and hold modes.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.compliancePose">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">compliancePose</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.compliancePose" title="Link to this definition">¶</a></dt>
+<dd><p>Compliance pose in world frame.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.cutoffPeriod">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cutoffPeriod</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.cutoffPeriod" title="Link to this definition">¶</a></dt>
+<dd><p>Low-pass filter cutoff period for measured wrench.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.filteredMeasuredWrench">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">filteredMeasuredWrench</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.filteredMeasuredWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Filtered measured wrench in surface frame.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.gains">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">gains</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.gains" title="Link to this definition">¶</a></dt>
+<dd><p>Access or modify the impedance gains.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.hold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">hold</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.hold" title="Link to this definition">¶</a></dt>
+<dd><p>Enable/disable hold mode.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Configuration" title="mc_rtc._mc_rtc.mc_rtc.Configuration"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Configuration</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.load" title="Link to this definition">¶</a></dt>
+<dd><p>Load parameters from a configuration object.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.measuredWrench">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">measuredWrench</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.measuredWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Measured wrench in surface frame.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task to the current surface pose and zero velocity/acceleration.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.targetAccel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">targetAccel</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.targetAccel" title="Link to this definition">¶</a></dt>
+<dd><p>Target acceleration in world frame.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.targetPose">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">targetPose</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.targetPose" title="Link to this definition">¶</a></dt>
+<dd><p>Target pose in world frame.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.targetVel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">targetVel</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.targetVel" title="Link to this definition">¶</a></dt>
+<dd><p>Target velocity in world frame.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.ImpedanceTask.targetWrench">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">targetWrench</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.ImpedanceTask.targetWrench" title="Link to this definition">¶</a></dt>
+<dd><p>Target wrench in surface frame.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">MetaTask</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.backend">
+<span class="sig-name descname"><span class="pre">backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.Backend" title="mc_rtc._mc_rtc.mc_solver.Backend"><span class="pre">mc_rtc._mc_rtc.mc_solver.Backend</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.backend" title="Link to this definition">¶</a></dt>
+<dd><p>Get the QPSolver backend used by this task</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.dimWeight">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">dimW:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.dimWeight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.eval">
+<span class="sig-name descname"><span class="pre">eval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.eval" title="Link to this definition">¶</a></dt>
+<dd><p>Returns the task error</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.iterInSolver">
+<span class="sig-name descname"><span class="pre">iterInSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.iterInSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Iterations since added to solver</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.name" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">name(self)</span> <span class="pre">-&gt;</span> <span class="pre">str</span></code></p></li>
+</ol>
+<p>Get the name of the task</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">name(self,</span> <span class="pre">name:</span> <span class="pre">str)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the name of the task</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.resetJointsSelector">
+<span class="sig-name descname"><span class="pre">resetJointsSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.resetJointsSelector" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.speed">
+<span class="sig-name descname"><span class="pre">speed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.speed" title="Link to this definition">¶</a></dt>
+<dd><p>Returns the task velocity</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.MetaTask.type">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">type</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.MetaTask.type" title="Link to this definition">¶</a></dt>
+<dd><p>Get the type of the task</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.OrientationTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">OrientationTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.OrientationTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric" title="mc_rtc._mc_rtc.mc_tasks.TrajectoryTaskGeneric"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.OrientationTask.orientation">
+<span class="sig-name descname"><span class="pre">orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">ori:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3,</span> <span class="pre">3),</span> <span class="pre">order='F']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.OrientationTask.orientation" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">orientation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3,</span> <span class="pre">3),</span> <span class="pre">order='F']</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">orientation(self,</span> <span class="pre">ori:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3,</span> <span class="pre">3),</span> <span class="pre">order='F'])</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the frame orientation target</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">orientation(self)</span> <span class="pre">-&gt;</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3,</span> <span class="pre">3),</span> <span class="pre">order='F']</span></code></p></li>
+</ol>
+<p>Get the current frame orientation target</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.OrientationTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.OrientationTask.reset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PositionTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">PositionTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.PositionTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric" title="mc_rtc._mc_rtc.mc_tasks.TrajectoryTaskGeneric"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric</span></code></a></p>
+<p>Control the position of a frame.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PositionTask.bodyPoint">
+<span class="sig-name descname"><span class="pre">bodyPoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PositionTask.bodyPoint" title="Link to this definition">¶</a></dt>
+<dd><p>Get the body point being controlled.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PositionTask.position">
+<span class="sig-name descname"><span class="pre">position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PositionTask.position" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">position</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">pos:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">position(self)</span> <span class="pre">-&gt;</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C']</span></code></p></li>
+</ol>
+<p>Get the position target in world frame.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">position(self,</span> <span class="pre">pos:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'])</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the position target in world frame.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PositionTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PositionTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task objective to the current body position.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">PostureTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A posture task for a given robot.</p>
+<p>Note:
+* In Tasks backend: dimension = robot.mb().nrParams()
+* In TVM backend:   dimension = robot.tvmRobot().qJoints().size()</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.damping">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.damping" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.dimWeight">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">weights:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.dimWeight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">dimWeight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.eval">
+<span class="sig-name descname"><span class="pre">eval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.eval" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.inSolver">
+<span class="sig-name descname"><span class="pre">inSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.inSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.jointGains">
+<span class="sig-name descname"><span class="pre">jointGains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">gains:</span> <span class="pre">collections.abc.Sequence[tasks::qp::JointGains]</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.jointGains" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.jointStiffness">
+<span class="sig-name descname"><span class="pre">jointStiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">stiffness:</span> <span class="pre">collections.abc.Sequence[tasks::qp::JointStiffness]</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.jointStiffness" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.jointWeights">
+<span class="sig-name descname"><span class="pre">jointWeights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.jointWeights" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Configuration" title="mc_rtc._mc_rtc.mc_rtc.Configuration"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Configuration</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.load" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.posture">
+<span class="sig-name descname"><span class="pre">posture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_posture</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.posture" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">posture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.refAccel">
+<span class="sig-name descname"><span class="pre">refAccel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">ref_accel:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.refAccel" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">refAccel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.refVel">
+<span class="sig-name descname"><span class="pre">refVel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">ref_velocity:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.refVel" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">refVel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.reset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.resetJointsSelector">
+<span class="sig-name descname"><span class="pre">resetJointsSelector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.resetJointsSelector" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.selectActiveJoints">
+<span class="sig-name descname"><span class="pre">selectActiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">active_joints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">active_dofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.selectActiveJoints" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.selectUnactiveJoints">
+<span class="sig-name descname"><span class="pre">selectUnactiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inactive_joints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inactive_dofs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.selectUnactiveJoints" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.setGains">
+<span class="sig-name descname"><span class="pre">setGains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiffness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.setGains" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.speed">
+<span class="sig-name descname"><span class="pre">speed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.speed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.stiffness">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.stiffness" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.target">
+<span class="sig-name descname"><span class="pre">target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.target" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.PostureTask.weight">
+<span class="sig-name descname"><span class="pre">weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.PostureTask.weight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.StabilizerTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">StabilizerTask</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.StabilizerTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetaTask</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.StabilizerTask.setExternalWrenches">
+<span class="sig-name descname"><span class="pre">setExternalWrenches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">surfaceNames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">targetWrenches</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">sva.sva_pywrap.ForceVecd</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gains</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">sva.sva_pywrap.MotionVecd</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.StabilizerTask.setExternalWrenches" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">TrajectoryTaskGeneric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetaTask</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.damping">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.damping" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">damping:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.eval">
+<span class="sig-name descname"><span class="pre">eval</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.eval" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.refAccel">
+<span class="sig-name descname"><span class="pre">refAccel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">accel:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.refAccel" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">refAccel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.refVel">
+<span class="sig-name descname"><span class="pre">refVel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">vel:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.refVel" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">refVel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.reset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.selectActiveJoints">
+<span class="sig-name descname"><span class="pre">selectActiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">activeJointsName:</span> <span class="pre">collections.abc.Sequence[str],</span> <span class="pre">activeDofs:</span> <span class="pre">collections.abc.Mapping[str,</span> <span class="pre">collections.abc.Sequence[std::array&lt;int,</span> <span class="pre">2ul&gt;]]</span> <span class="pre">=</span> <span class="pre">{},</span> <span class="pre">checkJoints:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.selectActiveJoints" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.setGains">
+<span class="sig-name descname"><span class="pre">setGains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiffness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.setGains" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">setGains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">stiffness:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C'],</span> <span class="pre">damping:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.speed">
+<span class="sig-name descname"><span class="pre">speed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.speed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.stiffness">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiffness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.stiffness" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">stiffness:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TrajectoryTaskGeneric.weight">
+<span class="sig-name descname"><span class="pre">weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.weight" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">weight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_tasks.</span></span><span class="sig-name descname"><span class="pre">TransformTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Control a frame 6D pose.</p>
+<p>This task allows controlling the position and orientation of a robot frame. It can target:
+- A robot frame
+- A surface frame
+- A target frame or frame velocity
+- A pose offset in the target frame</p>
+<p>Backend-aware:
+- Tasks backend: uses TrajectoryTaskGeneric</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.addToLogger">
+<span class="sig-name descname"><span class="pre">addToLogger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Logger" title="mc_rtc._mc_rtc.mc_rtc.Logger"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Logger</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.addToLogger" title="Link to this definition">¶</a></dt>
+<dd><p>Add the task data to the logger.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.damping">
+<span class="sig-name descname"><span class="pre">damping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.damping" title="Link to this definition">¶</a></dt>
+<dd><p>Set dimensional damping.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.frame">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">frame</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.frame" title="Link to this definition">¶</a></dt>
+<dd><p>Return the controlled frame (mc_rbdyn.RobotFrame).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_solver.html#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Configuration" title="mc_rtc._mc_rtc.mc_rtc.Configuration"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Configuration</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.load" title="Link to this definition">¶</a></dt>
+<dd><p>Load task parameters from a configuration object.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.mvDamping">
+<span class="sig-name descname"><span class="pre">mvDamping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.mvDamping" title="Link to this definition">¶</a></dt>
+<dd><p>Get dimensional damping as a MotionVecd.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.mvStiffness">
+<span class="sig-name descname"><span class="pre">mvStiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.mvStiffness" title="Link to this definition">¶</a></dt>
+<dd><p>Get dimensional stiffness as a MotionVecd.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.refAccel">
+<span class="sig-name descname"><span class="pre">refAccel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">accel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.refAccel" title="Link to this definition">¶</a></dt>
+<dd><p>Set the task’s reference acceleration in frame coordinates.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.refVelB">
+<span class="sig-name descname"><span class="pre">refVelB</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">velB</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.refVelB" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">refVelB</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">refVelB(self,</span> <span class="pre">velB:</span> <span class="pre">sva.sva_pywrap.MotionVecd)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the task’s reference velocity in frame coordinates.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">refVelB(self)</span> <span class="pre">-&gt;</span> <span class="pre">sva.sva_pywrap.MotionVecd</span></code></p></li>
+</ol>
+<p>Get the task’s reference velocity in frame coordinates.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.reset" title="Link to this definition">¶</a></dt>
+<dd><p>Reset the task target to the current frame position, with zero velocity and acceleration.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.setGains">
+<span class="sig-name descname"><span class="pre">setGains</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiffness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.setGains" title="Link to this definition">¶</a></dt>
+<dd><p>Set dimensional stiffness and damping.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.stiffness">
+<span class="sig-name descname"><span class="pre">stiffness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stiffness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.MotionVecd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.stiffness" title="Link to this definition">¶</a></dt>
+<dd><p>Set dimensional stiffness. Damping is automatically 2*sqrt(stiffness).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.surface">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">surface</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.surface" title="Link to this definition">¶</a></dt>
+<dd><p>Retrieve the controlled frame name.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.surfacePose">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">surfacePose</span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.surfacePose" title="Link to this definition">¶</a></dt>
+<dd><p>Get the pose of the controlled frame in the inertial frame.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.target">
+<span class="sig-name descname"><span class="pre">target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.PTransformd</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.target" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">target</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">worldPos</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">target(self)</span> <span class="pre">-&gt;</span> <span class="pre">sva.sva_pywrap.PTransformd</span></code></p></li>
+</ol>
+<p>Get the task’s target pose (sva.PTransformd).</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">target(self,</span> <span class="pre">worldPos:</span> <span class="pre">sva.sva_pywrap.PTransformd)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the task’s target pose in the world frame.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.targetFrame">
+<span class="sig-name descname"><span class="pre">targetFrame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">targetFrame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_rbdyn::Frame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.targetFrame" title="Link to this definition">¶</a></dt>
+<dd><p>Target a given frame with an optional offset.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.targetFrameVelocity">
+<span class="sig-name descname"><span class="pre">targetFrameVelocity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">targetFrame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_rbdyn::Frame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.targetFrameVelocity" title="Link to this definition">¶</a></dt>
+<dd><p>Target a given frame velocity with an optional offset.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_tasks.TransformTask.targetSurface">
+<span class="sig-name descname"><span class="pre">targetSurface</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">robotIndex</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">surfaceName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">sva.sva_pywrap.PTransformd</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_tasks.TransformTask.targetSurface" title="Link to this definition">¶</a></dt>
+<dd><p>Target a robot surface with an optional offset.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="api-mc_solver.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Solver API</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="api-mc_control-fsm.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Control FSM API</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, CNRS-AIST JRL, LIRMM
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Tasks API</a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask"><code class="docutils literal notranslate"><span class="pre">BSplineTrajectoryTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask.posWaypoints"><code class="docutils literal notranslate"><span class="pre">BSplineTrajectoryTask.posWaypoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.BSplineTrajectoryTask.spline"><code class="docutils literal notranslate"><span class="pre">BSplineTrajectoryTask.spline()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask"><code class="docutils literal notranslate"><span class="pre">CoMTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask.actual"><code class="docutils literal notranslate"><span class="pre">CoMTask.actual()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask.com"><code class="docutils literal notranslate"><span class="pre">CoMTask.com()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask.load"><code class="docutils literal notranslate"><span class="pre">CoMTask.load()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask.move_com"><code class="docutils literal notranslate"><span class="pre">CoMTask.move_com()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoMTask.reset"><code class="docutils literal notranslate"><span class="pre">CoMTask.reset()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.CoPTask"><code class="docutils literal notranslate"><span class="pre">CoPTask</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask"><code class="docutils literal notranslate"><span class="pre">ComplianceTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.dimWeight"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.dimWeight()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.dof"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.dof</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.eval"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.eval()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.forceGain"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.forceGain</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.forceThresh"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.forceThresh</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.getFilteredWrench"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.getFilteredWrench()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.getTargetWrench"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.getTargetWrench()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.reset"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.resetJointsSelector"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.resetJointsSelector()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.selectActiveJoints"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.selectActiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.selectUnactiveJoints"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.selectUnactiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.setTargetWrench"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.setTargetWrench()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.speed"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.speed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.stiffness"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.stiffness</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.torqueGain"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.torqueGain</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.torqueThresh"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.torqueThresh</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ComplianceTask.weight"><code class="docutils literal notranslate"><span class="pre">ComplianceTask.weight</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.add_ef_pose"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.add_ef_pose()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.dimWeight"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.dimWeight()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.get_ef_pose"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.get_ef_pose()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.name"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.name()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.orientationTask"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.orientationTask</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.positionTask"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.positionTask</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.reset"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.EndEffectorTask.set_ef_pose"><code class="docutils literal notranslate"><span class="pre">EndEffectorTask.set_ef_pose()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.GazeTask"><code class="docutils literal notranslate"><span class="pre">GazeTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.GazeTask.error"><code class="docutils literal notranslate"><span class="pre">GazeTask.error()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.GazeTask.reset"><code class="docutils literal notranslate"><span class="pre">GazeTask.reset()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.compliancePose"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.compliancePose</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.cutoffPeriod"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.cutoffPeriod</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.filteredMeasuredWrench"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.filteredMeasuredWrench</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.gains"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.gains</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.hold"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.hold</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.load"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.load()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.measuredWrench"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.measuredWrench</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.reset"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.targetAccel"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.targetAccel</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.targetPose"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.targetPose</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.targetVel"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.targetVel</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.ImpedanceTask.targetWrench"><code class="docutils literal notranslate"><span class="pre">ImpedanceTask.targetWrench</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask"><code class="docutils literal notranslate"><span class="pre">MetaTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.backend"><code class="docutils literal notranslate"><span class="pre">MetaTask.backend()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.dimWeight"><code class="docutils literal notranslate"><span class="pre">MetaTask.dimWeight()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.eval"><code class="docutils literal notranslate"><span class="pre">MetaTask.eval()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.iterInSolver"><code class="docutils literal notranslate"><span class="pre">MetaTask.iterInSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.name"><code class="docutils literal notranslate"><span class="pre">MetaTask.name()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.reset"><code class="docutils literal notranslate"><span class="pre">MetaTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.resetJointsSelector"><code class="docutils literal notranslate"><span class="pre">MetaTask.resetJointsSelector()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.speed"><code class="docutils literal notranslate"><span class="pre">MetaTask.speed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.MetaTask.type"><code class="docutils literal notranslate"><span class="pre">MetaTask.type</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.OrientationTask"><code class="docutils literal notranslate"><span class="pre">OrientationTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.OrientationTask.orientation"><code class="docutils literal notranslate"><span class="pre">OrientationTask.orientation()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.OrientationTask.reset"><code class="docutils literal notranslate"><span class="pre">OrientationTask.reset()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PositionTask"><code class="docutils literal notranslate"><span class="pre">PositionTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PositionTask.bodyPoint"><code class="docutils literal notranslate"><span class="pre">PositionTask.bodyPoint()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PositionTask.position"><code class="docutils literal notranslate"><span class="pre">PositionTask.position()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PositionTask.reset"><code class="docutils literal notranslate"><span class="pre">PositionTask.reset()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask"><code class="docutils literal notranslate"><span class="pre">PostureTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.damping"><code class="docutils literal notranslate"><span class="pre">PostureTask.damping()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.dimWeight"><code class="docutils literal notranslate"><span class="pre">PostureTask.dimWeight()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.eval"><code class="docutils literal notranslate"><span class="pre">PostureTask.eval()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.inSolver"><code class="docutils literal notranslate"><span class="pre">PostureTask.inSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.jointGains"><code class="docutils literal notranslate"><span class="pre">PostureTask.jointGains()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.jointStiffness"><code class="docutils literal notranslate"><span class="pre">PostureTask.jointStiffness()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.jointWeights"><code class="docutils literal notranslate"><span class="pre">PostureTask.jointWeights()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.load"><code class="docutils literal notranslate"><span class="pre">PostureTask.load()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.posture"><code class="docutils literal notranslate"><span class="pre">PostureTask.posture()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.refAccel"><code class="docutils literal notranslate"><span class="pre">PostureTask.refAccel()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.refVel"><code class="docutils literal notranslate"><span class="pre">PostureTask.refVel()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.reset"><code class="docutils literal notranslate"><span class="pre">PostureTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.resetJointsSelector"><code class="docutils literal notranslate"><span class="pre">PostureTask.resetJointsSelector()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.selectActiveJoints"><code class="docutils literal notranslate"><span class="pre">PostureTask.selectActiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.selectUnactiveJoints"><code class="docutils literal notranslate"><span class="pre">PostureTask.selectUnactiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.setGains"><code class="docutils literal notranslate"><span class="pre">PostureTask.setGains()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.speed"><code class="docutils literal notranslate"><span class="pre">PostureTask.speed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.stiffness"><code class="docutils literal notranslate"><span class="pre">PostureTask.stiffness()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.target"><code class="docutils literal notranslate"><span class="pre">PostureTask.target()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.PostureTask.weight"><code class="docutils literal notranslate"><span class="pre">PostureTask.weight()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.StabilizerTask"><code class="docutils literal notranslate"><span class="pre">StabilizerTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.StabilizerTask.setExternalWrenches"><code class="docutils literal notranslate"><span class="pre">StabilizerTask.setExternalWrenches()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.damping"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.damping()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.eval"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.eval()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.refAccel"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.refAccel()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.refVel"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.refVel()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.reset"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.selectActiveJoints"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.selectActiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.setGains"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.setGains()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.speed"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.speed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.stiffness"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.stiffness()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TrajectoryTaskGeneric.weight"><code class="docutils literal notranslate"><span class="pre">TrajectoryTaskGeneric.weight()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask"><code class="docutils literal notranslate"><span class="pre">TransformTask</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.addToLogger"><code class="docutils literal notranslate"><span class="pre">TransformTask.addToLogger()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.damping"><code class="docutils literal notranslate"><span class="pre">TransformTask.damping()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.frame"><code class="docutils literal notranslate"><span class="pre">TransformTask.frame</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.load"><code class="docutils literal notranslate"><span class="pre">TransformTask.load()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.mvDamping"><code class="docutils literal notranslate"><span class="pre">TransformTask.mvDamping()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.mvStiffness"><code class="docutils literal notranslate"><span class="pre">TransformTask.mvStiffness()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.refAccel"><code class="docutils literal notranslate"><span class="pre">TransformTask.refAccel()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.refVelB"><code class="docutils literal notranslate"><span class="pre">TransformTask.refVelB()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.reset"><code class="docutils literal notranslate"><span class="pre">TransformTask.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.setGains"><code class="docutils literal notranslate"><span class="pre">TransformTask.setGains()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.stiffness"><code class="docutils literal notranslate"><span class="pre">TransformTask.stiffness()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.surface"><code class="docutils literal notranslate"><span class="pre">TransformTask.surface</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.surfacePose"><code class="docutils literal notranslate"><span class="pre">TransformTask.surfacePose</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.target"><code class="docutils literal notranslate"><span class="pre">TransformTask.target()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.targetFrame"><code class="docutils literal notranslate"><span class="pre">TransformTask.targetFrame()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.targetFrameVelocity"><code class="docutils literal notranslate"><span class="pre">TransformTask.targetFrameVelocity()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_tasks.TransformTask.targetSurface"><code class="docutils literal notranslate"><span class="pre">TransformTask.targetSurface()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=4db17fe1"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="_static/mc_rtc_theme.js?v=9efd3609"></script>
+    </body>
+</html>

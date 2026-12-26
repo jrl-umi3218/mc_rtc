@@ -1,0 +1,918 @@
+
+
+
+
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>Tutorials - Display plots live from the controller - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/interfaces.html">Interfaces</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/robots.html">Robots</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/tutorials.html">Tutorials</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/doxygen.html">C++ API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/python.html">Python API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/json.html">JSON/YAML documentation</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">Online demonstration</a>
+    </div>
+    
+      
+      
+      
+      EN
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/jp/tutorials/usage/live-plotting.html">
+      
+      JP
+      
+        </a>
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>Introduction</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/installation-guide.html">Installation guide</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/configuration.html">Configuring mc_rtc and its components</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/running-a-controller.html">Running a controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/first-controller.html">Your first controller with mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/com-controller.html">Controlling the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/ef-controller.html">Controlling an end-effector (and loading)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">Multi-robot controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/dual-arm-controller.html">Dual arm controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/mobile-arm-controller.html">Mobile arm controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework usage</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> general purpose configuration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/logging.html">Logging data</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/console-logging.html">Printing information to the screen</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/gui.html">Graphical User Interface (GUI)</a></li>
+                        
+                      
+                        
+                        <li><strong>Display plots live from the controller</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/ros.html">ROS integration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/global-plugins.html">Using global plugins</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/schema.html">Schema structures integrated to the framework</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework tools</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_ticker and the Replay plugin</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_utils.html">Log manipulation</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_ui.html">Log plotting</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_robot_visualization.html">Visualizing robots</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_surfaces_visualization.html">Visualizing surfaces</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_convex_visualization.html">Visualizing convexes</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Control recipes</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm.html">Using the FSM facilities</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-main-states.html">Main FSM states</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-example.html">FSM controller in practice</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/derived-fsm.html">Deriving the FSM controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/datastore.html">DataStore: Sharing Objects</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/observers.html">State Observation Pipelines</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/lipm-stabilizer.html">Using the LIPM Stabilizer</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/speed-constraint.html">Constraint the speed of a body</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/moving-a-contact.html">Moving a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/contact-dof.html">Change the DoF constraints on a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-select.html">Select specific joints for a task</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/dim-weight.html">Affect different weight to different axis in the task space</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-stiffness.html">Joints Stiffness</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/com-constraint.html">Constraining the accessible region of the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/threading.html">Real-Time Considerations and Threading</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Samples</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/list-of-samples.html">Available sample controllers</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/sample-admittance.html">Admittance sample controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Advanced topics</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-plugin.html">Implement a new plugin for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-interface.html">Implement a new mc_rtc robot interface</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-environment.html">Environment creation for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Integrate a new robot in mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/support-mc-rtc-build-static.html">Supporting MC_RTC_BUILD_STATIC in your code</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/debug-lssol-output-6.html">Debugging LSSOL output 6</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h2"><a href="#two-simple-examples-to-get-started">Two simple examples to get started</a></li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiplotaxisconfiguration">mc_rtc::gui::plot::AxisConfiguration</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#configuring-the-abscissa-x-axis">Configuring the abscissa (X axis)</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#in-a-regular-plot">In a regular plot</a></li>
+<li class="toc-entry toc-h4"><a href="#in-a-xy-plot">In a XY plot</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h3"><a href="#configuring-the-ordinates-left-y-axis-and-right-y-axis">Configuring the ordinates (Left Y axis and right Y axis)</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#left-y-axis">Left Y axis</a></li>
+<li class="toc-entry toc-h4"><a href="#right-y-axis">Right Y axis</a></li>
+<li class="toc-entry toc-h4"><a href="#example">Example</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiplotx">mc_rtc::gui::plot::X</a></li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiploty">mc_rtc::gui::plot::Y</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#about-mc_rtcguiplotstyle">About mc_rtc::gui::plot::Style</a></li>
+<li class="toc-entry toc-h4"><a href="#example-1">Example</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiplotxy">mc_rtc::gui::plot::XY</a></li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiplotpolygon">mc_rtc::gui::plot::Polygon</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#mc_rtcguiplotpolygondescription">mc_rtc::gui::plot::PolygonDescription</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#example-2">Example</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#mc_rtcguiplotpolygons">mc_rtc::gui::plot::Polygons</a></li>
+<li class="toc-entry toc-h2"><a href="#building-graphs-at-runtime">Building graphs at runtime</a></li>
+<li class="toc-entry toc-h2"><a href="#chunky-xy-plots">Chunky XY plots</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>Display plots live from the controller</h1>
+        
+
+        <p>In some instances, you may want to display graphs while a controller is running (for example, when tuning the gains of a stabilizer). One option to do this is to open the on-going log and plot the data you’re interested in. With long running experiments this can become cumbersome as the log size grows as does the time needed to open the log and process it.</p>
+
+<p>The better option, presented in this tutorial, is to let your controller display an on-going log.</p>
+
+<h5 class="no_toc">Note</h5>
+
+<p>For the sake of clarity, in the examples, we will assume the following code snippet is present:</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// Brings in every type we need</span>
+<span class="cp">#include</span> <span class="cpf">&lt;mc_rtc/gui/plot.h&gt;</span><span class="cp">
+</span>
+<span class="c1">// Make shorter names for types we will use a lot</span>
+<span class="k">using</span> <span class="n">Color</span> <span class="o">=</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Color</span><span class="p">;</span>
+<span class="k">using</span> <span class="n">PolygonDescription</span> <span class="o">=</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">PolygonDescription</span><span class="p">;</span>
+<span class="k">using</span> <span class="n">Range</span> <span class="o">=</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Range</span><span class="p">;</span>
+<span class="k">using</span> <span class="n">Style</span> <span class="o">=</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Style</span><span class="p">;</span>
+<span class="k">using</span> <span class="n">Side</span> <span class="o">=</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Side</span><span class="p">;</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<h2 id="two-simple-examples-to-get-started">Two simple examples to get started</h2>
+
+<p>The two examples show how to create a graph with a shared abscissa and a graph without a shared abscissa.</p>
+
+<p>In the first case, we must provide an absicssa constructed by <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::X</code> and plot data constructed by <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Y</code>, <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::XY</code> or <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygon(s)</code>. For the remainder of this document we will call this type of plots “regular plots”.</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlot</span><span class="p">(</span>
+  <span class="s">"sin(t)"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">X</span><span class="p">(</span><span class="s">"t"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">t</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="s">"sin(t)"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<p>In the second case, we only need to proivde data constructed by <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::XY</code> or <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygon(s)</code>. For the remainder of this document we will call this type of pots “XY plots”.</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addXYPlot</span><span class="p">(</span>
+  <span class="s">"Circle in a square"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">XY</span><span class="p">(</span><span class="s">"Circle"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span>
+                        <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Polygon</span><span class="p">(</span><span class="s">"Square"</span><span class="p">,</span>
+                             <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">PolygonDescription</span><span class="p">({{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">}},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Blue</span><span class="p">);</span> <span class="p">})</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<p>Both types of plots can be removed in the same way:</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removePlot</span><span class="p">(</span><span class="s">"sin(t)"</span><span class="p">);</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removePlot</span><span class="p">(</span><span class="s">"Circle in a square"</span><span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<p>That’s the gist of it! In the next sections we will take a closer look at each of the elements introduced in the examples.</p>
+
+<h2 id="mc_rtcguiplotaxisconfiguration"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::AxisConfiguration</code></h2>
+
+<p>This class lets you manipulate the name and the range of a given axis. By default the range is <code class="language-plaintext highlighter-rouge">[-inf, +inf]</code> which tells the GUI client to automatically guess the limits.</p>
+
+<h3 id="configuring-the-abscissa-x-axis">Configuring the abscissa (X axis)</h3>
+
+<h4 id="in-a-regular-plot">In a regular plot</h4>
+
+<p>In a regular plot, the abscissa configuration is provided by <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::X</code>. In our first example, we only provided the name as the first argument but it can also accept a full configuration. For example:</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="kt">double</span> <span class="n">t0</span> <span class="o">=</span> <span class="n">t</span><span class="p">;</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlot</span><span class="p">(</span>
+  <span class="s">"sin(t)"</span><span class="p">,</span>
+  <span class="c1">// Minimum value on the axis will be t0</span>
+  <span class="c1">// Maximum value on the axis will be t0 + 10</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">X</span><span class="p">({</span><span class="s">"t"</span><span class="p">,</span> <span class="p">{</span><span class="n">t</span><span class="p">,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">10</span><span class="p">}},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">t</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="s">"sin(t)"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<h4 id="in-a-xy-plot">In a XY plot</h4>
+
+<p>In a XY plot, the abscissa configuration is optional, if you wish to provide it then an <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::AxisConfiguration</code> must be provided as the first argument of <code class="language-plaintext highlighter-rouge">addXYPlot</code>. For example:</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addXYPlot</span><span class="p">(</span>
+  <span class="s">"Circle"</span><span class="p">,</span>
+  <span class="c1">// Shows an alternative way to set the limits</span>
+  <span class="n">AxisConfiguration</span><span class="p">(</span><span class="s">"X"</span><span class="p">).</span><span class="n">min</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">).</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">XY</span><span class="p">(</span><span class="s">"Circle"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span>
+                        <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<h3 id="configuring-the-ordinates-left-y-axis-and-right-y-axis">Configuring the ordinates (Left Y axis and right Y axis)</h3>
+
+<p>The ordinates can be configured by providing an <code class="language-plaintext highlighter-rouge">AxisConfiguration</code> object for the left and right axis:</p>
+
+<h4 id="left-y-axis">Left Y axis</h4>
+
+<ul>
+  <li>in a regular plot, the left Y axis configuration must be provided after the abscissa.</li>
+  <li>in a XY plot, the left Y axis configuration must be provided after the X axis configuration</li>
+</ul>
+
+<h4 id="right-y-axis">Right Y axis</h4>
+
+<p>In both cases, the right Y axis configuration must be provided after the left Y axis configuration.</p>
+
+<h4 id="example">Example</h4>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// Providing only the left Y axis configuration</span>
+<span class="kt">double</span> <span class="n">t0</span> <span class="o">=</span> <span class="n">t</span><span class="p">;</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlot</span><span class="p">(</span>
+  <span class="s">"sin(t)"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">X</span><span class="p">({</span><span class="s">"t"</span><span class="p">,</span> <span class="p">{</span><span class="n">t</span><span class="p">,</span> <span class="n">t</span> <span class="o">+</span> <span class="mi">10</span><span class="p">}},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">t</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">AxisConfiguration</span><span class="p">(</span><span class="s">"Y"</span><span class="p">,</span> <span class="p">{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="s">"sin(t)"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">// Providing both</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addXYPlot</span><span class="p">(</span>
+  <span class="s">"Circle"</span><span class="p">,</span>
+  <span class="c1">// Shows an alternative way to set the limits</span>
+  <span class="n">AxisConfiguration</span><span class="p">(</span><span class="s">"X"</span><span class="p">).</span><span class="n">min</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">).</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+  <span class="n">AxisConfiguration</span><span class="p">(</span><span class="s">"Left Y"</span><span class="p">),</span>
+  <span class="n">AxisConfiguration</span><span class="p">(</span><span class="s">"Right Y"</span><span class="p">).</span><span class="n">max</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">XY</span><span class="p">(</span><span class="s">"Circle"</span><span class="p">,</span>
+                        <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span>
+                        <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<h2 id="mc_rtcguiplotx"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::X</code></h2>
+
+<p>There is not much to add at this point, you must provide two elements:</p>
+<ol>
+  <li>the name or the <code class="language-plaintext highlighter-rouge">AxisConfiguration</code> for the abscissa</li>
+  <li>a callback that returns a <code class="language-plaintext highlighter-rouge">double</code></li>
+</ol>
+
+<h2 id="mc_rtcguiploty"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Y</code></h2>
+
+<p>This has three required arguments and two optional arguments:</p>
+
+<ol>
+  <li>a name that will be used for the plot legend (<strong>required</strong>)</li>
+  <li>a callback that returns a <code class="language-plaintext highlighter-rouge">double</code> (<strong>required</strong>)</li>
+  <li>a <code class="language-plaintext highlighter-rouge">Color</code> or a callback that returns a <code class="language-plaintext highlighter-rouge">Color</code> (<strong>required</strong>)</li>
+  <li>a line <code class="language-plaintext highlighter-rouge">Style</code>, this defaults to <code class="language-plaintext highlighter-rouge">Style::Solid</code></li>
+  <li>a <code class="language-plaintext highlighter-rouge">Side</code> to put the data on left Y axis or right Y axis, this defaults to <code class="language-plaintext highlighter-rouge">Side::Left</code></li>
+</ol>
+
+<p>Convenience functions are provided to specify the <code class="language-plaintext highlighter-rouge">Style</code> and <code class="language-plaintext highlighter-rouge">Side</code> after constructing the object.</p>
+
+<h4 id="about-mc_rtcguiplotstyle">About <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Style</code></h4>
+
+<p>Four line styles are available:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">Style::Solid</code> is a solid line;</li>
+  <li><code class="language-plaintext highlighter-rouge">Style::Dashed</code> is a dashed line;</li>
+  <li><code class="language-plaintext highlighter-rouge">Style::Dotted</code> is a dotted line;</li>
+  <li><code class="language-plaintext highlighter-rouge">Style::Point</code> replaces the line with a single point;</li>
+</ol>
+
+<h4 id="example-1">Example</h4>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlot</span><span class="p">(</span>
+  <span class="s">"cos(t)/sin(t)"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">X</span><span class="p">(</span><span class="s">"t"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">t</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="s">"cos(t)"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">cos</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">,</span> <span class="n">Style</span><span class="o">::</span><span class="n">Dotted</span><span class="p">),</span>
+  <span class="c1">// Specify the side without changing the default style</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="s">"sin(t)"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sin</span><span class="p">(</span><span class="n">t</span><span class="p">);</span> <span class="p">},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Blue</span><span class="p">).</span><span class="n">side</span><span class="p">(</span><span class="n">Side</span><span class="o">::</span><span class="n">Right</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<h2 id="mc_rtcguiplotxy"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::XY</code></h2>
+
+<p>This has four required arguments and two optional arguments:</p>
+
+<ol>
+  <li>a name that will be used for the plot legend (<strong>required</strong>)</li>
+  <li>a callback that returns a <code class="language-plaintext highlighter-rouge">double</code> for the abscissa value (x) (<strong>required</strong>)</li>
+  <li>a callback that returns a <code class="language-plaintext highlighter-rouge">double</code> for the ordinate value (y) (<strong>required</strong>)</li>
+  <li>a <code class="language-plaintext highlighter-rouge">Color</code> or a callback that returns a <code class="language-plaintext highlighter-rouge">Color</code> (<strong>required</strong>)</li>
+  <li>a line <code class="language-plaintext highlighter-rouge">Style</code>, this defaults to <code class="language-plaintext highlighter-rouge">Style::Solid</code></li>
+  <li>a <code class="language-plaintext highlighter-rouge">Side</code> to put the data on left Y axis or right Y axis, this defaults to <code class="language-plaintext highlighter-rouge">Side::Left</code></li>
+</ol>
+
+<p>Convenience functions are provided to specify the <code class="language-plaintext highlighter-rouge">Style</code> and <code class="language-plaintext highlighter-rouge">Side</code> after constructing the object.</p>
+
+<h2 id="mc_rtcguiplotpolygon"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygon</code></h2>
+
+<p>This has two required arguments and one optional argument:</p>
+
+<ol>
+  <li>a name that will be used for the plot legend (<strong>required</strong>)</li>
+  <li>a callback that returns a <code class="language-plaintext highlighter-rouge">PolygonDescription</code>, we introduce this next (<strong>required</strong>)</li>
+  <li>a <code class="language-plaintext highlighter-rouge">Side</code> to put the data on left Y axis or right Y axis, this defaults to <code class="language-plaintext highlighter-rouge">Side::Left</code></li>
+</ol>
+
+<p>A convenience function is provided to specify the <code class="language-plaintext highlighter-rouge">Side</code> after constructing the object.</p>
+
+<h3 id="mc_rtcguiplotpolygondescription"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::PolygonDescription</code></h3>
+
+<p>This object holds the following information:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">points()</code> is a list of points (i.e. an <code class="language-plaintext highlighter-rouge">std::vector&lt;std::array&lt;double, 2&gt;&gt;</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">outline()</code> is the <code class="language-plaintext highlighter-rouge">Color</code> of the polygon outline</li>
+  <li><code class="language-plaintext highlighter-rouge">style()</code> is the line <code class="language-plaintext highlighter-rouge">Style</code> of the polygon outline (defaults to <code class="language-plaintext highlighter-rouge">Style::Solid</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">fill()</code> is the <code class="language-plaintext highlighter-rouge">Color</code> used to fill the polygon when it is closed (defaults to transparent, i.e. no filling)</li>
+  <li><code class="language-plaintext highlighter-rouge">closed()</code> tells whether the polygon is closed (defaults to true)</li>
+</ul>
+
+<p><em>Note: if the polygon is closed, you don’t need to repeat the first point at the end of <code class="language-plaintext highlighter-rouge">points()</code>, this will be handled by the client.</em></p>
+
+<h4 id="example-2">Example</h4>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="k">auto</span> <span class="n">redSquareBlueFill</span> <span class="o">=</span>
+  <span class="n">PolygonDescription</span><span class="p">({{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">}},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">).</span><span class="n">fill</span><span class="p">(</span><span class="n">Color</span><span class="o">::</span><span class="n">Blue</span><span class="p">);</span>
+<span class="k">auto</span> <span class="n">purpleTriangleYellowFill</span> <span class="o">=</span>
+  <span class="n">PolygonDescription</span><span class="p">({{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">},</span> <span class="p">{</span><span class="mf">1.5</span><span class="p">,</span> <span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">}},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Magenta</span><span class="p">).</span><span class="n">fill</span><span class="p">(</span><span class="n">Color</span><span class="o">::</span><span class="n">Yellow</span><span class="p">);</span>
+<span class="k">auto</span> <span class="n">cyanRectangle</span> <span class="o">=</span>
+  <span class="n">PolygonDescription</span><span class="p">({{</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">},</span> <span class="p">{</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">},</span> <span class="p">{</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">3</span><span class="p">}},</span> <span class="n">Color</span><span class="o">::</span><span class="n">Cyan</span><span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<p><em>Note: since <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygon</code> callback returns a <code class="language-plaintext highlighter-rouge">PolygonDescription</code> you are free to change the display style of this polygon anytime while the plot is active.</em></p>
+
+<h2 id="mc_rtcguiplotpolygons"><code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygons</code></h2>
+
+<p>This is similar to <code class="language-plaintext highlighter-rouge">mc_rtc::gui::plot::Polygon</code> but the callback must return an <code class="language-plaintext highlighter-rouge">std::vector&lt;PolygonDescription&gt;</code>. This allows you to provide a changing set of polygons while the plot is active to create simple animations.</p>
+
+<h2 id="building-graphs-at-runtime">Building graphs at runtime</h2>
+
+<p>The API presented in the introduction may give you trouble if you want to build a graph from a selection done at runtime. This can be achieved using the <a href="/mc_rtc/pr/631/doxygen.html#structmc__rtc_1_1gui_1_1StateBuilder#a9b0cc50c6146449aaa359f2f8a346b44" target="blank_"><code>mc_rtc::gui::StateBuilder::addPlotData</code></a> method as shown below:</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// In this example we have a map of callbacks, the key gives us the label and the callback the data</span>
+<span class="c1">// This could be refined by picking different style options for each callback</span>
+<span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">()</span><span class="o">&gt;&gt;</span> <span class="n">callbacks</span><span class="p">;</span>
+
+<span class="c1">// We create a plot with no Y-data</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlot</span><span class="p">(</span>
+  <span class="s">"MyPlot"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">X</span><span class="p">(</span><span class="s">"t"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">t</span><span class="p">;</span> <span class="p">}));</span>
+
+<span class="c1">// Now we add some data based on the runtime inputs</span>
+<span class="k">for</span><span class="p">(</span><span class="k">const</span> <span class="k">auto</span> <span class="o">&amp;</span> <span class="n">it</span> <span class="o">:</span> <span class="n">callbacks</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="k">const</span> <span class="k">auto</span> <span class="o">&amp;</span> <span class="n">label</span> <span class="o">=</span> <span class="n">it</span><span class="p">.</span><span class="n">first</span><span class="p">;</span>
+  <span class="k">const</span> <span class="k">auto</span> <span class="o">&amp;</span> <span class="n">callback</span> <span class="o">=</span> <span class="n">it</span><span class="p">.</span><span class="n">second</span><span class="p">;</span>
+  <span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addPlotData</span><span class="p">(</span><span class="s">"MyPlot"</span><span class="p">,</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">Y</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">callback</span><span class="p">));</span>
+<span class="p">}</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<blockquote>
+  <p>Note: this makes some runtime checks</p>
+  <ol>
+    <li>If the provided plot does not exist, the call has no effect</li>
+    <li>If the provided data is one dimensional but the graph is an XY plot, the call has no effect</li>
+  </ol>
+</blockquote>
+
+<h2 id="chunky-xy-plots">Chunky XY plots</h2>
+
+<p>The examples we provided so far always provide a single point of data at a time. However, the XY plot supports an additional signature that allow you to provide an arbitrary number of points at a time. This can be useful to plot data that comes in asynchronously or to draw a single plot at once.</p>
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  
+<figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addXYPlot</span><span class="p">(</span>
+  <span class="s">"Chunky plot"</span><span class="p">,</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">plot</span><span class="o">::</span><span class="n">XYChunk</span><span class="p">(</span><span class="s">"Chunky"</span><span class="p">,</span>
+                             <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span> <span class="mi">2</span><span class="o">&gt;&gt;</span> <span class="o">&amp;</span> <span class="n">points</span><span class="p">)</span> <span class="p">{</span>
+                               <span class="c1">// Push to points based on some external condition</span>
+                               <span class="c1">// It is ok to push nothing</span>
+                             <span class="p">},</span>
+                             <span class="n">Color</span><span class="o">::</span><span class="n">Red</span><span class="p">)</span>
+<span class="p">);</span></code></pre></figure>
+
+
+  
+  </div>
+</div>
+
+<blockquote>
+  <p>Note: This is only supported with XY plots as we would not be able to synchronize a Y plot correctly otherwise.</p>
+</blockquote>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/tutorials/usage/ros.html">Next tutorial: ROS integration</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/credits.html">Credits</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

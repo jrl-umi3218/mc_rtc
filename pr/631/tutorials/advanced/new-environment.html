@@ -1,0 +1,771 @@
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>Tutorials - Environment creation for mc_rtc - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/interfaces.html">Interfaces</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/robots.html">Robots</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/tutorials.html">Tutorials</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/doxygen.html">C++ API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/python.html">Python API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/json.html">JSON/YAML documentation</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">Online demonstration</a>
+    </div>
+    
+      
+      
+      
+      EN
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-environment.html">
+      
+      JP
+      
+        </a>
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>Introduction</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/installation-guide.html">Installation guide</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/configuration.html">Configuring mc_rtc and its components</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/running-a-controller.html">Running a controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/first-controller.html">Your first controller with mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/com-controller.html">Controlling the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/ef-controller.html">Controlling an end-effector (and loading)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">Multi-robot controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/dual-arm-controller.html">Dual arm controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/mobile-arm-controller.html">Mobile arm controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework usage</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> general purpose configuration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/logging.html">Logging data</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/console-logging.html">Printing information to the screen</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/gui.html">Graphical User Interface (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/live-plotting.html">Display plots live from the controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/ros.html">ROS integration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/global-plugins.html">Using global plugins</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/schema.html">Schema structures integrated to the framework</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework tools</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_ticker and the Replay plugin</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_utils.html">Log manipulation</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_ui.html">Log plotting</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_robot_visualization.html">Visualizing robots</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_surfaces_visualization.html">Visualizing surfaces</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_convex_visualization.html">Visualizing convexes</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Control recipes</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm.html">Using the FSM facilities</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-main-states.html">Main FSM states</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-example.html">FSM controller in practice</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/derived-fsm.html">Deriving the FSM controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/datastore.html">DataStore: Sharing Objects</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/observers.html">State Observation Pipelines</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/lipm-stabilizer.html">Using the LIPM Stabilizer</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/speed-constraint.html">Constraint the speed of a body</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/moving-a-contact.html">Moving a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/contact-dof.html">Change the DoF constraints on a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-select.html">Select specific joints for a task</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/dim-weight.html">Affect different weight to different axis in the task space</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-stiffness.html">Joints Stiffness</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/com-constraint.html">Constraining the accessible region of the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/threading.html">Real-Time Considerations and Threading</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Samples</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/list-of-samples.html">Available sample controllers</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/sample-admittance.html">Admittance sample controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Advanced topics</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-plugin.html">Implement a new plugin for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-interface.html">Implement a new mc_rtc robot interface</a></li>
+                        
+                      
+                        
+                        <li><strong>Environment creation for mc_rtc</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Integrate a new robot in mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/support-mc-rtc-build-static.html">Supporting MC_RTC_BUILD_STATIC in your code</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/debug-lssol-output-6.html">Debugging LSSOL output 6</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h1"><a href="#before-starting">Before starting</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#required-softwares">Required softwares</a></li>
+<li class="toc-entry toc-h2"><a href="#install-the-rsdf-surface-tool-addon">Install the RSDF Surface Tool addon</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#obtain-your-environment-model">Obtain your environment model</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#a-note-on-scale">A note on scale</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#create-a-planar-surface">Create a planar surface</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#a-note-on-naming-conventions">A note on naming conventions</a></li>
+<li class="toc-entry toc-h2"><a href="#planar-surface-creation-caveats">Planar surface creation caveats</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#create-a-cylindrical-surface">Create a cylindrical surface</a></li>
+<li class="toc-entry toc-h1"><a href="#export-your-environment-as-a-ros2-package">Export your environment as a ROS2 package</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#a-note-on-joints">A note on joints</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#collision-hulls">Collision hulls</a></li>
+<li class="toc-entry toc-h1"><a href="#export-and-use-your-surfaces">Export and use your surfaces</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#a-note-on-links">A note on links</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#testing-the-environment">Testing the environment</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#common-problems">Common problems</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#the-surface-location-is-wrong">The surface location is wrong</a></li>
+<li class="toc-entry toc-h4"><a href="#the-surface-orientation-is-wrong">The surface orientation is wrong</a></li>
+<li class="toc-entry toc-h4"><a href="#add-planeadd-cylinder-reports-need-at-least-3-vertices">Add Plane/Add Cylinder reports “Need at least 3 vertices”</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#add-a-surface-to-a-robot">Add a surface to a robot</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>Environment creation for mc_rtc</h1>
+        
+
+        <p>This guide will help you to create environments that are compatible with mc_rtc and other JRL/LIRMM softwares.</p>
+
+<p>Surfaces are created and exported in Blender using the <a href="https://github.com/isri-aist/rsdf_surface_exporter">RSDF Surface Tool</a> addon, which lets you create, visualize and export planar and cylindrical RSDF surfaces directly from a Blender mesh, with no need to hand-edit custom properties.</p>
+
+<p><img src="/mc_rtc/pr/631/assets/tutorials/advanced/img/rsdf_exporter_demo.gif" alt="rsdf_exporter_demo" class="img-fluid" /></p>
+
+<h1 id="before-starting">Before starting</h1>
+
+<h2 id="required-softwares">Required softwares</h2>
+
+<ol>
+  <li>A recent version of Blender (4.2 or newer)</li>
+  <li>The <a href="https://github.com/isri-aist/rsdf_surface_exporter">RSDF Surface Tool</a> Blender addon, used in this guide to create and export surfaces, as well as to export the bodies and meshes of your environment</li>
+</ol>
+
+<h2 id="install-the-rsdf-surface-tool-addon">Install the RSDF Surface Tool addon</h2>
+
+<ol>
+  <li>Download the latest release from the <a href="https://github.com/isri-aist/rsdf_surface_exporter/releases/latest">releases page</a> (or clone the repository and run <code class="language-plaintext highlighter-rouge">blender --command extension build</code> inside it to produce the <code class="language-plaintext highlighter-rouge">.zip</code> yourself)</li>
+  <li>Open Blender → <strong>Edit → Preferences → Add-ons → Install…</strong></li>
+  <li>Select the downloaded <code class="language-plaintext highlighter-rouge">.zip</code> file</li>
+  <li>Enable the addon</li>
+</ol>
+
+<p>Once enabled, a new <strong>RSDF</strong> tab appears in the 3D View sidebar (press <strong>N</strong> to toggle the sidebar if it is hidden).</p>
+
+<h1 id="obtain-your-environment-model">Obtain your environment model</h1>
+
+<p>We will not go into the detail of modeling a 3D environment here. For the remainder of this documentation we will be working on a model with a large flat surface (named “ground”) with a vertical cylinder in the middle (named “pole”), matching the example shown in the animation above.</p>
+
+<h2 id="a-note-on-scale">A note on scale</h2>
+
+<p>Make sure your model meshes have a unary scale. You can do so by applying the scale parameter of every objects in your scene:</p>
+
+<ol>
+  <li>Select all scene objects (Shortcut: A)</li>
+  <li>Apply (Shortcut: Ctrl + A)</li>
+  <li>Select scale</li>
+</ol>
+
+<h1 id="create-a-planar-surface">Create a planar surface</h1>
+
+<p>For this first surface, we will create a surface corresponding to the ground.</p>
+
+<ol>
+  <li>Select the “ground” object</li>
+  <li>Go into Edit mode (Shortcut: Tab)</li>
+  <li>Select the face(s) that should make up the surface (Choose the face selection tool then right click on the face)</li>
+  <li>In the RSDF sidebar tab, click <strong>Add Plane</strong></li>
+</ol>
+
+<p>A new, green, semi-transparent object appears immediately, matching the shape of the face(s) you selected, and a corresponding entry is added to the surface list in the sidebar. There is no more need to duplicate/separate the face, set a custom origin, or parent anything by hand: the addon computes the surface’s origin and orientation for you directly from the selected geometry.</p>
+
+<p>Congratulations, you created your very first surface!</p>
+
+<h4 id="a-note-on-naming-conventions">A note on naming conventions</h4>
+
+<p>The following conventions are followed and recommended for most environments in mc_rtc:</p>
+
+<ol>
+  <li>Bodies’ names should be in lower-case (e.g. “ground” or “stair_step_1”)</li>
+  <li>Surfaces’ names should be in CamelCase (e.g. “Ground” or “StairStep1”)</li>
+  <li>Collision hulls should be in lower-case with the “_hull” prefix (e.g. “ground_hull” or “stair_step_1_hull”)</li>
+</ol>
+
+<p>Surfaces created by the addon are named “Surface_N” by default. Select the surface in the list and edit its <strong>Name</strong> field in the sidebar to rename it according to these conventions.</p>
+
+<h2 id="planar-surface-creation-caveats">Planar surface creation caveats</h2>
+
+<p>Some caveats apply when designing a planar surface.</p>
+
+<p>When creating a contact between the surface you designed and another surface, mc_rtc will generate contact forces at the points of your surface. This means that the more points you put into a surface, the more variable will be added to the problem. Thus, it is best to keep your surface design simple (i.e. a single quadrilater), especially when you are designing a robot surface.</p>
+
+<p>The points need to be co-planar otherwise the surface will not be usable.</p>
+
+<h1 id="create-a-cylindrical-surface">Create a cylindrical surface</h1>
+
+<p>In this section we will create a single cylindrical surface out of the “pole” object. The convention is that the local X-axis is the cylinder’s polar axis; the addon takes care of orienting the surface correctly for you, you no longer need to reason about local frames or apply manual rotations.</p>
+
+<ol>
+  <li>Select the “pole” object</li>
+  <li>Go into Edit mode (Shortcut: Tab)</li>
+  <li>Select all the faces that make up the cylindrical band (Shortcut: A to select the whole mesh, if the object only contains the cylinder)</li>
+  <li>In the RSDF sidebar tab, click <strong>Add Cylinder</strong></li>
+</ol>
+
+<p>The addon fits a cylinder (center, axis, radius and width) to your selection and creates the corresponding green surface immediately, with its radius and width computed directly from your selected geometry.</p>
+
+<p>Congratulations, you created your first cylindrical surface!</p>
+
+<p>Unlike the previous, custom-property based workflow, the surface’s radius and width are regular numeric fields internally, so there is no risk of them being silently clamped to the [0, 1] range.</p>
+
+<h1 id="export-your-environment-as-a-ros2-package">Export your environment as a ROS2 package</h1>
+
+<p>You no longer need a separate tool to export your environment’s bodies. Once your bodies are ready in Blender, the RSDF Surface Tool addon can export the whole environment as a ready-to-use ROS2 package.</p>
+
+<ol>
+  <li>In the RSDF sidebar tab, click <strong>Export ROS2 Description Package</strong></li>
+  <li>Set the package name, robot name, maintainer info, and whether to include the RSDF surfaces you created (<strong>Include RSDF Surfaces</strong>)</li>
+  <li>Choose a destination folder</li>
+</ol>
+
+<p>This generates a full <code class="language-plaintext highlighter-rouge">ament_cmake</code> package with the following layout:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;package_name&gt;/
+  package.xml
+  CMakeLists.txt
+  urdf/&lt;robot_name&gt;.urdf
+  meshes/&lt;link_name&gt;.stl
+  rsdf/&lt;robot_name&gt;.rsdf        (if "Include RSDF Surfaces" is enabled)
+  launch/display.launch.py
+  launch/display.rviz
+</code></pre></div></div>
+
+<p>Every top-level mesh/empty object in the scene becomes a URDF link named after the object, and parent/child relationships become URDF joints. Mesh geometry is exported as STL in each object’s own local space, so it lines up with the joint origins.</p>
+
+<h4 id="a-note-on-joints">A note on joints</h4>
+
+<p>By default, every joint is <strong>fixed</strong>. To make a joint movable, add custom properties to the child object:</p>
+
+<ol>
+  <li>Select the child object in the 3D viewport</li>
+  <li>In the <strong>Properties editor</strong>, open the <strong>Object Properties</strong> tab (the small orange square icon, not the green triangle “Object Data” tab)</li>
+  <li>Scroll to the bottom of that tab and expand the <strong>Custom Properties</strong> section</li>
+  <li>Click <strong>+ Add</strong> (or <strong>New</strong>) once per property below, rename it to the exact name, and set its value. Every movable joint needs a <code class="language-plaintext highlighter-rouge">joint</code> property naming its type, plus the properties required for that type:</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th><code class="language-plaintext highlighter-rouge">joint</code> value</th>
+      <th>Meaning</th>
+      <th>Required properties</th>
+      <th>Optional properties</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">revolute</code></td>
+      <td>Bounded rotation around <code class="language-plaintext highlighter-rouge">axis</code></td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>, <code class="language-plaintext highlighter-rouge">lower</code>, <code class="language-plaintext highlighter-rouge">upper</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>, <code class="language-plaintext highlighter-rouge">velocity</code>, <code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">continuous</code></td>
+      <td>Unbounded rotation around <code class="language-plaintext highlighter-rouge">axis</code> (e.g. a wheel)</td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>, <code class="language-plaintext highlighter-rouge">velocity</code>, <code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">prismatic</code></td>
+      <td>Sliding motion along <code class="language-plaintext highlighter-rouge">axis</code></td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>, <code class="language-plaintext highlighter-rouge">lower</code>, <code class="language-plaintext highlighter-rouge">upper</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>, <code class="language-plaintext highlighter-rouge">velocity</code>, <code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">axis</code>: string <code class="language-plaintext highlighter-rouge">"x y z"</code>, e.g. <code class="language-plaintext highlighter-rouge">"0 0 1"</code> to rotate/slide around Z</li>
+  <li><code class="language-plaintext highlighter-rouge">lower</code>, <code class="language-plaintext highlighter-rouge">upper</code>: floats, joint limits in radians (revolute) or metres (prismatic)</li>
+  <li><code class="language-plaintext highlighter-rouge">effort</code>: float, default <code class="language-plaintext highlighter-rouge">1000</code>, max effort (N or N·m) reported in the URDF <code class="language-plaintext highlighter-rouge">&lt;limit&gt;</code> tag</li>
+  <li><code class="language-plaintext highlighter-rouge">velocity</code>: float, default <code class="language-plaintext highlighter-rouge">1.0</code>, max velocity (rad/s or m/s) reported in the URDF <code class="language-plaintext highlighter-rouge">&lt;limit&gt;</code> tag</li>
+  <li><code class="language-plaintext highlighter-rouge">name</code>: string, optional, overrides the joint’s name in the URDF (defaults to <code class="language-plaintext highlighter-rouge">&lt;link_name&gt;_joint</code>)</li>
+</ul>
+
+<p>If <code class="language-plaintext highlighter-rouge">joint</code> is omitted, the object gets a fixed joint. If <code class="language-plaintext highlighter-rouge">joint</code> is set but a required property for that type is missing, the export falls back to a fixed joint and reports a warning listing the missing property.</p>
+
+<h1 id="collision-hulls">Collision hulls</h1>
+
+<p>You don’t need to create collision hulls by hand: mc_rtc automatically generates convex hulls from the mesh-type collision geometries referenced in the URDF, regardless of how the robot or environment is loaded (<code class="language-plaintext highlighter-rouge">env</code>/<code class="language-plaintext highlighter-rouge">object</code>, <code class="language-plaintext highlighter-rouge">json</code>, or C++ <code class="language-plaintext highlighter-rouge">RobotModule</code>). See <a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Automatic Convex Hull Generation</a> in the “Integrate a new robot” tutorial for details on how this works and where the generated hulls are cached.</p>
+
+<h1 id="export-and-use-your-surfaces">Export and use your surfaces</h1>
+
+<p>Once you are satisfied with your surfaces, click <strong>Export RSDF</strong> in the sidebar and choose a filename and location; if you forget the <code class="language-plaintext highlighter-rouge">.rsdf</code> extension it will be appended for you automatically.</p>
+
+<p>mc_rtc looks for surfaces in a robot or environment’s <code class="language-plaintext highlighter-rouge">&lt;path&gt;/rsdf/&lt;name&gt;/</code> directory, loading every <code class="language-plaintext highlighter-rouge">*.rsdf</code> file it finds there and merging their surfaces. Place your exported file(s) in that directory.</p>
+
+<h4 id="a-note-on-links">A note on links</h4>
+
+<p>Every surface exported by the addon is currently attached to the body named <code class="language-plaintext highlighter-rouge">base_link</code> (this is a known current limitation of the addon, see its readme). If your environment or robot has several distinct bodies, open the exported <code class="language-plaintext highlighter-rouge">.rsdf</code> file and edit the <code class="language-plaintext highlighter-rouge">link="..."</code> attribute of each <code class="language-plaintext highlighter-rouge">&lt;planar_surface&gt;</code>/<code class="language-plaintext highlighter-rouge">&lt;cylindrical_surface&gt;</code> element so that it matches the actual body name (e.g. “ground” or “pole”) the surface belongs to.</p>
+
+<h1 id="testing-the-environment">Testing the environment</h1>
+
+<p>See the tutorial about <a href="/mc_rtc/pr/631/tutorials/tools/mc_surfaces_visualization.html">visualizing surfaces</a>. You can also use the addon’s own <strong>Load RSDF</strong> button to re-import a <code class="language-plaintext highlighter-rouge">.rsdf</code> file into Blender at any time, to double-check that a surface’s position, orientation and type were exported correctly.</p>
+
+<h2 id="common-problems">Common problems</h2>
+
+<h4 id="the-surface-location-is-wrong">The surface location is wrong</h4>
+
+<p>Make sure the origin of the object/face you selected in the Blender project corresponds to what you expect before clicking <strong>Add Plane</strong>/<strong>Add Cylinder</strong>.</p>
+
+<h4 id="the-surface-orientation-is-wrong">The surface orientation is wrong</h4>
+
+<p>Make sure the mesh normals are consistent (Blender’s face selection uses the face winding to determine orientation).</p>
+
+<h4 id="add-planeadd-cylinder-reports-need-at-least-3-vertices">Add Plane/Add Cylinder reports “Need at least 3 vertices”</h4>
+
+<p>Make sure you are in Edit mode with at least one face selected on the active object before clicking the button.</p>
+
+<h1 id="add-a-surface-to-a-robot">Add a surface to a robot</h1>
+
+<p>To add a surface to a robot, follow the same steps as with an environment, but select faces on the robot body’s own mesh instead of an environment mesh, then export and place the resulting <code class="language-plaintext highlighter-rouge">.rsdf</code> file in the robot description’s <code class="language-plaintext highlighter-rouge">rsdf/&lt;robot_name&gt;/</code> directory, making sure the <code class="language-plaintext highlighter-rouge">link</code> attribute of each surface matches the body it belongs to.</p>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Next tutorial: Integrate a new robot in mc_rtc</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/credits.html">Credits</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

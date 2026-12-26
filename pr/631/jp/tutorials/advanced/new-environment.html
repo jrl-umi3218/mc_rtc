@@ -1,0 +1,769 @@
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>チュートリアル - mc_rtcにおける環境データの作成 - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/jp/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/interfaces.html">インタフェース</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/robots.html">ロボット</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/jp/tutorials.html">チュートリアル</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/doxygen.html">C++ API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/python.html">Python API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/json.html">JSON/YAML ドキュメンテーション</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">オンラインデモ</a>
+    </div>
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/tutorials/advanced/new-environment.html">
+      
+      EN
+      
+        </a>
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+      JP
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>イントロダクション</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/configuration.html">設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>フレームワークの利用法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/logging.html">データのロギング</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/ros.html">ROS統合</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>ツール</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_utils.html">ログの操作</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_ui.html">ログの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>コントローラ実装の方法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-main-states.html">主なFSMの状態</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>サンプル</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>上級者向けのトピック</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-interface.html">新しいmc_rtcロボットインタフェースの実装方法</a></li>
+                        
+                      
+                        
+                        <li><strong>mc_rtcにおける環境データの作成</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h1"><a href="#作業を始める前の準備">作業を始める前の準備</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#必要なソフトウェア">必要なソフトウェア</a></li>
+<li class="toc-entry toc-h2"><a href="#rsdf-surface-toolアドオンをインストールする">RSDF Surface Toolアドオンをインストールする</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#環境モデルを取得する">環境モデルを取得する</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#スケールに関する注記">スケールに関する注記</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#平面を作成する">平面を作成する</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#命名規則に関する注記">命名規則に関する注記</a></li>
+<li class="toc-entry toc-h2"><a href="#平面の作成に関する注意事項">平面の作成に関する注意事項</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#円筒面を作成する">円筒面を作成する</a></li>
+<li class="toc-entry toc-h1"><a href="#環境をros2パッケージとしてエクスポートする">環境をROS2パッケージとしてエクスポートする</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#ジョイントに関する注記">ジョイントに関する注記</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#衝突メッシュ">衝突メッシュ</a></li>
+<li class="toc-entry toc-h1"><a href="#面をエクスポートして使用する">面をエクスポートして使用する</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#リンクlinkに関する注記">リンク（link）に関する注記</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#環境をテストする">環境をテストする</a>
+<ul>
+<li class="toc-entry toc-h2"><a href="#よくある問題">よくある問題</a>
+<ul>
+<li class="toc-entry toc-h4"><a href="#面の位置が正しくない">面の位置が正しくない</a></li>
+<li class="toc-entry toc-h4"><a href="#面の向きが正しくない">面の向きが正しくない</a></li>
+<li class="toc-entry toc-h4"><a href="#add-planeadd-cylinderをクリックするとneed-at-least-3-verticesと表示される">Add Plane/Add Cylinderをクリックすると”Need at least 3 vertices”と表示される</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-entry toc-h1"><a href="#ロボットに面を追加する">ロボットに面を追加する</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>mc_rtcにおける環境データの作成</h1>
+        
+
+        <p>本ガイドでは、mc_rtcその他のJRL/LIRMMソフトウェアに対応した環境を作成する方法について説明します。</p>
+
+<p>面（サーフェス）の作成とエクスポートには、Blenderアドオン<a href="https://github.com/isri-aist/rsdf_surface_exporter">RSDF Surface Tool</a>を使用します。このアドオンを使うと、カスタムプロパティを手作業で編集することなく、Blenderのメッシュから直接、平面および円筒面のRSDFサーフェスを作成、可視化、エクスポートできます。</p>
+
+<p><img src="/mc_rtc/pr/631/assets/tutorials/advanced/img/rsdf_exporter_demo.gif" alt="rsdf_exporter_demo" class="img-fluid" /></p>
+
+<h1 id="作業を始める前の準備">作業を始める前の準備</h1>
+
+<h2 id="必要なソフトウェア">必要なソフトウェア</h2>
+
+<ol>
+  <li>最近のバージョンのBlender（4.2以降）</li>
+  <li>Blenderアドオン<a href="https://github.com/isri-aist/rsdf_surface_exporter">RSDF Surface Tool</a>（本ガイドでは、面の作成とエクスポート、および環境のボディとメッシュのエクスポートに使用します）</li>
+</ol>
+
+<h2 id="rsdf-surface-toolアドオンをインストールする">RSDF Surface Toolアドオンをインストールする</h2>
+
+<ol>
+  <li><a href="https://github.com/isri-aist/rsdf_surface_exporter/releases/latest">リリースページ</a>から最新のリリースをダウンロードします（または、リポジトリをクローンし、その中で<code class="language-plaintext highlighter-rouge">blender --command extension build</code>を実行して<code class="language-plaintext highlighter-rouge">.zip</code>ファイルを自分でビルドすることもできます）。</li>
+  <li>Blenderを起動し、<strong>編集 → プリファレンス → アドオン → インストール…</strong> を開きます。</li>
+  <li>ダウンロードした<code class="language-plaintext highlighter-rouge">.zip</code>ファイルを選択します。</li>
+  <li>アドオンを有効にします。</li>
+</ol>
+
+<p>有効化すると、3Dビューのサイドバーに新しく<strong>RSDF</strong>タブが表示されます（サイドバーが表示されていない場合は、<strong>N</strong>キーで切り替えてください）。</p>
+
+<h1 id="環境モデルを取得する">環境モデルを取得する</h1>
+
+<p>ここでは、3次元環境のモデリングについて詳しくは説明しません。このページの残りの部分では、”ground”（地面）という名前の大きな平面と、その中央に垂直に立つ”pole”（柱）という名前の円筒からなるモデルを使用します。これは、上のアニメーションで示されている例に対応しています。</p>
+
+<h2 id="スケールに関する注記">スケールに関する注記</h2>
+
+<p>モデルのメッシュに単一変数のスケールが設定されていることを確認してください。これを設定するには、シーン内の各オブジェクトにスケールパラメーターを適用します。</p>
+
+<ol>
+  <li>シーン内のオブジェクトを選択します（ショートカット: A）</li>
+  <li>[Apply（適用）]をクリックします（ショートカット: Ctrl + A）</li>
+  <li>スケールを選択します。</li>
+</ol>
+
+<h1 id="平面を作成する">平面を作成する</h1>
+
+<p>はじめに、地面に相当する面を作成します。</p>
+
+<ol>
+  <li>“ground”オブジェクトを選択します。</li>
+  <li>Edit（編集）モードに切り替えます（ショートカット: Tab）。</li>
+  <li>面を構成させたい面（1つまたは複数）を選択します（面選択ツールをクリックし、対象の面を右クリック）。</li>
+  <li>サイドバーの RSDF タブで、<strong>Add Plane</strong>をクリックします。</li>
+</ol>
+
+<p>選択した面の形状に一致する、緑色の半透明のオブジェクトがすぐに表示され、サイドバーの面リストにも対応する項目が追加されます。面をコピーして切り離したり、原点を手動で設定したり、親子関係を設定したりする必要はもうありません。選択したジオメトリから、面の原点と向きがアドオンによって自動的に計算されます。</p>
+
+<p>お疲れ様でした。これで、最初の面が作成されました。</p>
+
+<h4 id="命名規則に関する注記">命名規則に関する注記</h4>
+
+<p>mc_rtc内のほとんどの環境では、以下の命名規則に基づいて名前が付けられています。ユーザーが名前を付ける場合もこの規則に従うことを推奨します。</p>
+
+<ol>
+  <li>ボディの名前は小文字で表す（例: “ground”、”stair_step_1”）</li>
+  <li>面の名前はキャメルケース（各構成語の先頭を大文字にする記法）で表す（例: “Ground”、”StairStep1”）</li>
+  <li>衝突メッシュは小文字で表し、末尾に”_hull”を付ける（例: “ground_hull”、”stair_step_1_hull”）</li>
+</ol>
+
+<p>アドオンで作成した面は、デフォルトで”Surface_N”という名前になります。リストで対象の面を選択し、サイドバーの<strong>Name</strong>欄を編集することで、この命名規則に従った名前に変更してください。</p>
+
+<h2 id="平面の作成に関する注意事項">平面の作成に関する注意事項</h2>
+
+<p>自分が設計した面と他の面との間に接触面を作成すると、自分が設計した面上の点に接触力が発生します。これは、面に含まれる点の数が多いほど、より多くの変数が問題に追加されることを意味します。そのため、面をできるだけシンプルに設計するように（すなわち、単一の四角形で構成するように）してください。特に、ロボットの表面を設計する際は、この点に注意してください。</p>
+
+<p>また、面を構成する点は、同一平面上になければなりません。そうでない場合、その面は使用できません。</p>
+
+<h1 id="円筒面を作成する">円筒面を作成する</h1>
+
+<p>このセクションでは、”pole”オブジェクトから単一の円筒面を作成します。ここでは、ローカルX軸を円筒の極軸とする規約になっていますが、面の向きの調整はすべてアドオンが自動的に行うため、ローカルフレームについて考えたり、手動で回転を適用したりする必要はありません。</p>
+
+<ol>
+  <li>“pole”オブジェクトを選択します。</li>
+  <li>Edit（編集）モードに切り替えます（ショートカット: Tab）。</li>
+  <li>円筒の側面を構成するすべての面を選択します（オブジェクトが円筒のみで構成されている場合は、ショートカットAでメッシュ全体を選択できます）。</li>
+  <li>サイドバーの RSDF タブで、<strong>Add Cylinder</strong>をクリックします。</li>
+</ol>
+
+<p>選択したジオメトリに対して、アドオンが円筒（中心、軸、半径、長さ）をフィッティングし、選択範囲から直接計算された半径・長さを持つ緑色の面をすぐに作成します。</p>
+
+<p>お疲れ様でした。これで、最初の円筒面が作成されました。</p>
+
+<p>これまでのカスタムプロパティを使用した方法とは異なり、面の半径と長さは内部的には通常の数値フィールドとして扱われるため、値が[0, 1]の範囲に暗黙のうちに制限されてしまう心配はありません。</p>
+
+<h1 id="環境をros2パッケージとしてエクスポートする">環境をROS2パッケージとしてエクスポートする</h1>
+
+<p>環境のボディをエクスポートするために、別のツールはもう必要ありません。Blender上でボディの準備ができたら、RSDF Surface Toolアドオンを使って環境全体を、そのまま使用できるROS2パッケージとしてエクスポートできます。</p>
+
+<ol>
+  <li>RSDFサイドバータブで、<strong>Export ROS2 Description Package</strong>をクリックします</li>
+  <li>パッケージ名、ロボット名、メンテナー情報、および作成したRSDF面を含めるかどうか（<strong>Include RSDF Surfaces</strong>）を設定します</li>
+  <li>出力先のフォルダーを選択します</li>
+</ol>
+
+<p>これにより、以下の構成を持つ完全な<code class="language-plaintext highlighter-rouge">ament_cmake</code>パッケージが生成されます。</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>&lt;package_name&gt;/
+  package.xml
+  CMakeLists.txt
+  urdf/&lt;robot_name&gt;.urdf
+  meshes/&lt;link_name&gt;.stl
+  rsdf/&lt;robot_name&gt;.rsdf        ("Include RSDF Surfaces"が有効な場合)
+  launch/display.launch.py
+  launch/display.rviz
+</code></pre></div></div>
+
+<p>シーン内のトップレベルのメッシュ／エンプティオブジェクトは、それぞれオブジェクト名を持つURDFリンクになり、親子関係はURDFジョイントになります。メッシュジオメトリは各オブジェクト自身のローカル空間でSTLとしてエクスポートされるため、ジョイントの原点と整合します。</p>
+
+<h4 id="ジョイントに関する注記">ジョイントに関する注記</h4>
+
+<p>デフォルトでは、すべてのジョイントは<strong>fixed（固定）</strong>になります。ジョイントを可動にするには、子オブジェクトにカスタムプロパティを追加します。</p>
+
+<ol>
+  <li>3Dビューポートで子オブジェクトを選択します</li>
+  <li><strong>プロパティエディター</strong>で<strong>オブジェクトプロパティ</strong>タブ（緑の三角形の「オブジェクトデータ」タブではなく、オレンジ色の小さな正方形のアイコン）を開きます</li>
+  <li>そのタブの一番下までスクロールし、<strong>カスタムプロパティ</strong>セクションを展開します</li>
+  <li>以下のプロパティごとに<strong>+ Add</strong>（または<strong>New</strong>）をクリックし、正確な名前にリネームして値を設定します。可動ジョイントには、その種類を示す<code class="language-plaintext highlighter-rouge">joint</code>プロパティに加えて、その種類に必要なプロパティが必要です。</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th><code class="language-plaintext highlighter-rouge">joint</code>の値</th>
+      <th>意味</th>
+      <th>必須プロパティ</th>
+      <th>任意プロパティ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">revolute</code></td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>まわりの範囲付き回転</td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>、<code class="language-plaintext highlighter-rouge">lower</code>、<code class="language-plaintext highlighter-rouge">upper</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>、<code class="language-plaintext highlighter-rouge">velocity</code>、<code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">continuous</code></td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>まわりの無制限の回転（例: 車輪）</td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>、<code class="language-plaintext highlighter-rouge">velocity</code>、<code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">prismatic</code></td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>に沿った並進運動</td>
+      <td><code class="language-plaintext highlighter-rouge">axis</code>、<code class="language-plaintext highlighter-rouge">lower</code>、<code class="language-plaintext highlighter-rouge">upper</code></td>
+      <td><code class="language-plaintext highlighter-rouge">effort</code>、<code class="language-plaintext highlighter-rouge">velocity</code>、<code class="language-plaintext highlighter-rouge">name</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">axis</code>: 文字列<code class="language-plaintext highlighter-rouge">"x y z"</code>（例: Z軸まわりに回転／スライドさせる場合は<code class="language-plaintext highlighter-rouge">"0 0 1"</code>）</li>
+  <li><code class="language-plaintext highlighter-rouge">lower</code>、<code class="language-plaintext highlighter-rouge">upper</code>: 浮動小数点数。ジョイントの可動範囲（revoluteはラジアン、prismaticはメートル）</li>
+  <li><code class="language-plaintext highlighter-rouge">effort</code>: 浮動小数点数、デフォルト<code class="language-plaintext highlighter-rouge">1000</code>。URDFの<code class="language-plaintext highlighter-rouge">&lt;limit&gt;</code>タグに出力される最大出力（NまたはN·m）</li>
+  <li><code class="language-plaintext highlighter-rouge">velocity</code>: 浮動小数点数、デフォルト<code class="language-plaintext highlighter-rouge">1.0</code>。URDFの<code class="language-plaintext highlighter-rouge">&lt;limit&gt;</code>タグに出力される最大速度（rad/sまたはm/s）</li>
+  <li><code class="language-plaintext highlighter-rouge">name</code>: 文字列、任意。URDF内のジョイント名を上書きします（デフォルトは<code class="language-plaintext highlighter-rouge">&lt;link_name&gt;_joint</code>）</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">joint</code>プロパティを設定しない場合、そのオブジェクトはfixedジョイントになります。<code class="language-plaintext highlighter-rouge">joint</code>は設定されているが、その種類に必要なプロパティが不足している場合、エクスポートはfixedジョイントにフォールバックし、不足しているプロパティを示す警告が表示されます。</p>
+
+<h1 id="衝突メッシュ">衝突メッシュ</h1>
+
+<p>衝突メッシュを手作業で作成する必要はありません。mc_rtcは、ロボットや環境の読み込み方法（<code class="language-plaintext highlighter-rouge">env</code>/<code class="language-plaintext highlighter-rouge">object</code>、<code class="language-plaintext highlighter-rouge">json</code>、またはC++の<code class="language-plaintext highlighter-rouge">RobotModule</code>のいずれか）によらず、URDF内で参照されているメッシュ型の衝突ジオメトリから凸包を自動的に生成します。この仕組みの詳細や、生成された凸包のキャッシュ場所については、「Integrate a new robot」チュートリアルの<a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">Automatic Convex Hull Generation</a>を参照してください。</p>
+
+<h1 id="面をエクスポートして使用する">面をエクスポートして使用する</h1>
+
+<p>面の作成が完了したら、サイドバーの<strong>Export RSDF</strong>をクリックし、ファイル名と保存場所を指定します。<code class="language-plaintext highlighter-rouge">.rsdf</code>拡張子を付け忘れても、自動的に付加されます。</p>
+
+<p>mc_rtcは、ロボットや環境の<code class="language-plaintext highlighter-rouge">&lt;path&gt;/rsdf/&lt;name&gt;/</code>ディレクトリ内にある面を探索し、そこに存在するすべての<code class="language-plaintext highlighter-rouge">*.rsdf</code>ファイルを読み込んで、それらの面をまとめて使用します。エクスポートしたファイルは、このディレクトリに配置してください。</p>
+
+<h4 id="リンクlinkに関する注記">リンク（link）に関する注記</h4>
+
+<p>現在のところ、アドオンからエクスポートされる面はすべて、”base_link”という名前のボディに関連付けられます（これはアドオンの既知の制限事項であり、詳細はアドオンのreadmeを参照してください）。環境やロボットに複数の異なるボディが含まれる場合は、エクスポートした<code class="language-plaintext highlighter-rouge">.rsdf</code>ファイルを開き、各<code class="language-plaintext highlighter-rouge">&lt;planar_surface&gt;</code>/<code class="language-plaintext highlighter-rouge">&lt;cylindrical_surface&gt;</code>要素の<code class="language-plaintext highlighter-rouge">link="..."</code>属性を、その面が実際に属するボディの名前（例: “ground”や”pole”）に書き換えてください。</p>
+
+<h1 id="環境をテストする">環境をテストする</h1>
+
+<p><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_surfaces_visualization.html">表面の可視化</a>に関するチュートリアルを参照してください。また、アドオンの<strong>Load RSDF</strong>ボタンを使うと、<code class="language-plaintext highlighter-rouge">.rsdf</code>ファイルをいつでもBlenderに再インポートして、面の位置・向き・タイプが正しくエクスポートされているかを確認できます。</p>
+
+<h2 id="よくある問題">よくある問題</h2>
+
+<h4 id="面の位置が正しくない">面の位置が正しくない</h4>
+
+<p><strong>Add Plane</strong>/<strong>Add Cylinder</strong>をクリックする前に、Blenderプロジェクト内で選択したオブジェクト（面）の原点が意図したとおりに設定されているか確認してください。</p>
+
+<h4 id="面の向きが正しくない">面の向きが正しくない</h4>
+
+<p>メッシュの法線の向きが揃っているか確認してください（Blenderの面選択では、面の頂点の並び順（ワインディング）によって向きが決まります）。</p>
+
+<h4 id="add-planeadd-cylinderをクリックするとneed-at-least-3-verticesと表示される">Add Plane/Add Cylinderをクリックすると”Need at least 3 vertices”と表示される</h4>
+
+<p>対象オブジェクトのEdit（編集）モードで、少なくとも1つの面が選択された状態でボタンをクリックしているか確認してください。</p>
+
+<h1 id="ロボットに面を追加する">ロボットに面を追加する</h1>
+
+<p>ロボットに面を追加する場合も、環境の場合と同じ手順を行いますが、環境のメッシュではなく、ロボットのボディ自体のメッシュ上で面を選択します。そのうえで面をエクスポートし、生成された<code class="language-plaintext highlighter-rouge">.rsdf</code>ファイルをロボット記述の<code class="language-plaintext highlighter-rouge">rsdf/&lt;robot_name&gt;/</code>ディレクトリに配置してください。その際、各面の<code class="language-plaintext highlighter-rouge">link</code>属性が、その面が属するボディと一致していることを確認してください。</p>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">次のチュートリアル: 新たなロボットをmc_rtcでサポートする方法</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/jp/credits.html">クレジット</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

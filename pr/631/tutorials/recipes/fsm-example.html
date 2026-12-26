@@ -1,0 +1,1038 @@
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>Tutorials - FSM controller in practice - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/interfaces.html">Interfaces</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/robots.html">Robots</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/tutorials.html">Tutorials</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/doxygen.html">C++ API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/python.html">Python API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/json.html">JSON/YAML documentation</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">Online demonstration</a>
+    </div>
+    
+      
+      
+      
+      EN
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">
+      
+      JP
+      
+        </a>
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>Introduction</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/installation-guide.html">Installation guide</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/configuration.html">Configuring mc_rtc and its components</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/running-a-controller.html">Running a controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/first-controller.html">Your first controller with mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/com-controller.html">Controlling the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/ef-controller.html">Controlling an end-effector (and loading)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">Multi-robot controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/dual-arm-controller.html">Dual arm controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/mobile-arm-controller.html">Mobile arm controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework usage</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> general purpose configuration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/logging.html">Logging data</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/console-logging.html">Printing information to the screen</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/gui.html">Graphical User Interface (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/live-plotting.html">Display plots live from the controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/ros.html">ROS integration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/global-plugins.html">Using global plugins</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/schema.html">Schema structures integrated to the framework</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework tools</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_ticker and the Replay plugin</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_utils.html">Log manipulation</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_ui.html">Log plotting</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_robot_visualization.html">Visualizing robots</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_surfaces_visualization.html">Visualizing surfaces</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_convex_visualization.html">Visualizing convexes</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Control recipes</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm.html">Using the FSM facilities</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-main-states.html">Main FSM states</a></li>
+                        
+                      
+                        
+                        <li><strong>FSM controller in practice</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/derived-fsm.html">Deriving the FSM controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/datastore.html">DataStore: Sharing Objects</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/observers.html">State Observation Pipelines</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/lipm-stabilizer.html">Using the LIPM Stabilizer</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/speed-constraint.html">Constraint the speed of a body</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/moving-a-contact.html">Moving a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/contact-dof.html">Change the DoF constraints on a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-select.html">Select specific joints for a task</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/dim-weight.html">Affect different weight to different axis in the task space</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-stiffness.html">Joints Stiffness</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/com-constraint.html">Constraining the accessible region of the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/threading.html">Real-Time Considerations and Threading</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Samples</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/list-of-samples.html">Available sample controllers</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/sample-admittance.html">Admittance sample controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Advanced topics</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-plugin.html">Implement a new plugin for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-interface.html">Implement a new mc_rtc robot interface</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-environment.html">Environment creation for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Integrate a new robot in mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/support-mc-rtc-build-static.html">Supporting MC_RTC_BUILD_STATIC in your code</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/debug-lssol-output-6.html">Debugging LSSOL output 6</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h1"><a href="#setting-up-the-fsm">Setting up the FSM</a></li>
+<li class="toc-entry toc-h1"><a href="#loading-the-additional-robots">Loading the additional robots</a></li>
+<li class="toc-entry toc-h1"><a href="#loading-an-existing-robot-module">Loading an existing robot module</a></li>
+<li class="toc-entry toc-h1"><a href="#loading-a-robot-from-a-visual-element-geometric-shape">Loading a robot from a visual element (geometric shape)</a></li>
+<li class="toc-entry toc-h1"><a href="#adding-global-contacts-and-constraints">Adding global contacts and constraints</a></li>
+<li class="toc-entry toc-h1"><a href="#constraints">Constraints</a></li>
+<li class="toc-entry toc-h1"><a href="#contacts">Contacts</a></li>
+<li class="toc-entry toc-h1"><a href="#distance-limits">Distance limits</a></li>
+<li class="toc-entry toc-h1"><a href="#creating-the-fsm-states">Creating the FSM states</a></li>
+<li class="toc-entry toc-h1"><a href="#initial-state-adding-a-button-to-trigger-a-transition">Initial State: Adding a button to trigger a transition</a></li>
+<li class="toc-entry toc-h1"><a href="#fsm-for-opening-the-door">FSM for opening the door</a></li>
+<li class="toc-entry toc-h1"><a href="#conclusion">Conclusion</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>FSM controller in practice</h1>
+        
+
+        <p>In this tutorial,  we will re-implement the controller we implemented in the <a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">multi-robot controller</a> tutorial using only the FSM configuration. In this tutorial, we will walk you through every step needed to reproduce the <code class="language-plaintext highlighter-rouge">DoorSample</code> controller provided along with the framework from scratch.</p>
+
+<div class="embed-responsive embed-responsive-16by9">
+  <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/GAtDC79G1zA" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+</div>
+
+<h1 id="setting-up-the-fsm">Setting up the FSM</h1>
+
+<div class="no_toc_section">
+
+<ul class="nav nav-tabs" id="createTab" role="tablist">
+  <li class="nav-item">
+    <a class="nav-link active" id="cppCreateTab" data-toggle="tab" href="#cppCreateTabContent" role="tab" aria-controls="cppCreateTabContent" aria-selected="true">C++</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" id="pythonCreateTab" data-toggle="tab" href="#pythonCreateTabContent" role="tab" aria-controls="pythonCreateTabContent" aria-selected="false">Python</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" id="githubCreateTab" data-toggle="tab" href="#githubCreateTabContent" role="tab" aria-controls="githubCreateTabContent" aria-selected="false">GitHub</a>
+  </li>
+</ul>
+<div class="tab-content" id="interfaceTabContent">
+  <div class="tab-pane show active" id="cppCreateTabContent" role="tabpanel" arial-labelledby="cppCreateTab">
+    <div class="card bg-light">
+      <div class="card-body">
+        <p>We will use <code>mc_rtc_new_fsm_controller</code> provided by mc_rtc to setup a new FSM controller project:</p>
+
+
+<figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nv">$ </span>mc_rtc_new_fsm_controller <span class="nt">--help</span>
+usage: mc_rtc_new_fsm_controller <span class="o">[</span><span class="nt">-h</span><span class="o">]</span>
+                             <span class="o">[</span>project directory] <span class="o">[</span>controller class name]
+                             <span class="o">[[</span>controller name]]
+
+Create a new mc_rtc Controller project
+
+positional arguments:
+  <span class="o">[</span>project directory]   Path of the project
+  <span class="o">[</span>controller class name]
+                        Name of the controller class
+  <span class="o">[</span>controller name]     Name of the controller, defaults to controller class
+                        name
+
+optional arguments:
+  <span class="nt">-h</span>, <span class="nt">--help</span>            show this <span class="nb">help </span>message and <span class="nb">exit</span></code></pre></figure>
+
+
+<p><em>Note: this tool requires Git for Python which is available as python-git in Debian-like systems and GitPython in pip</em></p>
+
+<p>In this tutorial we will create a tutorial controller named <code>MyFirstFSMController</code>, so we can use the following command:</p>
+
+
+<figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nv">$ </span>mc_rtc_new_fsm_controller my_first_fsm_controller MyFirstFSMController</code></pre></figure>
+
+
+<p>Going into the newly created <code>my_first_fsm_controller</code> folder we can see some files have been automatically generated:</p>
+
+<dl class="row">
+  <dt class="col-3">CMakeLists.txt</dt>
+  <dd class="col-9">A minimal CMake file to build your controller</dd>
+
+  <dt class="col-3">etc/MyFirstFSMController.in.yaml</dt>
+  <dd class="col-9">Your controller's FSM configuration file.</dd>
+
+  <dt class="col-3">src/CMakeLists.txt</dt>
+  <dd class="col-9">Describe the source files required to build your controller</dd>
+
+  <dt class="col-3">src/api.h</dt>
+  <dd class="col-9">Declaration to make sure your controller will be loadable on all platforms</dd>
+
+  <dt class="col-3">src/MyFirstFSMController.h</dt>
+  <dd class="col-9">Declare your controller class. It must inherits from <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1Controller" target="blank_"><code>mc_control::fsm::Controller</code></a> and override at least the run function and the reset function</dd>
+
+  <dt class="col-3">src/MyFirstFSMController.cpp</dt>
+  <dd class="col-9">Implement your controller. We will go over this in more details in the next sections</dd>
+
+  <dt class="col-3">src/states/</dt>
+  <dd class="col-9">Defines the controller's states (C++ or YAML)</dd>
+
+  <dt class="col-3">src/states/CMakeLists.txt</dt>
+  <dd class="col-9">Builds and exports the controller's states</dd>
+
+  <dt class="col-3">src/states/Door_Initial.h</dt>
+  <dd class="col-9">Declaration of a new C++ state</dd>
+
+  <dt class="col-3">src/states/Door_Initial.cpp</dt>
+  <dd class="col-9">Implementation for the state. In this tutorial, it'll consist of a simple state that adds a button to trigger the "Open Door" transition</dd>
+
+  <dt class="col-3">src/states/data</dt>
+  <dd class="col-9">Additional YAML configuration for the FSM states. You may declare states by adding them to YAML/JSON files in this folder.</dd>
+</dl>
+
+<h4>Building the controller</h4>
+
+<p>This is done using CMake and your usual tool to run CMake, build the code and install it. Typically, on Linux/MacOS:</p>
+
+
+<figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nv">$ </span><span class="nb">mkdir</span> <span class="nt">-p</span> build
+<span class="nv">$ </span><span class="nb">cd </span>build
+<span class="c"># This build type provides good performance with debuggable code</span>
+<span class="nv">$ </span>cmake ../ <span class="nt">-DCMAKE_BUILD_TYPE</span><span class="o">=</span>RelWithDebInfo
+<span class="nv">$ </span>make
+<span class="nv">$ </span><span class="nb">sudo </span>make <span class="nb">install</span></code></pre></figure>
+
+
+<p><em>Note: <code>sudo</code> is only required if mc_rtc is installed in a privileged directory</em></p>
+
+<h4>Running the controller</h4>
+
+<p>Modify your mc_rtc configuration file so that we use the JVRC1 robot and our newly installed controller:</p>
+
+
+<figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="na">MainRobot</span><span class="pi">:</span> <span class="s">JVRC1</span>
+<span class="na">Enabled</span><span class="pi">:</span> <span class="s">MyFirstFSMController</span></code></pre></figure>
+
+
+<p>Then run your controller as explained in <a href="/mc_rtc/pr/631/tutorials/introduction/running-a-controller.html">Running a controller</a> section. Congratulations, you just built and and ran your first FSM controller!</p>
+
+
+<figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nv">$ </span>ros2 launch mc_rtc_ticker display.launch
+<span class="nv">$ </span>mc_rtc_ticker</code></pre></figure>
+
+
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="pythonCreateTabContent" role="tabpanel" arial-labelledby="pythonCreateTab">
+    <div class="card bg-light">
+      <div class="card-body">
+        <p>FSM controllers can use the nanobind Python bindings without compiling a
+controller library. The framework-provided FSM states remain available, and
+custom states can be written as subclasses of
+<code>mc_control.fsm.PythonState</code>.</p>
+
+<p>The runnable Python version of this tutorial is the
+<code>Python#mc_rtc_samples.DoorSample</code> sample. Its custom initial state
+is implemented in
+<code>mc_rtc_samples/door/door_initial.py</code>:</p>
+
+
+<figure class="highlight"><pre><code class="language-python" data-lang="python"><span class="kn">from</span> <span class="nn">mc_rtc</span> <span class="kn">import</span> <span class="n">mc_control</span><span class="p">,</span> <span class="n">mc_rtc</span>
+
+
+<span class="k">class</span> <span class="nc">Door_Initial</span><span class="p">(</span><span class="n">mc_control</span><span class="p">.</span><span class="n">fsm</span><span class="p">.</span><span class="n">PythonState</span><span class="p">):</span>
+    <span class="k">def</span> <span class="nf">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">().</span><span class="n">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">open_door</span> <span class="o">=</span> <span class="bp">False</span>
+
+    <span class="k">def</span> <span class="nf">configure</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">config</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span> <span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">controller</span><span class="p">):</span>
+        <span class="n">controller</span><span class="p">.</span><span class="n">gui</span><span class="p">().</span><span class="n">addElement</span><span class="p">(</span>
+            <span class="p">[],</span> <span class="n">mc_rtc</span><span class="p">.</span><span class="n">gui</span><span class="p">.</span><span class="n">Button</span><span class="p">(</span><span class="s">"Open door"</span><span class="p">,</span> <span class="bp">self</span><span class="p">.</span><span class="n">open_door_callback</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span> <span class="nf">open_door_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="p">.</span><span class="n">open_door</span> <span class="o">=</span> <span class="bp">True</span>
+
+    <span class="k">def</span> <span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">controller</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="p">.</span><span class="n">open_door</span><span class="p">:</span>
+            <span class="bp">self</span><span class="p">.</span><span class="n">output</span><span class="p">(</span><span class="s">"OpenDoor"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">True</span>
+        <span class="k">return</span> <span class="bp">False</span></code></pre></figure>
+
+
+<p>The FSM configuration refers to the state with
+<code>Python#mc_rtc_samples.door.Door_Initial</code>. Select
+<code>Python#mc_rtc_samples.DoorSample</code> in <code>Enabled</code> and put
+the source package on <code>PYTHONPATH</code>. The corresponding Python sample
+ticker test runs this configuration in CI.</p>
+
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="githubCreateTabContent" role="tabpanel" arial-labelledby="githubCreateTab">
+    <div class="card bg-light">
+      <div class="card-body">
+        <p>Use the <a href="https://github.com/mc-rtc/new-fsm-controller">mc-rtc/new-fsm-controller</a> template project. This is equivalent to using the <code>mc_rtc_new_fsm_controller</code> tool with extra goodies.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<p>You should now see the JVRC1 robot standing in RVIZ. Let’s now see how to re-implement the <a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">multi-robot controller</a> tutorial using the FSM features. For this, you will need to edit your FSM configuration <code class="language-plaintext highlighter-rouge">etc/MyFirstFSMController.yaml</code>.</p>
+
+<h1 id="loading-the-additional-robots">Loading the additional robots</h1>
+
+<p>First we need to declare which robots will be used in this controller in addition to the main robot.</p>
+
+<h1 id="loading-an-existing-robot-module">Loading an existing robot module</h1>
+
+<p>By default the framework provides many robots and environments, which can be conveniently loaded with robot aliases. These provide a short name for each robot, and provides mc_rtc with the necessary information for loading then (path to the robot description package, etc). Start the controller to see a full list of available robot aliases. Alternatively, you can look into <code>/usr/local/lib/mc_robots/aliases/</code>. For the purposes of this controller, we need a fixed planar surface to represent the ground provided as <code class="language-plaintext highlighter-rouge">env/ground</code>, and an articulated robot to represent the door with its handle provided as <code class="language-plaintext highlighter-rouge">env/door</code>. Refer to the <a href="/mc_rtc/pr/631/tutorials/advanced/new-environment.html">environment creation tutorial</a> for details on how to create your own environment.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">robots</span><span class="pi">:</span>
+  <span class="na">ground</span><span class="pi">:</span>
+    <span class="na">module</span><span class="pi">:</span> <span class="s">env/ground</span>
+  <span class="na">door</span><span class="pi">:</span>
+    <span class="na">module</span><span class="pi">:</span> <span class="s">env/door</span>
+    <span class="na">init_pos</span><span class="pi">:</span>
+      <span class="na">translation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0.70</span><span class="pi">,</span> <span class="nv">0.5</span><span class="pi">,</span> <span class="nv">0.0</span><span class="pi">]</span>
+      <span class="na">rotation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0.0</span><span class="pi">,</span> <span class="nv">0.0</span><span class="pi">,</span> <span class="nv">1.57</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<h1 id="loading-a-robot-from-a-visual-element-geometric-shape">Loading a robot from a visual element (geometric shape)</h1>
+
+<p>For convenience, the framework also allows to crete and load robot module directly from a visual geometry description, without requiring a full URDF or YAML robot file. This is useful for quickly prototyping simple objects (boxes, cylinders, spheres, superellipsoids, etc.) as manipulable robots in your controller.</p>
+
+<p>To use this feature, you can specify a robot in your configuration using a <code class="language-plaintext highlighter-rouge">visual</code> field, which describes the geometry, pose, and inertia of the object. Please refer to the <a href="/mc_rtc/pr/631/json-full.html#mc_rbdyn/RobotModuleVisual">RobotModuleVisual Schema</a> documentation for a full list of available fields. For example, to add a simple box as a robot:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">robots</span><span class="pi">:</span>
+  <span class="na">box</span><span class="pi">:</span>
+    <span class="na">visual</span><span class="pi">:</span>
+      <span class="na">name</span><span class="pi">:</span> <span class="s">box</span>
+      <span class="na">origin</span><span class="pi">:</span>
+        <span class="na">translation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">]</span>
+        <span class="na">rotation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">]</span>
+      <span class="na">material</span><span class="pi">:</span>
+        <span class="na">color</span><span class="pi">:</span>
+          <span class="na">r</span><span class="pi">:</span> <span class="m">1</span>
+          <span class="na">g</span><span class="pi">:</span> <span class="m">0</span>
+          <span class="na">b</span><span class="pi">:</span> <span class="m">0</span>
+          <span class="na">a</span><span class="pi">:</span> <span class="m">1</span>
+      <span class="na">geometry</span><span class="pi">:</span>
+        <span class="na">box</span><span class="pi">:</span>
+          <span class="na">size</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">1.0</span><span class="pi">,</span> <span class="nv">0.5</span><span class="pi">,</span> <span class="nv">2.0</span><span class="pi">]</span>
+      <span class="na">inertia</span><span class="pi">:</span>
+        <span class="na">mass</span><span class="pi">:</span> <span class="m">10.0</span>
+</code></pre></div></div>
+
+<p>Supported geometry types include:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">box</code></li>
+  <li><code class="language-plaintext highlighter-rouge">sphere</code></li>
+  <li><code class="language-plaintext highlighter-rouge">cylinder</code></li>
+  <li><code class="language-plaintext highlighter-rouge">superellipsoid</code></li>
+</ul>
+
+<p>The <code class="language-plaintext highlighter-rouge">inertia</code> field is required and must at least specify the <code class="language-plaintext highlighter-rouge">mass</code>. If you omit the other inertia fields, mc_rtc will compute a default inertia based on the geometry, assuming a homogeneous mass distribution.</p>
+
+<p>You can also use this feature programmatically via the <code class="language-plaintext highlighter-rouge">mc_rbdyn::robotModuleFromVisual</code> function, passing a visual configuration or a parsed visual element.</p>
+
+<p>This approach is ideal for quickly adding simple objects to your simulation or for testing controllers with custom shapes, without the need to create a full robot description package.</p>
+
+<h1 id="adding-global-contacts-and-constraints">Adding global contacts and constraints</h1>
+
+<h1 id="constraints">Constraints</h1>
+
+<p>Constraints can be added globally to the FSM. Please refer to the <a href="/mc_rtc/pr/631/json-full.html#ConstraintSet/ContactConstraint">ConstraintSet JSON Schema</a> documentation for a full list of available constraints provided with the framework. Note that you can also declare your own constraints and load them here.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">constraints</span><span class="pi">:</span>
+<span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">contact</span>
+<span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">dynamics</span>
+  <span class="na">damper</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0.1</span><span class="pi">,</span> <span class="nv">0.01</span><span class="pi">,</span> <span class="nv">0.5</span><span class="pi">]</span>
+<span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">compoundJoint</span>
+</code></pre></div></div>
+
+<p>Here we declare three constraints:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">contact</code>: Adds an <a href="/mc_rtc/pr/631/doxygen.html#structmc__solver_1_1ContactConstraint" target="blank_"><code>mc_solver::ContactConstraint</code></a>, responsible for keeping the contact position fixed, and ensures that the generated forces are within friction cone constraints (in dynamics only).</li>
+  <li><code class="language-plaintext highlighter-rouge">dynamics</code>: Adds a <a href="/mc_rtc/pr/631/doxygen.html#structmc__solver_1_1DynamicsConstraint" target="blank_"><code>mc_solver::DynamicsConstraint</code></a>: ensures kinematic constraints, joint limit constraints, and computes the joint torques.</li>
+  <li><code class="language-plaintext highlighter-rouge">compoundJoint</code>: Adds a <a href="/mc_rtc/pr/631/doxygen.html#structmc__solver_1_1CompoundJointConstraint" target="blank_"><code>mc_solver::CompoundJointConstraint</code></a>: handle joint limits for joint that depend on each other (e.g the ankle joint limits in the roll direction depend on the current yaw angle)</li>
+</ul>
+
+<h1 id="contacts">Contacts</h1>
+
+<p>Now let’s see how to add an initial set of contacts to the controller. Note that contacts can later be added/removed by the states. The <code class="language-plaintext highlighter-rouge">contacts</code> element contains an array of <a href="/mc_rtc/pr/631/json-full.html#mc_rbdyn/Contact">Contact</a> which describe the contact properties to add to the <code class="language-plaintext highlighter-rouge">contact</code> constraint defined above.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Initial set of contacts</span>
+<span class="na">contacts</span><span class="pi">:</span>
+<span class="pi">-</span> <span class="na">r1</span><span class="pi">:</span> <span class="s">jvrc1</span>
+  <span class="na">r1Surface</span><span class="pi">:</span> <span class="s">LeftFoot</span>
+  <span class="na">r2</span><span class="pi">:</span> <span class="s">ground</span>
+  <span class="na">r2Surface</span><span class="pi">:</span> <span class="s">AllGround</span>
+<span class="pi">-</span> <span class="na">r1</span><span class="pi">:</span> <span class="s">jvrc1</span>
+  <span class="na">r1Surface</span><span class="pi">:</span> <span class="s">RightFoot</span>
+  <span class="na">r2</span><span class="pi">:</span> <span class="s">ground</span>
+  <span class="na">r2Surface</span><span class="pi">:</span> <span class="s">AllGround</span>
+</code></pre></div></div>
+
+<p>With this, the left and right foot surfaces are now considered in contact with the ground plane. The feet surfaces are constrained not to move, and the forces generated by the QP must remain within the linearized friction cone constraints.</p>
+
+<h1 id="distance-limits">Distance limits</h1>
+
+<p>Let’s now see how to add an initial set of distance limits for collision avoidance. As is the case for the contacts, those may later be added/removed by the states. The <code class="language-plaintext highlighter-rouge">distanceConstraints</code> element contains an array of <a href="/mc_rtc/pr/631/json-full.html#ConstraintSet/DistanceConstraint">DistanceConstraint</a> objects (<code class="language-plaintext highlighter-rouge">collisions</code>/<a href="/mc_rtc/pr/631/json-full.html#ConstraintSet/CollisionsConstraint">CollisionConstraint</a> is kept as a deprecated alias). For the <code class="language-plaintext highlighter-rouge">MainRobot</code>, a default list of distance limits for self-collision avoidance is defined in the <a href="/mc_rtc/pr/631/doxygen.html#structmc__rbdyn_1_1RobotModule" target="blank_"><code>mc_rbdyn::RobotModule</code></a> and may be used here.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Distance constraint</span>
+<span class="na">distanceConstraints</span><span class="pi">:</span>
+<span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">distanceLimit</span>
+  <span class="na">useEssential</span><span class="pi">:</span> <span class="no">true</span>  <span class="c1"># The set of essential distance limits is defined in the robot module</span>
+<span class="pi">-</span> <span class="na">type</span><span class="pi">:</span> <span class="s">distanceLimit</span>
+  <span class="na">r1</span><span class="pi">:</span> <span class="s">jvrc1</span>
+  <span class="na">r2</span><span class="pi">:</span> <span class="s">door</span>
+  <span class="na">distanceLimits</span><span class="pi">:</span> <span class="c1"># array of distance limits to add for this pair of robots</span>
+    <span class="pi">-</span> <span class="na">body1</span><span class="pi">:</span> <span class="s">L_WRIST_Y_S</span>
+      <span class="na">body2</span><span class="pi">:</span> <span class="s">door</span>
+      <span class="na">iDist</span><span class="pi">:</span> <span class="m">0.5</span>  <span class="c1"># interaction distance: minimal distance below which the constraint becomes active</span>
+      <span class="na">sDist</span><span class="pi">:</span> <span class="m">0.02</span> <span class="c1"># safety distance: minimal allowed distance</span>
+      <span class="na">damping</span><span class="pi">:</span> <span class="m">0.0</span>
+</code></pre></div></div>
+
+<h1 id="creating-the-fsm-states">Creating the FSM states</h1>
+
+<p>In this section, we will see how to define the states required to open the door. Here we will take full advantage of the default <code class="language-plaintext highlighter-rouge">C++</code> states provided with the framework, and show how using those, one may achieve rather complex behaviours without ever writing a single line of code! This controller uses the following (very common) states:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">MetaTasks</code>: Loads tasks from configuration, add them to the solver, and check for tasks completion
+    <ul>
+      <li>API: <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1MetaTasksState" target="blank_"><code>mc_control::fsm::MetaTasksState</code></a></li>
+      <li>YAML: <a href="/mc_rtc/pr/631/json.html#State/MetaTasks">JSON Schema Documentation</a></li>
+    </ul>
+  </li>
+  <li><code class="language-plaintext highlighter-rouge">Parallel</code>: Run multiple states
+    <ul>
+      <li>API: <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1ParallelState" target="blank_"><code>mc_control::fsm::ParallelState</code></a></li>
+      <li>YAML: <a href="/mc_rtc/pr/631/json.html#State/Parallel">JSON Schema Documentation</a></li>
+    </ul>
+  </li>
+  <li><code class="language-plaintext highlighter-rouge">Meta</code>: Creates an FSM within a state
+    <ul>
+      <li>API: <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1MetaState" target="blank_"><code>mc_control::fsm::MetaState</code></a></li>
+      <li>YAML: <a href="/mc_rtc/pr/631/json.html#State/Meta">JSON Schema Documentation</a></li>
+    </ul>
+  </li>
+  <li><code class="language-plaintext highlighter-rouge">Posture</code>: Handles the global posture tasks’ gains and targets
+    <ul>
+      <li>API: <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1PostureState" target="blank_"><code>mc_control::fsm::PostureState</code></a></li>
+      <li>YAML: <a href="/mc_rtc/pr/631/json.html#State/Posture">JSON Schema Documentation</a></li>
+    </ul>
+  </li>
+</ul>
+
+<p>The states are declared within the <code class="language-plaintext highlighter-rouge">states</code> section of the configuration. Alternatively, one may also create a <code class="language-plaintext highlighter-rouge">.yaml</code> file in <code class="language-plaintext highlighter-rouge">src/states/data</code> containing the states declaration, which is particularly useful for larger FSMs.</p>
+
+<p>We will create an FSM organized as follow:</p>
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">Door_Initial</code>: A simple C++ state that adds a button to trigger the “Open Door” motion</li>
+  <li><code class="language-plaintext highlighter-rouge">Door::OpenDoorFSM</code>: A sub-fsm containing only the logic for moving the hand, opening the handle, and moving the door</li>
+  <li><code class="language-plaintext highlighter-rouge">Door::Standing</code>: A state responsible for adding a <code class="language-plaintext highlighter-rouge">CoM</code> task, and a regularisation task on the chest to keep it upright</li>
+  <li><code class="language-plaintext highlighter-rouge">Door::OpenDoorDemo</code>: States <code class="language-plaintext highlighter-rouge">2</code> and <code class="language-plaintext highlighter-rouge">3</code> are put in parallel such that the CoM/Chest target is handled simultaneously to the door opening motion.</li>
+</ol>
+
+<p>We fully exploit the multi-robot aspect, and the door will be moved by establishing a contact between the hand and the handle, and controlling the joint-angle of the handle and door hinge. Due to the contact constraint, the QP will automatically generate the necessary motion required to achieve this motion.</p>
+
+<h1 id="initial-state-adding-a-button-to-trigger-a-transition">Initial State: Adding a button to trigger a transition</h1>
+
+<p>This state aims at demonstrating a simple example of:</p>
+
+<ol>
+  <li>How to create a C++ state</li>
+  <li>How to add a GUI element within a state</li>
+  <li>How to control the flow of transitions from within a state</li>
+</ol>
+
+<p>This state is defined in <code class="language-plaintext highlighter-rouge">src/states/Door_Initial.cpp</code> and overrides the required virtual functions <code class="language-plaintext highlighter-rouge">configure</code>, <code class="language-plaintext highlighter-rouge">start</code> and <code class="language-plaintext highlighter-rouge">run</code> and <code class="language-plaintext highlighter-rouge">teardown</code> function (see the API documentation of <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1State" target="blank_"><code>mc_control::fsm::State</code></a>). Here, we add a button to the GUI when the state starts. When clicked, this button is used to change the state of a boolean <code class="language-plaintext highlighter-rouge">openDoor_</code>, which is later used to trigger an “OpenDoor” transition. This is achieved by calling <code class="language-plaintext highlighter-rouge">output("OpenDoor")</code> and returning <code class="language-plaintext highlighter-rouge">true</code> in the <code class="language-plaintext highlighter-rouge">bool Door_Initial::run</code> function, which signifies that we consider the state to be completed and that the next transition can occur. Note that the the configuration of the transition map determines how this transition occurs (see <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1TransitionMap" target="blank_"><code>mc_control::fsm::TransitionMap</code></a>).</p>
+
+<p>The Python equivalent uses <code class="language-plaintext highlighter-rouge">mc_control.fsm.PythonState</code> and is implemented by
+the runnable <code class="language-plaintext highlighter-rouge">mc_rtc_samples.door.Door_Initial</code> state. Its loader name is
+<code class="language-plaintext highlighter-rouge">Python#mc_rtc_samples.door.Door_Initial</code>; the FSM transition map and the
+framework-provided <code class="language-plaintext highlighter-rouge">Meta</code>, <code class="language-plaintext highlighter-rouge">MetaTasks</code>, <code class="language-plaintext highlighter-rouge">Parallel</code>, and <code class="language-plaintext highlighter-rouge">Posture</code> states are
+otherwise unchanged. See the Python tab above for the complete state class.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;mc_control/fsm/Controller.h&gt;</span><span class="cp">
+</span>
+<span class="cp">#include</span> <span class="cpf">"Door_Initial.h"</span><span class="cp">
+</span>
+<span class="kt">void</span> <span class="n">Door_Initial</span><span class="o">::</span><span class="n">configure</span><span class="p">(</span><span class="k">const</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">Configuration</span> <span class="o">&amp;</span><span class="p">)</span> <span class="p">{}</span>
+
+<span class="kt">void</span> <span class="n">Door_Initial</span><span class="o">::</span><span class="n">start</span><span class="p">(</span><span class="n">mc_control</span><span class="o">::</span><span class="n">fsm</span><span class="o">::</span><span class="n">Controller</span> <span class="o">&amp;</span> <span class="n">ctl</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="n">ctl</span><span class="p">.</span><span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addElement</span><span class="p">({},</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Open door"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="n">openDoor_</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span> <span class="p">}));</span>
+<span class="p">}</span>
+
+<span class="kt">bool</span> <span class="n">Door_Initial</span><span class="o">::</span><span class="n">run</span><span class="p">(</span><span class="n">mc_control</span><span class="o">::</span><span class="n">fsm</span><span class="o">::</span><span class="n">Controller</span> <span class="o">&amp;</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="k">if</span><span class="p">(</span><span class="n">openDoor_</span><span class="p">)</span>
+  <span class="p">{</span>
+    <span class="n">output</span><span class="p">(</span><span class="s">"OpenDoor"</span><span class="p">);</span>
+    <span class="k">return</span> <span class="nb">true</span><span class="p">;</span>
+  <span class="p">}</span>
+  <span class="k">return</span> <span class="nb">false</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span> <span class="n">Door_Initial</span><span class="o">::</span><span class="n">teardown</span><span class="p">(</span><span class="n">mc_control</span><span class="o">::</span><span class="n">fsm</span><span class="o">::</span><span class="n">Controller</span> <span class="o">&amp;</span><span class="p">)</span> <span class="p">{}</span>
+
+<span class="n">EXPORT_SINGLE_STATE</span><span class="p">(</span><span class="s">"Door_Initial"</span><span class="p">,</span> <span class="n">Door_Initial</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">EXPORT_SINGLE_STATE</code> macro is used to declare the loading symbols used by mc_rtc to load the state from library. The name <code class="language-plaintext highlighter-rouge">"Door_Initial"</code> provided here is used to identify this state within the FSM.</p>
+
+<p>Note that here this state is very simplistic on purpose. In practice, states typically perform more complex actions, such as adding tasks and handling their targets, reading data from planners, monitoring the state of the robot and triggering transitions, etc. Examples of such states are the <code class="language-plaintext highlighter-rouge">MetaTasks</code>, <code class="language-plaintext highlighter-rouge">Parallel</code>, <code class="language-plaintext highlighter-rouge">Meta</code> and <code class="language-plaintext highlighter-rouge">Posture</code> tasks used within this example.</p>
+
+<h1 id="fsm-for-opening-the-door">FSM for opening the door</h1>
+
+<p>Opening the door is achieved by a state executing its own sub-fsm, responsible for handling the hand’s motion towards the door handle, establishing contact with it, and then turning the handle and door hinge to open it.</p>
+
+<p>First, let’s see what the transition map for this state looks like:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::OpenDoorFSM:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">Meta</span>
+  <span class="s">transitions</span><span class="err">:</span>
+    <span class="pi">-</span> <span class="pi">[</span><span class="nv">Door_Initial</span><span class="pi">,</span> <span class="nv">OpenDoor</span><span class="pi">,</span> <span class="nv">Door</span><span class="pi">::</span><span class="nv">ReachHandle</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+    <span class="pi">-</span> <span class="pi">[</span><span class="nv">Door</span><span class="pi">::</span><span class="nv">ReachHandle</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">Door</span><span class="pi">::</span><span class="nv">MoveHandle</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+    <span class="pi">-</span> <span class="pi">[</span><span class="nv">Door</span><span class="pi">::</span><span class="nv">MoveHandle</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">Door</span><span class="pi">::</span><span class="nv">OpenDoor</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>The <code class="language-plaintext highlighter-rouge">Door_Initial</code> C++ state described above will trigger the <code class="language-plaintext highlighter-rouge">OpenDoor</code> transition when the user clicks on the GUI button. The FSM will then move to the next state <code class="language-plaintext highlighter-rouge">Door::ReachHandle</code>:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::ReachHandle:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">MetaTasks</span>
+  <span class="s">tasks</span><span class="err">:</span>
+    <span class="na">RightHandTrajectory</span><span class="pi">:</span>
+      <span class="na">type</span><span class="pi">:</span> <span class="s">surfaceTransform</span>
+      <span class="na">surface</span><span class="pi">:</span> <span class="s">RightGripper</span>
+      <span class="na">weight</span><span class="pi">:</span> <span class="m">1000</span>
+      <span class="na">stiffness</span><span class="pi">:</span> <span class="m">5</span>
+      <span class="c1"># Target relative to the door's handle surface</span>
+      <span class="na">targetSurface</span><span class="pi">:</span>
+        <span class="na">robot</span><span class="pi">:</span> <span class="s">door</span>
+        <span class="na">surface</span><span class="pi">:</span> <span class="s">Handle</span>
+        <span class="na">offset_translation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">-0.025</span><span class="pi">]</span>
+        <span class="na">offset_rotation</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">]</span>
+      <span class="na">completion</span><span class="pi">:</span>
+        <span class="na">AND</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">eval</span><span class="pi">:</span> <span class="m">0.05</span>
+          <span class="pi">-</span> <span class="na">speed</span><span class="pi">:</span> <span class="s">1e-4</span>
+</code></pre></div></div>
+
+<p>This state uses the <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1MetaTasksState" target="blank_"><code>mc_control::fsm::MetaTasksState</code></a> C++ state provided with the framework to load a set of tasks from their YAML description. Here, we load a task of type <code class="language-plaintext highlighter-rouge">surfaceTransform</code> (<a href="/mc_rtc/pr/631/json.html#MetaTask/SurfaceTransformTask">YAML Documentation</a>) that we name <code class="language-plaintext highlighter-rouge">RightHandTrajectory</code>. This creates and adds an mc_tasks::SurfaceTransformTask to the solver, and configures it with a target defined w.r.t the door’s handle surface. The <code class="language-plaintext highlighter-rouge">completion</code> element creates a <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1CompletionCriteria" target="blank_"><code>mc_control::CompletionCriteria</code></a>, which builds a logic function that checks whether the task’s execution is considered completed. The <code class="language-plaintext highlighter-rouge">MetaTasks</code> state will output <code class="language-plaintext highlighter-rouge">"OK"</code> (by default) when the task’s completion criteria is fulfilled.</p>
+
+<p>The <code class="language-plaintext highlighter-rouge">OpenDoorFSM</code> can thus move to its next transition: <code class="language-plaintext highlighter-rouge">[Door::ReachHandle, OK, Door::MoveHandle, Auto]</code></p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::MoveHandle:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">Posture</span>
+  <span class="s">robot</span><span class="err">:</span> <span class="s">door</span>
+  <span class="s">completion</span><span class="err">:</span>
+    <span class="na">eval</span><span class="pi">:</span> <span class="m">0.01</span>
+<span class="err">  </span><span class="na">postureTask</span><span class="pi">:</span>
+    <span class="na">weight</span><span class="pi">:</span> <span class="m">100</span>
+    <span class="na">jointGains</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">jointName</span><span class="pi">:</span> <span class="s">handle</span>
+        <span class="na">stiffness</span><span class="pi">:</span> <span class="m">50</span>
+    <span class="na">target</span><span class="pi">:</span>
+      <span class="na">handle</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">-1.0</span><span class="pi">]</span>
+  <span class="na">AddContacts</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="na">r1</span><span class="pi">:</span> <span class="s">jvrc1</span>
+    <span class="na">r1Surface</span><span class="pi">:</span> <span class="s">RightGripper</span>
+    <span class="na">r2</span><span class="pi">:</span> <span class="s">door</span>
+    <span class="na">r2Surface</span><span class="pi">:</span> <span class="s">Handle</span>
+</code></pre></div></div>
+
+<p>This state is based on the <a href="/mc_rtc/pr/631/doxygen.html#structmc__control_1_1fsm_1_1PostureState" target="blank_"><code>mc_control::fsm::PostureState</code></a> (<a href="/mc_rtc/pr/631/json.html#States/Posture">JSON documentation</a>) whose role is to change gains and targets of the global posture task, automatically added to each robot by the framework. First, a contact between the robot’s <code class="language-plaintext highlighter-rouge">RightGripper</code> and the door’s <code class="language-plaintext highlighter-rouge">Handle</code> surfaces is established which prevents the QP from moving these surfaces relative to each other, and adds friction cone constraints to compute the dynamical forces involved in the robot-door interaction. Thus, when the handle joint rotates so does the JVRC1 robot.</p>
+
+<p>Once this state completes, we can move to the next transition: <code class="language-plaintext highlighter-rouge">[Door::MoveHandle, OK, Door::OpenDoor, Auto]</code>. This next state is very similar to the previous one: it changes the target joint angle of the door’s hinges to make the robot open it. Note how this state inherits from the previous one (<code class="language-plaintext highlighter-rouge">base: Door::MoveHandle</code>), and only redefines the new targets.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::OpenDoor:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">Door::MoveHandle</span>
+  <span class="s">postureTask</span><span class="err">:</span>
+    <span class="na">jointGains</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">jointName</span><span class="pi">:</span> <span class="s">handle</span>
+        <span class="na">stiffness</span><span class="pi">:</span> <span class="m">50</span>
+      <span class="pi">-</span> <span class="na">jointName</span><span class="pi">:</span> <span class="s">door</span>
+        <span class="na">stiffness</span><span class="pi">:</span> <span class="m">50</span>
+    <span class="na">target</span><span class="pi">:</span>
+      <span class="na">handle</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">-1.0</span><span class="pi">]</span>
+      <span class="na">door</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">-0.3</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>As-is, this FSM only concerns itself with the door opening motion. However, it does not handle the robot’s balance. Here, we will simply center the CoM above the left and right foot. This is achieved by putting the <code class="language-plaintext highlighter-rouge">Door::Standing</code> state in parallel with the <code class="language-plaintext highlighter-rouge">Door::OpenDoorFSM</code> described above. Strictly speaking these states are executed one after the other at every timestep.</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::OpenDoorDemo:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">Parallel</span>
+  <span class="s">states</span><span class="err">:</span> <span class="pi">[</span><span class="nv">Door</span><span class="pi">::</span><span class="nv">Standing</span><span class="pi">,</span> <span class="nv">Door</span><span class="pi">::</span><span class="nv">OpenDoorFSM</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>with the standing state defined as:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">Door::Standing:</span>
+  <span class="s">base</span><span class="err">:</span> <span class="s">MetaTasks</span>
+  <span class="s">tasks</span><span class="err">:</span>
+    <span class="na">CoM</span><span class="pi">:</span>
+      <span class="na">type</span><span class="pi">:</span> <span class="s">com</span>
+      <span class="na">above</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">LeftFoot</span><span class="pi">,</span> <span class="nv">RightFoot</span><span class="pi">]</span>
+      <span class="na">weight</span><span class="pi">:</span> <span class="m">2000</span>
+      <span class="na">stiffness</span><span class="pi">:</span> <span class="m">5</span>
+    <span class="na">KeepChest</span><span class="pi">:</span>
+      <span class="na">type</span><span class="pi">:</span> <span class="s">orientation</span>
+      <span class="na">body</span><span class="pi">:</span> <span class="s">WAIST_R_S</span>
+      <span class="na">weight</span><span class="pi">:</span> <span class="m">100</span>
+      <span class="na">stiffness</span><span class="pi">:</span> <span class="m">1</span>
+</code></pre></div></div>
+
+<p>The full sources for this tutorial are available <a href="https://github.com/jrl-umi3218/mc_rtc/tree/master/src/mc_control/samples/Door">here</a>.</p>
+
+<h1 id="conclusion">Conclusion</h1>
+
+<p>In this tutorial, we have seen how to create an FSM from scratch, and achieve a rather complex multi-robot motion by relying on the main FSM states provided by the framework, along with the multi-robot aspect of task-space control. It is important to note that one is not restricted to the YAML features used here, and that you can easily write your own states to define and abstract more complex behaviours.</p>
+
+<p>See also:</p>
+<ul>
+  <li>The <a href="/mc_rtc/pr/631/tutorials/samples/sample-admittance.html">Admittance sample tutorial</a> for a similar FSM with the addition of force control.</li>
+</ul>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/tutorials/recipes/derived-fsm.html">Next tutorial: Deriving the FSM controller</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/credits.html">Credits</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

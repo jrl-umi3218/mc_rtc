@@ -1,0 +1,1060 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Tasks API" href="api-mc_tasks.html">
+        <link rel="prefetch" href="_static/mc_rtc_logo.png" as="image">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Solver API</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/mc_rtc_theme.css?v=b554627c" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="index.html"><div class="brand">mc_rtc</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo" src="_static/mc_rtc_logo.png" alt="Logo"/>
+  </div>
+  
+  <span class="sidebar-brand-text">mc_rtc</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration-migration.html">Configuration binding migration</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="api.html">API Reference</a><input aria-label="Toggle navigation of API Reference" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="api-core.html">Core API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_rtc.html">mc_rtc Core Submodule</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-gui.html">GUI API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_rbdyn.html">Robot Dynamics API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_control.html">Control API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_control-fsm.html">Control FSM API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api-mc_tasks.html">Tasks API</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Solver API</a></li>
+</ul>
+</li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/api-mc_solver.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="module-mc_rtc.mc_solver">
+<span id="solver-api"></span><h1>Solver API<a class="headerlink" href="#module-mc_rtc.mc_solver" title="Link to this heading">¶</a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.Backend">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">Backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.Backend" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Backend selection for QPSolver and tasks/constraints.</p>
+<ul class="simple">
+<li><p>Unset – backend not selected</p></li>
+<li><p>Tasks – use mc_rtc Tasks backend</p></li>
+<li><p>TVM – use the TVM backend</p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.Backend.TVM">
+<span class="sig-name descname"><span class="pre">TVM</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#mc_rtc.mc_solver.Backend.TVM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.Backend.Tasks">
+<span class="sig-name descname"><span class="pre">Tasks</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#mc_rtc.mc_solver.Backend.Tasks" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.Backend.Unset">
+<span class="sig-name descname"><span class="pre">Unset</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#mc_rtc.mc_solver.Backend.Unset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">BoundedSpeedConstr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Constraint that manages bounded speeds of a given frame or body.</p>
+<p>Backend-aware:
+- Tasks: tasks::qp::BoundedSpeedConstr
+- TVM: details::TVMBoundedSpeedConstr</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.addBoundedSpeed">
+<span class="sig-name descname"><span class="pre">addBoundedSpeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">bodyName:</span> <span class="pre">str,</span> <span class="pre">bodyPoint:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'],</span> <span class="pre">dof:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*,</span> <span class="pre">*),</span> <span class="pre">order='F'],</span> <span class="pre">speed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.addBoundedSpeed" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addBoundedSpeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">bodyName:</span> <span class="pre">str,</span> <span class="pre">bodyPoint:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(3),</span> <span class="pre">order='C'],</span> <span class="pre">dof:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*,</span> <span class="pre">*),</span> <span class="pre">order='F'],</span> <span class="pre">lowerSpeed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C'],</span> <span class="pre">upperSpeed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addBoundedSpeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">frame:</span> <span class="pre">mc_rtc._mc_rtc.mc_rbdyn.RobotFrame,</span> <span class="pre">dof:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*,</span> <span class="pre">*),</span> <span class="pre">order='F'],</span> <span class="pre">speed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addBoundedSpeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">self,</span> <span class="pre">solver:</span> <span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver,</span> <span class="pre">frame:</span> <span class="pre">mc_rtc._mc_rtc.mc_rbdyn.RobotFrame,</span> <span class="pre">dof:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*,</span> <span class="pre">*),</span> <span class="pre">order='F'],</span> <span class="pre">lowerSpeed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C'],</span> <span class="pre">upperSpeed:</span> <span class="pre">numpy.ndarray[dtype=float64,</span> <span class="pre">shape=(*),</span> <span class="pre">order='C']</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.addToSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.nrBoundedSpeeds">
+<span class="sig-name descname"><span class="pre">nrBoundedSpeeds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.nrBoundedSpeeds" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.removeBoundedSpeed">
+<span class="sig-name descname"><span class="pre">removeBoundedSpeed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frameName</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.removeBoundedSpeed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.BoundedSpeedConstr.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.BoundedSpeedConstr.reset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">CoMIncPlaneConstr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Constraint ensuring that the robot’s CoM remains on the positive side of given planes.</p>
+<p>This is backend-aware:
+- Tasks backend: uses tasks::qp::CoMIncPlaneConstr
+- TVM backend: uses details::TVMCoMIncPlaneConstr</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.addToSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Add the constraint to the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the constraint from the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.resetActiveJoints">
+<span class="sig-name descname"><span class="pre">resetActiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.resetActiveJoints" title="Link to this definition">¶</a></dt>
+<dd><p>Enable all joints for the constraint.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.setActiveJoints">
+<span class="sig-name descname"><span class="pre">setActiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setActiveJoints" title="Link to this definition">¶</a></dt>
+<dd><p>Set the joints that participate in the constraint.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.setInactiveJoints">
+<span class="sig-name descname"><span class="pre">setInactiveJoints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joints</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setInactiveJoints" title="Link to this definition">¶</a></dt>
+<dd><p>Set the joints that do not participate in the constraint.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CoMIncPlaneConstr.setPlanes">
+<span class="sig-name descname"><span class="pre">setPlanes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">planes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence[mc_rbdyn::Plane]</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">speeds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence[numpy.ndarray[dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">float64</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C']]</span> <span class="pre">=</span> <span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normalsDots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence[numpy.ndarray[dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">float64</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'C']]</span> <span class="pre">=</span> <span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iDist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sDist</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.01</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">damping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dampingOff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setPlanes" title="Link to this definition">¶</a></dt>
+<dd><p>Set the planes for the CoM constraint.</p>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading">¶</a></h2>
+<p>planes : list of mc_rbdyn.Plane
+speeds : optional list of Vector3d
+normalsDots : optional list of Vector3d
+iDist : float, optional
+sDist : float, optional
+damping : float, optional
+dampingOff : float, optional</p>
+</section>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">CollisionsConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Manages collision constraints between two robots (or self-collision).</p>
+<p>This constraint is backend-aware:
+- Tasks backend: uses tasks::qp::CollisionConstr
+- TVM backend: uses details::TVMCollisionConstraint</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.addCollision">
+<span class="sig-name descname"><span class="pre">addCollision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">collision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Collision" title="mc_rtc._mc_rtc.mc_rbdyn.Collision"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Collision</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.addCollision" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.addCollisions">
+<span class="sig-name descname"><span class="pre">addCollisions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">collisions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Collision" title="mc_rtc._mc_rtc.mc_rbdyn.Collision"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Collision</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.addCollisions" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.automaticMonitor">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">automaticMonitor</span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.automaticMonitor" title="Link to this definition">¶</a></dt>
+<dd><p>Get/set automatic collision monitoring.</p>
+<p>If True, collisions are automatically monitored in the GUI.
+If False, the user must manage monitoring manually.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.cols">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cols</span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.cols" title="Link to this definition">¶</a></dt>
+<dd><p>Current set of collisions (list of mc_rbdyn.Collision).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.hasCollision">
+<span class="sig-name descname"><span class="pre">hasCollision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.hasCollision" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.removeCollision">
+<span class="sig-name descname"><span class="pre">removeCollision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">b1Name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b2Name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollision" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.removeCollisionByBody">
+<span class="sig-name descname"><span class="pre">removeCollisionByBody</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">b1Name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b2Name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollisionByBody" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.removeCollisions">
+<span class="sig-name descname"><span class="pre">removeCollisions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">collisions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Collision" title="mc_rtc._mc_rtc.mc_rbdyn.Collision"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Collision</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollisions" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.reset" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CollisionsConstraint.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CollisionsConstraint.update" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CompoundJointConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">CompoundJointConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.CompoundJointConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet" title="mc_rtc._mc_rtc.mc_solver.ConstraintSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConstraintSet</span></code></a></p>
+<p>Enforces compound joint constraints for a robot.</p>
+<p>This constraint allows specifying relationships between multiple joints in a robot.
+It is backend-aware:
+- Tasks backend: uses details::CompoundJointConstraint
+- TVM backend: uses details::TVMCompoundJointConstraint</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CompoundJointConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CompoundJointConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Add the constraint to the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.CompoundJointConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.CompoundJointConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the constraint from the given QPSolver.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ConstraintSet">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">ConstraintSet</span></span><a class="headerlink" href="#mc_rtc.mc_solver.ConstraintSet" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">ContactConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.ContactConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Handle geometric constraints on contacts.</p>
+<p>This constraint enforces contact constraints on a robot, depending on the backend.
+- Tasks backend: tasks::qp::ContactConstr
+- TVM backend: no-op</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Add the constraint to the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactConstraint.contactConstr">
+<span class="sig-name descname"><span class="pre">contactConstr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tasks::qp::ContactConstr</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactConstraint.contactConstr" title="Link to this definition">¶</a></dt>
+<dd><p>Return the underlying tasks::qp::ContactConstr.</p>
+<p>Raises an error if the backend is not Tasks.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the constraint from the given QPSolver.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">ContactType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.ContactType" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactType.Acceleration">
+<span class="sig-name descname"><span class="pre">Acceleration</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactType.Acceleration" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactType.Position">
+<span class="sig-name descname"><span class="pre">Position</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactType.Position" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.ContactType.Velocity">
+<span class="sig-name descname"><span class="pre">Velocity</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#mc_rtc.mc_solver.ContactType.Velocity" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DistanceConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">DistanceConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.DistanceConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet" title="mc_rtc._mc_rtc.mc_solver.ConstraintSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConstraintSet</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DistanceConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DistanceConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DistanceConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DistanceConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">DynamicsConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Holds dynamics constraints (equation of motion) for a robot.</p>
+<p>This constraint enforces:
+• joint limits (possibly damped)
+• velocity limits
+• torque limits (optional)
+• robot-specific dynamics through motion constraints</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Add the constraint to the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint.dynamicFunction">
+<span class="sig-name descname"><span class="pre">dynamicFunction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">mc_tvm::DynamicFunction</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint.dynamicFunction" title="Link to this definition">¶</a></dt>
+<dd><p>Return the mc_tvm::DynamicFunction.</p>
+<p>This assumes the backend was TVM.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint.motionConstr">
+<span class="sig-name descname"><span class="pre">motionConstr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tasks::qp::MotionConstr</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint.motionConstr" title="Link to this definition">¶</a></dt>
+<dd><p>Return the tasks::qp::MotionConstr.</p>
+<p>This assumes the backend was Tasks.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver" title="mc_rtc._mc_rtc.mc_solver.QPSolver"><span class="pre">mc_rtc._mc_rtc.mc_solver.QPSolver</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the constraint from the given QPSolver.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.DynamicsConstraint.robotIndex">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">robotIndex</span></span><a class="headerlink" href="#mc_rtc.mc_solver.DynamicsConstraint.robotIndex" title="Link to this definition">¶</a></dt>
+<dd><p>Index of the robot affected by this constraint.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">FeedbackType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
+<p>Type of feedback used to control the robot:</p>
+<ul class="simple">
+<li><p><a href="#id2"><span class="problematic" id="id3">None_</span></a> / OpenLoop – no feedback</p></li>
+<li><p>Joints – encoder feedback</p></li>
+<li><p>JointsWVelocity – encoder + differentiated velocity</p></li>
+<li><p>ObservedRobots / ClosedLoop – close the loop from observed state</p></li>
+<li><p>ClosedLoopIntegrateReal – integrate real robot state</p></li>
+</ul>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.ClosedLoop">
+<span class="sig-name descname"><span class="pre">ClosedLoop</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.ClosedLoop" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.ClosedLoopIntegrateReal">
+<span class="sig-name descname"><span class="pre">ClosedLoopIntegrateReal</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.ClosedLoopIntegrateReal" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.Joints">
+<span class="sig-name descname"><span class="pre">Joints</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.Joints" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.JointsWVelocity">
+<span class="sig-name descname"><span class="pre">JointsWVelocity</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.JointsWVelocity" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.None_">
+<span class="sig-name descname"><span class="pre">None_</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.None_" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.ObservedRobots">
+<span class="sig-name descname"><span class="pre">ObservedRobots</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.ObservedRobots" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.FeedbackType.OpenLoop">
+<span class="sig-name descname"><span class="pre">OpenLoop</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></span><a class="headerlink" href="#mc_rtc.mc_solver.FeedbackType.OpenLoop" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.KinematicsConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">KinematicsConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.KinematicsConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet" title="mc_rtc._mc_rtc.mc_solver.ConstraintSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConstraintSet</span></code></a></p>
+<p>High-level kinematic limits constraint (joint pos/vel/acc and mimic joints).</p>
+<p>This class dispatches internally to either:
+• tasks backend (TasksQPSolver)
+• tvm backend (TVMQPSolver)</p>
+<p>depending on QPSolver::Backend.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">QPSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Main quadratic programming solver in mc_rtc.</p>
+<p>It manages:
+• Constraint sets
+• MetaTasks
+• Contact sets
+• Logger and GUI
+• Robot states and real-robot synchronization</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.addConstraintSet">
+<span class="sig-name descname"><span class="pre">addConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet" title="mc_rtc._mc_rtc.mc_solver.ConstraintSet"><span class="pre">mc_rtc._mc_rtc.mc_solver.ConstraintSet</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.addConstraintSet" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint" title="mc_rtc._mc_rtc.mc_solver.DynamicsConstraint"><span class="pre">mc_rtc._mc_rtc.mc_solver.DynamicsConstraint</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint" title="mc_rtc._mc_rtc.mc_solver.ContactConstraint"><span class="pre">mc_rtc._mc_rtc.mc_solver.ContactConstraint</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.addTask">
+<span class="sig-name descname"><span class="pre">addTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.addTask" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.PostureTask" title="mc_rtc._mc_rtc.mc_tasks.PostureTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.PostureTask</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.PositionTask" title="mc_rtc._mc_rtc.mc_tasks.PositionTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.PositionTask</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">addTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.ImpedanceTask" title="mc_rtc._mc_rtc.mc_tasks.ImpedanceTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.ImpedanceTask</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">addTask(self,</span> <span class="pre">task:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Add a MetaTask* to the solver.</p>
+<p>Does not take ownership.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">addTask(self,</span> <span class="pre">task:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Add a MetaTask using shared ownership.</p>
+<ol class="arabic simple" start="3">
+<li><p><code class="docutils literal notranslate"><span class="pre">addTask(self,</span> <span class="pre">arg:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.PostureTask,</span> <span class="pre">/)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addTask(self,</span> <span class="pre">arg:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.PositionTask,</span> <span class="pre">/)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addTask(self,</span> <span class="pre">arg:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.ImpedanceTask,</span> <span class="pre">/)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.backend">
+<span class="sig-name descname"><span class="pre">backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#mc_rtc.mc_solver.Backend" title="mc_rtc._mc_rtc.mc_solver.Backend"><span class="pre">mc_rtc._mc_rtc.mc_solver.Backend</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.backend" title="Link to this definition">¶</a></dt>
+<dd><p>Returns the backend for this solver instance</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.contacts">
+<span class="sig-name descname"><span class="pre">contacts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list[mc_rbdyn::Contact]</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.contacts" title="Link to this definition">¶</a></dt>
+<dd><p>Get current contact list.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.context_backend">
+<span class="sig-name descname"><span class="pre">context_backend</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;nanobind.nb_func</span> <span class="pre">object&gt;</span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.context_backend" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.controller">
+<span class="sig-name descname"><span class="pre">controller</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctl</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_control.html#mc_rtc.mc_control.MCController" title="mc_rtc._mc_rtc.mc_control.MCController"><span class="pre">mc_rtc._mc_rtc.mc_control.MCController</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.controller" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">controller</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_control.html#mc_rtc.mc_control.MCController" title="mc_rtc._mc_rtc.mc_control.MCController"><span class="pre">mc_rtc._mc_rtc.mc_control.MCController</span></a></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">controller</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_control.html#mc_rtc.mc_control.MCController" title="mc_rtc._mc_rtc.mc_control.MCController"><span class="pre">mc_rtc._mc_rtc.mc_control.MCController</span></a></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">controller(self,</span> <span class="pre">ctl:</span> <span class="pre">mc_rtc._mc_rtc.mc_control.MCController)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Set the controller instance.</p>
+<section id="id1">
+<h2>Parameters<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>ctl<span class="classifier">mc_control.MCController</span></dt><dd><p>Controller object.</p>
+</dd>
+</dl>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">controller(self)</span> <span class="pre">-&gt;</span> <span class="pre">mc_rtc._mc_rtc.mc_control.MCController</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">controller(self)</span> <span class="pre">-&gt;</span> <span class="pre">mc_rtc._mc_rtc.mc_control.MCController</span></code></p></li>
+</ol>
+</section>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.desiredContactForce">
+<span class="sig-name descname"><span class="pre">desiredContactForce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contact</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_rbdyn::Contact</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">sva.sva_pywrap.ForceVecd</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.desiredContactForce" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.dt">
+<span class="sig-name descname"><span class="pre">dt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.dt" title="Link to this definition">¶</a></dt>
+<dd><p>Solver timestep in seconds.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.env">
+<span class="sig-name descname"><span class="pre">env</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Robot" title="mc_rtc._mc_rtc.mc_rbdyn.Robot"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Robot</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.env" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.gui">
+<span class="sig-name descname"><span class="pre">gui</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gui</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_rtc._mc_rtc.mc_rtc.gui.StateBuilder</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.gui" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">gui</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">mc_rtc._mc_rtc.mc_rtc.gui.StateBuilder</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.logger">
+<span class="sig-name descname"><span class="pre">logger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Logger" title="mc_rtc._mc_rtc.mc_rtc.Logger"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Logger</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.logger" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">logger</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rtc.html#mc_rtc.mc_rtc.Logger" title="mc_rtc._mc_rtc.mc_rtc.Logger"><span class="pre">mc_rtc._mc_rtc.mc_rtc.Logger</span></a></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.realRobots">
+<span class="sig-name descname"><span class="pre">realRobots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Robots" title="mc_rtc._mc_rtc.mc_rbdyn.Robots"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Robots</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.realRobots" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.removeConstraintSet">
+<span class="sig-name descname"><span class="pre">removeConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet" title="mc_rtc._mc_rtc.mc_solver.ConstraintSet"><span class="pre">mc_rtc._mc_rtc.mc_solver.ConstraintSet</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.removeConstraintSet" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">removeConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint" title="mc_rtc._mc_rtc.mc_solver.DynamicsConstraint"><span class="pre">mc_rtc._mc_rtc.mc_solver.DynamicsConstraint</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">removeConstraintSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint" title="mc_rtc._mc_rtc.mc_solver.ContactConstraint"><span class="pre">mc_rtc._mc_rtc.mc_solver.ContactConstraint</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.removeTask">
+<span class="sig-name descname"><span class="pre">removeTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.removeTask" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">removeTask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span></dt>
+<dd><p>Overloaded function.</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">removeTask(self,</span> <span class="pre">task:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Remove a MetaTask* from the solver.</p>
+<ol class="arabic simple" start="2">
+<li><p><code class="docutils literal notranslate"><span class="pre">removeTask(self,</span> <span class="pre">task:</span> <span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code></p></li>
+</ol>
+<p>Remove a shared MetaTask from the solver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.robot">
+<span class="sig-name descname"><span class="pre">robot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Robot" title="mc_rtc._mc_rtc.mc_rbdyn.Robot"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Robot</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.robot" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">robot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Robot" title="mc_rtc._mc_rtc.mc_rbdyn.Robot"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Robot</span></a></span></span></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.robots">
+<span class="sig-name descname"><span class="pre">robots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="api-mc_rbdyn.html#mc_rtc.mc_rbdyn.Robots" title="mc_rtc._mc_rtc.mc_rbdyn.Robots"><span class="pre">mc_rtc._mc_rtc.mc_rbdyn.Robots</span></a></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.robots" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feedback</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType" title="mc_rtc._mc_rtc.mc_solver.FeedbackType"><span class="pre">mc_rtc._mc_rtc.mc_solver.FeedbackType</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">FeedbackType.None_</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.run" title="Link to this definition">¶</a></dt>
+<dd><p>Run one iteration of the QP.</p>
+<ul class="simple">
+<li><p>Updates robot configurations</p></li>
+<li><p>Returns True if optimization succeeded</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.setContacts">
+<span class="sig-name descname"><span class="pre">setContacts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contacts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence[mc_rbdyn::Contact]</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.setContacts" title="Link to this definition">¶</a></dt>
+<dd><p>Set contacts on the solver (controller-agnostic version).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.set_context_backend">
+<span class="sig-name descname"><span class="pre">set_context_backend</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&lt;nanobind.nb_func</span> <span class="pre">object&gt;</span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.set_context_backend" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.solveAndBuildTime">
+<span class="sig-name descname"><span class="pre">solveAndBuildTime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.solveAndBuildTime" title="Link to this definition">¶</a></dt>
+<dd><p>Return building + solving time in milliseconds.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.solveTime">
+<span class="sig-name descname"><span class="pre">solveTime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.solveTime" title="Link to this definition">¶</a></dt>
+<dd><p>Return solving time in milliseconds.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.QPSolver.tasks">
+<span class="sig-name descname"><span class="pre">tasks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="api-mc_tasks.html#mc_rtc.mc_tasks.MetaTask" title="mc_rtc._mc_rtc.mc_tasks.MetaTask"><span class="pre">mc_rtc._mc_rtc.mc_tasks.MetaTask</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.QPSolver.tasks" title="Link to this definition">¶</a></dt>
+<dd><p>Return the tasks currently registered in the solver.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.TVMKinematicsConstraint">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">mc_rtc.mc_solver.</span></span><span class="sig-name descname"><span class="pre">TVMKinematicsConstraint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mc_rtc.mc_solver.TVMKinematicsConstraint" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>TVM implementation of the kinematics constraint.</p>
+<p>This constraint enforces:
+• joint limits (with damper safety)
+• velocity limits
+• acceleration limits
+• mimic-joint coupling</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.TVMKinematicsConstraint.addToSolver">
+<span class="sig-name descname"><span class="pre">addToSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_solver::TVMQPSolver</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.TVMKinematicsConstraint.addToSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Add the constraint to the given TVMQPSolver</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mc_rtc.mc_solver.TVMKinematicsConstraint.removeFromSolver">
+<span class="sig-name descname"><span class="pre">removeFromSolver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">mc_solver::TVMQPSolver</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#mc_rtc.mc_solver.TVMKinematicsConstraint.removeFromSolver" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the constraint from the given TVMQPSolver</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          
+          <a class="prev-page" href="api-mc_tasks.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Tasks API</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2025, CNRS-AIST JRL, LIRMM
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Solver API</a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.Backend"><code class="docutils literal notranslate"><span class="pre">Backend</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.Backend.TVM"><code class="docutils literal notranslate"><span class="pre">Backend.TVM</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.Backend.Tasks"><code class="docutils literal notranslate"><span class="pre">Backend.Tasks</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.Backend.Unset"><code class="docutils literal notranslate"><span class="pre">Backend.Unset</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.addBoundedSpeed"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.addBoundedSpeed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.addToSolver"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.nrBoundedSpeeds"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.nrBoundedSpeeds()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.removeBoundedSpeed"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.removeBoundedSpeed()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.removeFromSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.BoundedSpeedConstr.reset"><code class="docutils literal notranslate"><span class="pre">BoundedSpeedConstr.reset()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.addToSolver"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.removeFromSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.resetActiveJoints"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.resetActiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setActiveJoints"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.setActiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setInactiveJoints"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.setInactiveJoints()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CoMIncPlaneConstr.setPlanes"><code class="docutils literal notranslate"><span class="pre">CoMIncPlaneConstr.setPlanes()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.addCollision"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.addCollision()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.addCollisions"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.addCollisions()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.automaticMonitor"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.automaticMonitor</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.cols"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.cols</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.hasCollision"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.hasCollision()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollision"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.removeCollision()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollisionByBody"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.removeCollisionByBody()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.removeCollisions"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.removeCollisions()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.removeFromSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.reset"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.reset()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CollisionsConstraint.update"><code class="docutils literal notranslate"><span class="pre">CollisionsConstraint.update()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CompoundJointConstraint"><code class="docutils literal notranslate"><span class="pre">CompoundJointConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CompoundJointConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">CompoundJointConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.CompoundJointConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">CompoundJointConstraint.removeFromSolver()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ConstraintSet"><code class="docutils literal notranslate"><span class="pre">ConstraintSet</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint"><code class="docutils literal notranslate"><span class="pre">ContactConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">ContactConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint.contactConstr"><code class="docutils literal notranslate"><span class="pre">ContactConstraint.contactConstr()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">ContactConstraint.removeFromSolver()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactType"><code class="docutils literal notranslate"><span class="pre">ContactType</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactType.Acceleration"><code class="docutils literal notranslate"><span class="pre">ContactType.Acceleration</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactType.Position"><code class="docutils literal notranslate"><span class="pre">ContactType.Position</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.ContactType.Velocity"><code class="docutils literal notranslate"><span class="pre">ContactType.Velocity</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DistanceConstraint"><code class="docutils literal notranslate"><span class="pre">DistanceConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DistanceConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">DistanceConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DistanceConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">DistanceConstraint.removeFromSolver()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint.dynamicFunction"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint.dynamicFunction()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint.motionConstr"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint.motionConstr()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint.removeFromSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.DynamicsConstraint.robotIndex"><code class="docutils literal notranslate"><span class="pre">DynamicsConstraint.robotIndex</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType"><code class="docutils literal notranslate"><span class="pre">FeedbackType</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.ClosedLoop"><code class="docutils literal notranslate"><span class="pre">FeedbackType.ClosedLoop</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.ClosedLoopIntegrateReal"><code class="docutils literal notranslate"><span class="pre">FeedbackType.ClosedLoopIntegrateReal</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.Joints"><code class="docutils literal notranslate"><span class="pre">FeedbackType.Joints</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.JointsWVelocity"><code class="docutils literal notranslate"><span class="pre">FeedbackType.JointsWVelocity</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.None_"><code class="docutils literal notranslate"><span class="pre">FeedbackType.None_</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.ObservedRobots"><code class="docutils literal notranslate"><span class="pre">FeedbackType.ObservedRobots</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.FeedbackType.OpenLoop"><code class="docutils literal notranslate"><span class="pre">FeedbackType.OpenLoop</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.KinematicsConstraint"><code class="docutils literal notranslate"><span class="pre">KinematicsConstraint</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver"><code class="docutils literal notranslate"><span class="pre">QPSolver</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.addConstraintSet"><code class="docutils literal notranslate"><span class="pre">QPSolver.addConstraintSet()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.addTask"><code class="docutils literal notranslate"><span class="pre">QPSolver.addTask()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.backend"><code class="docutils literal notranslate"><span class="pre">QPSolver.backend()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.contacts"><code class="docutils literal notranslate"><span class="pre">QPSolver.contacts()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.context_backend"><code class="docutils literal notranslate"><span class="pre">QPSolver.context_backend</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.controller"><code class="docutils literal notranslate"><span class="pre">QPSolver.controller()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.desiredContactForce"><code class="docutils literal notranslate"><span class="pre">QPSolver.desiredContactForce()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.dt"><code class="docutils literal notranslate"><span class="pre">QPSolver.dt()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.env"><code class="docutils literal notranslate"><span class="pre">QPSolver.env()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.gui"><code class="docutils literal notranslate"><span class="pre">QPSolver.gui()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.logger"><code class="docutils literal notranslate"><span class="pre">QPSolver.logger()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.realRobots"><code class="docutils literal notranslate"><span class="pre">QPSolver.realRobots()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.removeConstraintSet"><code class="docutils literal notranslate"><span class="pre">QPSolver.removeConstraintSet()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.removeTask"><code class="docutils literal notranslate"><span class="pre">QPSolver.removeTask()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.robot"><code class="docutils literal notranslate"><span class="pre">QPSolver.robot()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.robots"><code class="docutils literal notranslate"><span class="pre">QPSolver.robots()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.run"><code class="docutils literal notranslate"><span class="pre">QPSolver.run()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.setContacts"><code class="docutils literal notranslate"><span class="pre">QPSolver.setContacts()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.set_context_backend"><code class="docutils literal notranslate"><span class="pre">QPSolver.set_context_backend</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.solveAndBuildTime"><code class="docutils literal notranslate"><span class="pre">QPSolver.solveAndBuildTime()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.solveTime"><code class="docutils literal notranslate"><span class="pre">QPSolver.solveTime()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.QPSolver.tasks"><code class="docutils literal notranslate"><span class="pre">QPSolver.tasks()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.TVMKinematicsConstraint"><code class="docutils literal notranslate"><span class="pre">TVMKinematicsConstraint</span></code></a><ul>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.TVMKinematicsConstraint.addToSolver"><code class="docutils literal notranslate"><span class="pre">TVMKinematicsConstraint.addToSolver()</span></code></a></li>
+<li><a class="reference internal" href="#mc_rtc.mc_solver.TVMKinematicsConstraint.removeFromSolver"><code class="docutils literal notranslate"><span class="pre">TVMKinematicsConstraint.removeFromSolver()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=4db17fe1"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="_static/mc_rtc_theme.js?v=9efd3609"></script>
+    </body>
+</html>

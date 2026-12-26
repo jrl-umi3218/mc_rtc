@@ -1,0 +1,914 @@
+
+
+
+
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>Tutorials - Graphical User Interface (GUI) - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/interfaces.html">Interfaces</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/robots.html">Robots</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/tutorials.html">Tutorials</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/doxygen.html">C++ API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/python.html">Python API Documentation</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/json.html">JSON/YAML documentation</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">Online demonstration</a>
+    </div>
+    
+      
+      
+      
+      EN
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/jp/tutorials/usage/gui.html">
+      
+      JP
+      
+        </a>
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>Introduction</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/installation-guide.html">Installation guide</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/configuration.html">Configuring mc_rtc and its components</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/running-a-controller.html">Running a controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/first-controller.html">Your first controller with mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/com-controller.html">Controlling the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/ef-controller.html">Controlling an end-effector (and loading)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/multi-robot-controller.html">Multi-robot controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/dual-arm-controller.html">Dual arm controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/introduction/mobile-arm-controller.html">Mobile arm controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework usage</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> general purpose configuration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/logging.html">Logging data</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/console-logging.html">Printing information to the screen</a></li>
+                        
+                      
+                        
+                        <li><strong>Graphical User Interface (GUI)</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/live-plotting.html">Display plots live from the controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/ros.html">ROS integration</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/global-plugins.html">Using global plugins</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/usage/schema.html">Schema structures integrated to the framework</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Framework tools</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_ticker and the Replay plugin</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_utils.html">Log manipulation</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_log_ui.html">Log plotting</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_robot_visualization.html">Visualizing robots</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_surfaces_visualization.html">Visualizing surfaces</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/tools/mc_convex_visualization.html">Visualizing convexes</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Control recipes</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm.html">Using the FSM facilities</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-main-states.html">Main FSM states</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/fsm-example.html">FSM controller in practice</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/derived-fsm.html">Deriving the FSM controller</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/datastore.html">DataStore: Sharing Objects</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/observers.html">State Observation Pipelines</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/lipm-stabilizer.html">Using the LIPM Stabilizer</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/speed-constraint.html">Constraint the speed of a body</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/moving-a-contact.html">Moving a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/contact-dof.html">Change the DoF constraints on a contact</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-select.html">Select specific joints for a task</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/dim-weight.html">Affect different weight to different axis in the task space</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/joint-stiffness.html">Joints Stiffness</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/com-constraint.html">Constraining the accessible region of the CoM</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/recipes/threading.html">Real-Time Considerations and Threading</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Samples</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/list-of-samples.html">Available sample controllers</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/samples/sample-admittance.html">Admittance sample controller</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>Advanced topics</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-plugin.html">Implement a new plugin for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-interface.html">Implement a new mc_rtc robot interface</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-environment.html">Environment creation for mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/new-robot.html">Integrate a new robot in mc_rtc</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/support-mc-rtc-build-static.html">Supporting MC_RTC_BUILD_STATIC in your code</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/tutorials/advanced/debug-lssol-output-6.html">Debugging LSSOL output 6</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h3"><a href="#access-to-the-gui">Access to the GUI</a></li>
+<li class="toc-entry toc-h3"><a href="#add-elements-to-the-gui">Add elements to the GUI</a>
+<ul>
+<li class="toc-entry toc-h5"><a href="#a-note-on-data">A note on data</a></li>
+<li class="toc-entry toc-h4"><a href="#simple-elements">Simple elements</a>
+<ul>
+<li class="toc-entry toc-h5"><a href="#labelarraylabel">Label/ArrayLabel</a></li>
+<li class="toc-entry toc-h5"><a href="#button">Button</a></li>
+<li class="toc-entry toc-h5"><a href="#checkbox">Checkbox</a></li>
+<li class="toc-entry toc-h5"><a href="#stringinputintegerinputnumberinputarrayinput">StringInput/IntegerInput/NumberInput/ArrayInput</a></li>
+<li class="toc-entry toc-h5"><a href="#input">Input</a></li>
+<li class="toc-entry toc-h5"><a href="#comboinputdatacomboinput">ComboInput/DataComboInput</a></li>
+<li class="toc-entry toc-h5"><a href="#point3drotationtransform">Point3D/Rotation/Transform</a></li>
+<li class="toc-entry toc-h5"><a href="#trajectory">Trajectory</a></li>
+<li class="toc-entry toc-h5"><a href="#polygon">Polygon</a></li>
+<li class="toc-entry toc-h5"><a href="#polyhedron">Polyhedron</a></li>
+<li class="toc-entry toc-h5"><a href="#force">Force</a></li>
+<li class="toc-entry toc-h5"><a href="#arrow">Arrow</a></li>
+<li class="toc-entry toc-h5"><a href="#xytheta">XYTheta</a></li>
+<li class="toc-entry toc-h5"><a href="#visual">Visual</a></li>
+<li class="toc-entry toc-h5"><a href="#table">Table</a></li>
+<li class="toc-entry toc-h5"><a href="#form">Form</a></li>
+<li class="toc-entry toc-h5"><a href="#a-note-on-callbacks">A note on callbacks</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-entry toc-h3"><a href="#remove-elements-from-the-gui">Remove elements from the GUI</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>Graphical User Interface (GUI)</h1>
+        
+
+        <p>The GUI feature allows to build a dynamic graphical interface to interact with your controller remotely. In some regards, the feature implementation and the way you will use it in your controller is close to the approach to <a href="/mc_rtc/pr/631/tutorials/usage/logging.html">logging</a>.</p>
+
+<p>This page covers the following topic:</p>
+<ul>
+  <li>Access the GUI from the controller</li>
+  <li>Add elements to the GUI</li>
+  <li>Remove elements from the GUI</li>
+</ul>
+
+<h3 id="access-to-the-gui">Access to the GUI</h3>
+
+<p>The GUI works with a server/client model. The controller being the server and the client being remote interfaces. As such, on the controller side, your code will only provide data that is sent by the GUI server to the clients. This data is added through the <code class="language-plaintext highlighter-rouge">mc_rtc::gui::StateBuilder</code> interface.</p>
+
+<p>To access the GUI builder, you simply call <code class="language-plaintext highlighter-rouge">gui()</code> from your controller code. Much like the logging interface, the GUI builder interface is always enabled so you don’t have to worry about the state of the feature.</p>
+
+<h3 id="add-elements-to-the-gui">Add elements to the GUI</h3>
+
+<p>The GUI is organized into category so that when you add multiple elements to the same category they appear together in the GUI.</p>
+
+<p>Categories are represented by vector of strings (list of strings in Python) and elements are represented by a simple object that wraps a description of the element’s type and accesors to the data your controller is providing.</p>
+
+<p>To add an element one simply calls <code class="language-plaintext highlighter-rouge">gui()-&gt;addElement(...)</code> with a category an one or more elements, e.g.:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Add a single button named "Push" in the a/b category</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addElement</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Push"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">"Hello!"</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="p">})</span>
+<span class="p">);</span>
+
+<span class="c1">// Add multiple elements at once, they will appear in the order they are added in the function</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addElement</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 1"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 2"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 3"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">})</span>
+<span class="p">);</span>
+
+<span class="c1">// A source can also be specified when adding elements to tag the added elements</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">addElement</span><span class="p">(</span><span class="k">this</span><span class="p">,</span> <span class="p">{</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 1"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 2"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">}),</span>
+  <span class="n">mc_rtc</span><span class="o">::</span><span class="n">gui</span><span class="o">::</span><span class="n">Button</span><span class="p">(</span><span class="s">"Button 3"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">})</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h5 id="a-note-on-data">A note on data</h5>
+
+<p>The state builder also holds some “static” data that can be used to reference commonly refered elements. By default, the following entries are already into data:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">robots</code> is a list of robots’ names in the controller</li>
+  <li><code class="language-plaintext highlighter-rouge">surfaces</code> is a map of robot’s names to robot’s surfaces</li>
+  <li><code class="language-plaintext highlighter-rouge">bodies</code> is a map of robot’s names to robot’s bodies</li>
+</ul>
+
+<p>The data can be accessed by calling <code class="language-plaintext highlighter-rouge">gui()-&gt;data()</code> and modifying it. It is strongly advised not to modify the default data as it is used by the GUI clients to display some elements nicely.</p>
+
+<h4 id="simple-elements">Simple elements</h4>
+
+<p>In this section we present every element that can be added to the GUI, every sample assumes they are included as part of a <code class="language-plaintext highlighter-rouge">gui()-&gt;addElement(...)</code> call. For every functions you provide to the GUI to read data from your controller or pass data back to your controller you don’t need to worry about exporting/importing the data to/from a specific format, this will be handled by the GUI.</p>
+
+<h5 id="labelarraylabel"><code class="language-plaintext highlighter-rouge">Label</code>/<code class="language-plaintext highlighter-rouge">ArrayLabel</code></h5>
+
+<p>These elements can be used to display simple text or numeric data.</p>
+
+<p>Examples</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// String label</span>
+<span class="n">Label</span><span class="p">(</span><span class="s">"LabelText"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span> <span class="s">"some text"</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Display a value</span>
+<span class="n">Label</span><span class="p">(</span><span class="s">"Some value"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">value_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Display a vector of strings</span>
+<span class="n">ArrayLabel</span><span class="p">(</span><span class="s">"Some strings"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span> <span class="p">{</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">,</span> <span class="s">"c"</span><span class="p">};</span> <span class="p">});</span>
+
+<span class="c1">// Display a vector with labels</span>
+<span class="n">ArrayLabel</span><span class="p">(</span><span class="s">"Vector"</span><span class="p">,</span> <span class="p">{</span><span class="s">"x"</span><span class="p">,</span> <span class="s">"y"</span><span class="p">,</span> <span class="s">"z"</span><span class="p">},</span> <span class="p">[]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="o">::</span><span class="n">Zero</span><span class="p">();</span> <span class="p">});</span>
+
+<span class="c1">// Display a label from a variable</span>
+<span class="n">Label</span><span class="p">(</span><span class="s">"My variable"</span><span class="p">,</span> <span class="n">var_</span><span class="p">);</span>
+
+<span class="c1">// Display an ArrayLabel from a variable</span>
+<span class="n">ArrayLabel</span><span class="p">(</span><span class="s">"My array"</span><span class="p">,</span> <span class="n">array_</span><span class="p">);</span>
+
+<span class="c1">// Some elements have associated labels, e.g. Force also adds an ArrayLabel</span>
+<span class="n">Force</span><span class="p">(</span><span class="s">"LeftFoot"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfaceWrench</span><span class="p">(</span><span class="s">"LFullSole"</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"LFullSole"</span><span class="p">);</span> <span class="p">}),</span>
+<span class="n">Force</span><span class="p">(</span><span class="s">"RightFoot"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfaceWrench</span><span class="p">(</span><span class="s">"RFullSole"</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"RFullSole"</span><span class="p">);</span> <span class="p">}),</span>
+<span class="n">Force</span><span class="p">(</span><span class="s">"LeftHand"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfaceWrench</span><span class="p">(</span><span class="s">"LeftFingers"</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"LeftFingers"</span><span class="p">);</span> <span class="p">}),</span>
+<span class="n">Force</span><span class="p">(</span><span class="s">"RightHand"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfaceWrench</span><span class="p">(</span><span class="s">"RightFingers"</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"RightFingers"</span><span class="p">);</span> <span class="p">})</span>
+</code></pre></div></div>
+
+<p>Note that in Python, the labels go at the end of the parameter list:</p>
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ArrayLabel</span><span class="p">(</span><span class="s">"Vector"</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="bp">self</span><span class="p">.</span><span class="n">v3d</span><span class="p">,</span> <span class="p">[</span><span class="s">"x"</span><span class="p">,</span> <span class="s">"y"</span><span class="p">,</span> <span class="s">"z"</span><span class="p">])</span>
+</code></pre></div></div>
+
+<h5 id="button"><code class="language-plaintext highlighter-rouge">Button</code></h5>
+
+<p>This element simply display a button. Clicking the button triggers a call to the callback you provided.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Button</span><span class="p">(</span><span class="s">"Push me"</span><span class="p">,</span> <span class="p">[]()</span> <span class="p">{</span> <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">"Hello!"</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="checkbox"><code class="language-plaintext highlighter-rouge">Checkbox</code></h5>
+
+<p>This element display a checkbox. Its status depends on the value you provide, when you click it that value will be flipped.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Checkbox</span><span class="p">(</span><span class="s">"Check me"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">status_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="n">status_</span> <span class="o">=</span> <span class="o">!</span><span class="n">status_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Created a from a boolean variable</span>
+<span class="n">Checkbox</span><span class="p">(</span><span class="s">"Check me"</span><span class="p">,</span> <span class="n">status_</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h5 id="stringinputintegerinputnumberinputarrayinput"><code class="language-plaintext highlighter-rouge">StringInput</code>/<code class="language-plaintext highlighter-rouge">IntegerInput</code>/<code class="language-plaintext highlighter-rouge">NumberInput</code>/<code class="language-plaintext highlighter-rouge">ArrayInput</code></h5>
+
+<p>These elements provide inputs for the user. You should use the representation that is most relevant to your data.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">StringInput</span><span class="p">(</span><span class="s">"Your name"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">name_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">n</span><span class="p">){</span> <span class="n">name_</span> <span class="o">=</span> <span class="n">n</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="n">NumberInput</span><span class="p">(</span><span class="s">"Weight"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">w_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="kt">double</span> <span class="n">w</span><span class="p">){</span> <span class="n">w_</span> <span class="o">=</span> <span class="n">w</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Created from appropriate variables</span>
+<span class="n">StringInput</span><span class="p">(</span><span class="s">"Your name"</span><span class="p">,</span> <span class="n">name_</span><span class="p">);</span>
+
+<span class="n">NumberInput</span><span class="p">(</span><span class="s">"Weight"</span><span class="p">,</span> <span class="n">w_</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ArrayInput</code> accepts an additional parameter to add labels to the data. It also assumes that the array size is fixed.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ArrayInput</span><span class="p">(</span><span class="s">"Your array"</span><span class="p">,</span> <span class="p">{</span><span class="s">"x"</span><span class="p">,</span> <span class="s">"y"</span><span class="p">,</span> <span class="s">"z"</span><span class="p">},</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">v3_</span><span class="p">;</span> <span class="p">},</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span> <span class="o">&amp;</span> <span class="n">v</span><span class="p">)</span> <span class="p">{</span> <span class="n">v3_</span> <span class="o">=</span> <span class="n">v</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Created from the variable, labels are added automatically</span>
+<span class="n">ArrayInput</span><span class="p">(</span><span class="s">"Your array"</span><span class="p">,</span> <span class="n">v3_</span><span class="p">);</span>
+
+<span class="c1">// Overriding the default labels</span>
+<span class="n">ArrayInput</span><span class="p">(</span><span class="s">"Your array"</span><span class="p">,</span> <span class="p">{</span><span class="s">"vx"</span><span class="p">,</span> <span class="s">"vy"</span><span class="p">,</span> <span class="s">"vz"</span><span class="p">},</span> <span class="n">v3_</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>In Python, the labels go at the end of the parameter list.</p>
+
+<h5 id="input"><code class="language-plaintext highlighter-rouge">Input</code></h5>
+
+<p><code class="language-plaintext highlighter-rouge">Input</code> is a general helper, it takes a variable as an input and will select the appropriate one among <code class="language-plaintext highlighter-rouge">StringInput</code>, <code class="language-plaintext highlighter-rouge">NumberInput</code>, <code class="language-plaintext highlighter-rouge">IntegerInput</code> or <code class="language-plaintext highlighter-rouge">ArrayInput</code>.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Input</span><span class="p">(</span><span class="s">"String input"</span><span class="p">,</span> <span class="n">s_</span><span class="p">);</span> <span class="c1">// If s_ is an std::string this will be a StringInput</span>
+
+<span class="n">Input</span><span class="p">(</span><span class="s">"Array input"</span><span class="p">,</span> <span class="n">v3_</span><span class="p">);</span> <span class="c1">// If v3_ is vector-like this will be an ArrayInput</span>
+</code></pre></div></div>
+
+<h5 id="comboinputdatacomboinput"><code class="language-plaintext highlighter-rouge">ComboInput</code>/<code class="language-plaintext highlighter-rouge">DataComboInput</code></h5>
+
+<p>These elements create a dialog to choose a value from a list of string, in <code class="language-plaintext highlighter-rouge">ComboInput</code> you provide this list of strings, in <code class="language-plaintext highlighter-rouge">DataComboInput</code>, you provide a reference to an entry in the GUI state data map.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ComboInput</span><span class="p">(</span><span class="s">"Choose from list"</span><span class="p">,</span> <span class="p">{</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">,</span> <span class="s">"c"</span><span class="p">},</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">choice_</span><span class="p">;</span> <span class="p">},</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">c</span><span class="p">)</span> <span class="p">{</span> <span class="n">choice_</span> <span class="o">=</span> <span class="n">c</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="n">DataComboInput</span><span class="p">(</span><span class="s">"Choose a robot"</span><span class="p">,</span> <span class="p">{</span><span class="s">"robots"</span><span class="p">},</span>
+               <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">robot_</span><span class="p">;</span> <span class="p">}</span>
+               <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">r</span><span class="p">)</span> <span class="p">{</span> <span class="n">robot_</span> <span class="o">=</span> <span class="n">r</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="n">DataComboInput</span><span class="p">(</span><span class="s">"Choose a surface"</span><span class="p">,</span> <span class="p">{</span><span class="s">"surfaces"</span><span class="p">,</span> <span class="n">robot</span><span class="p">().</span><span class="n">name</span><span class="p">()},</span>
+               <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">surface_</span><span class="p">;</span> <span class="p">}</span>
+               <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">s</span><span class="p">)</span> <span class="p">{</span> <span class="n">surface_</span> <span class="o">=</span> <span class="n">s</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="point3drotationtransform"><code class="language-plaintext highlighter-rouge">Point3D</code>/<code class="language-plaintext highlighter-rouge">Rotation</code>/<code class="language-plaintext highlighter-rouge">Transform</code></h5>
+
+<p>These elements will display two things:</p>
+<ul>
+  <li>an <code class="language-plaintext highlighter-rouge">ArrayInput</code> suited for the element you are adding</li>
+  <li>an (optionally) interactive element to display the data in a 3D environment such as RViZ</li>
+</ul>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Read-only variant does not provide a callback to set the data</span>
+<span class="n">Point3D</span><span class="p">(</span><span class="s">"Point"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">v3_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Read-only variant from a variable (only available for Point3D and Transform)</span>
+<span class="n">Point3DRO</span><span class="p">(</span><span class="s">"Point"</span><span class="p">,</span> <span class="n">v3_</span><span class="p">);</span>
+
+<span class="c1">// Read-write variant</span>
+
+<span class="c1">// Note that even though we want to display a rotation, we need to provide a</span>
+<span class="c1">// full transform otherwise the GUI could not guess where to display the element</span>
+<span class="n">Rotation</span><span class="p">(</span><span class="s">"Rot"</span><span class="p">,</span>
+         <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">sva</span><span class="o">::</span><span class="n">PTransformd</span><span class="p">{</span><span class="n">rot_</span><span class="p">,</span> <span class="n">pos_</span><span class="p">}</span> <span class="p">},</span>
+         <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">Eigen</span><span class="o">::</span><span class="n">Matrix3d</span> <span class="o">&amp;</span> <span class="n">rot</span><span class="p">)</span> <span class="p">{</span> <span class="n">rot_</span> <span class="o">=</span> <span class="n">rot</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Read-write variant from a variable</span>
+<span class="n">Transform</span><span class="p">(</span><span class="s">"Transform"</span><span class="p">,</span> <span class="n">pt_</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h5 id="trajectory"><code class="language-plaintext highlighter-rouge">Trajectory</code></h5>
+
+<p>This element displays a trajectory in the 3D environment: depending on the type of data it returns it can be interpreted as a real-time trajectory display (e.g. to show the path taken by a surface) or a pre-planned trajectory.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Real-time trajectory, returns a single point (either Eigen::Vector3d or sva::PTransformd)</span>
+<span class="n">Trajectory</span><span class="p">(</span><span class="s">"RealTimeTrajectory"</span><span class="p">,</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"LeftGripper"</span><span class="p">);</span> <span class="p">});</span>
+
+<span class="c1">// Pre-planned trajectory returns a vector of points</span>
+<span class="n">Trajectory</span><span class="p">(</span><span class="s">"Trajectory"</span><span class="p">,</span>
+           <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">traj_</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="polygon"><code class="language-plaintext highlighter-rouge">Polygon</code></h5>
+
+<p>This element displays a single polygon (e.g. a planar surface) or list of polygon (e.g. a walking steps-plan).</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// A single polygon is a vector of Eigen::Vector3d</span>
+<span class="n">Polygon</span><span class="p">(</span><span class="s">"Polygon"</span>
+        <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="o">-&gt;</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">return</span> <span class="p">{</span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">,</span> <span class="n">p3</span><span class="p">};</span> <span class="p">});</span>
+
+<span class="c1">// A list of polygon is a vector of vector of Eigen::Vector3d</span>
+<span class="n">Polygon</span><span class="p">(</span><span class="s">"Step plan"</span><span class="p">,</span>
+        <span class="p">[</span><span class="k">this</span><span class="p">]]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">step_plan_display_</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="polyhedron"><code class="language-plaintext highlighter-rouge">Polyhedron</code></h5>
+
+<p>This element displays a polyhedron two representations are accepted:</p>
+<ol>
+  <li>Providing a single list of triangles as <code class="language-plaintext highlighter-rouge">std::vector&lt;std::array&lt;Eigen::Vector3d, 3&gt;&gt;</code></li>
+  <li>Providing a list of vertices as <code class="language-plaintext highlighter-rouge">std::vector&lt;Eigen::Vector3d&gt;</code> and a list of triangles as indices into the vertices array as <code class="language-plaintext highlighter-rouge">std::vector&lt;std::array&lt;size_t, 3&gt;&gt;</code></li>
+</ol>
+
+<p>Furthermore, you can provide per vertex color for this polyhedron, for each case the representation is:</p>
+<ol>
+  <li>An <code class="language-plaintext highlighter-rouge">std::vector&lt;std::array&lt;mc_rtc::gui::Color, 3&gt;&gt;</code></li>
+  <li>An <code class="language-plaintext highlighter-rouge">std::vector&lt;mc_rtc::gui::Color&gt;</code></li>
+</ol>
+
+<h5 id="force"><code class="language-plaintext highlighter-rouge">Force</code></h5>
+
+<p>This element displays a force vector in the 3D environment. You need to provide the force value as an <code class="language-plaintext highlighter-rouge">sva::ForceVecd</code> as well as the frame where the force is applied as an <code class="language-plaintext highlighter-rouge">sva::PTransformd</code>.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Force</span><span class="p">(</span><span class="s">"LeftFoot"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfaceWrench</span><span class="p">(</span><span class="s">"LFullSole"</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="k">this</span><span class="o">-&gt;</span><span class="n">robot</span><span class="p">().</span><span class="n">surfacePose</span><span class="p">(</span><span class="s">"LFullSole"</span><span class="p">);</span> <span class="p">}),</span>
+</code></pre></div></div>
+
+<h5 id="arrow"><code class="language-plaintext highlighter-rouge">Arrow</code></h5>
+
+<p>This element displays an arrow in the 3D environment. You need to provide the starting point and the end point of the arrow. It is possible to provide an editable arrow.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Read-only</span>
+<span class="n">Arrow</span><span class="p">(</span><span class="s">"ArrowRO"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">start_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">end_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Editable arrow</span>
+<span class="n">Arrow</span><span class="p">(</span><span class="s">"Arrow"</span><span class="p">,</span>
+      <span class="p">[</span><span class="k">this</span><span class="p">](){</span> <span class="k">return</span> <span class="n">start_</span><span class="p">;</span> <span class="p">},</span>
+      <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span> <span class="o">&amp;</span> <span class="n">start</span><span class="p">)</span> <span class="p">{</span> <span class="n">start_</span> <span class="o">=</span> <span class="n">start</span><span class="p">;</span> <span class="p">},</span>
+      <span class="p">[</span><span class="k">this</span><span class="p">](){</span> <span class="k">return</span> <span class="n">end_</span><span class="p">;</span> <span class="p">},</span>
+      <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span> <span class="o">&amp;</span> <span class="n">end</span><span class="p">)</span> <span class="p">{</span> <span class="n">end_</span> <span class="o">=</span> <span class="n">end</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="xytheta"><code class="language-plaintext highlighter-rouge">XYTheta</code></h5>
+
+<p>This element is a special case of the <code class="language-plaintext highlighter-rouge">Transform</code> element where only X/Y translation and Z rotation are editable.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Returns a vector with 3 elements representing the X/Y position and the theta angle</span>
+<span class="n">XYTheta</span><span class="p">(</span><span class="s">"XYThetaOnGround"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="o">-&gt;</span> <span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span> <span class="mi">3</span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">return</span> <span class="p">{</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">theta</span><span class="p">};</span> <span class="p">});</span>
+
+<span class="c1">// Specify the height with a 4th element</span>
+<span class="n">XYTheta</span><span class="p">(</span><span class="s">"XYTheta"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="o">-&gt;</span> <span class="n">std</span><span class="o">::</span><span class="n">array</span><span class="o">&lt;</span><span class="kt">double</span><span class="p">,</span> <span class="mi">4</span><span class="o">&gt;</span> <span class="p">{</span> <span class="k">return</span> <span class="p">{</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">z</span><span class="p">};</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="visual"><code class="language-plaintext highlighter-rouge">Visual</code></h5>
+
+<p>This element allows to display a <code class="language-plaintext highlighter-rouge">Visual</code> element. Two callbacks are expected, the first must return an <code class="language-plaintext highlighter-rouge">rbd::parsers::Visual</code> element and the second must return the position (origin) of the <code class="language-plaintext highlighter-rouge">Visual</code> element.</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">#include</span> <span class="cpf">&lt;mc_rtc/visual_utils.h&gt;</span><span class="cp">
+</span>
+<span class="n">Visual</span><span class="p">(</span><span class="s">"Visual"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">makeVisualSphere</span><span class="p">(</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">Color</span><span class="o">::</span><span class="n">Blue</span><span class="p">);</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">visual_pos_</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<p>As <code class="language-plaintext highlighter-rouge">rbd::parsers::Visual</code> API is not the easiest to work with, several helpers are provided in <a href="https://github.com/jrl-umi3218/mc_rtc/blob/master/include/mc_rtc/visual_utils.h"><code class="language-plaintext highlighter-rouge">mc_rtc/visual_utils.h</code></a> to assist with their creation.</p>
+
+<p>Furthermore, helpers are provided to display primitives:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// For all these helpers, the color is the last argument and can be either a fixed value or a callback</span>
+
+<span class="c1">// Display a sphere (radius is fixed or provided by a callback)</span>
+<span class="n">Sphere</span><span class="p">(</span><span class="s">"Sphere"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">radius_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">pos_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Display a box ([x, y, z] dimensions are fixed or provided by a callback)</span>
+<span class="n">Box</span><span class="p">(</span><span class="s">"Box"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">size_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">pos_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Display a cylinder (CylinderParameters is {radius, length}, it is fixed or provided by a callback)</span>
+<span class="n">Cylinder</span><span class="p">(</span><span class="s">"Cylinder"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="o">-&gt;</span> <span class="n">CylinderParameters</span> <span class="p">{</span> <span class="p">{</span><span class="n">radius_</span><span class="p">,</span> <span class="n">length_</span><span class="p">};</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">pos_</span><span class="p">;</span> <span class="p">});</span>
+
+<span class="c1">// Display an ellipsoid ([x, y, z] dimensions are fixed or provided by a callback)</span>
+<span class="n">Ellispsoid</span><span class="p">(</span><span class="s">"Ellipsoid"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">size_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">pos_</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<h5 id="table"><code class="language-plaintext highlighter-rouge">Table</code></h5>
+
+<p>This element allows to display a table with arbitrary data in it. The data callback must return an object that could be represented as an array of array such as an <code class="language-plaintext highlighter-rouge">std::vector&lt;std::vector&lt;double&gt;&gt;</code> or an <code class="language-plaintext highlighter-rouge">std::vector&lt;std::tuple&lt;X, Y, Z&gt;&gt;</code></p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Table with a fixed header</span>
+<span class="n">Table</span><span class="p">(</span><span class="s">"Simple table"</span><span class="p">,</span> <span class="p">{</span><span class="s">"X"</span><span class="p">,</span> <span class="s">"Y"</span><span class="p">,</span> <span class="s">"Z"</span><span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="o">-&gt;</span> <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="o">&gt;</span> <span class="o">&amp;</span> <span class="p">{</span> <span class="k">return</span> <span class="n">points_</span><span class="p">;</span> <span class="p">});</span>
+<span class="c1">// Table with a fixed header and formatting information</span>
+<span class="n">Table</span><span class="p">(</span><span class="s">"Simple with format"</span><span class="p">,</span> <span class="p">{</span><span class="s">"X"</span><span class="p">,</span> <span class="s">"Y"</span><span class="p">,</span> <span class="s">"Z"</span><span class="p">},</span> <span class="p">{</span><span class="s">"{:0.3f}"</span><span class="p">,</span> <span class="s">"{:0.3f}"</span><span class="p">,</span> <span class="s">"{:0.3f}"</span><span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">data_</span><span class="p">;</span> <span class="p">});</span>
+<span class="c1">// Table with a dynamic header</span>
+<span class="n">Table</span><span class="p">(</span><span class="s">"Dynamic table"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">header_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">data_</span><span class="p">;</span> <span class="p">});</span>
+<span class="c1">// Table with a dynamic header + formatting</span>
+<span class="n">Table</span><span class="p">(</span><span class="s">"Dynamic with format"</span><span class="p">,</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">header_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">format_</span><span class="p">;</span> <span class="p">},</span> <span class="p">[</span><span class="k">this</span><span class="p">]()</span> <span class="p">{</span> <span class="k">return</span> <span class="n">data_</span><span class="p">;</span> <span class="p">});</span>
+</code></pre></div></div>
+
+<p>It is your reponsibility to ensure that the header, format and data sizes are coherent although the client should be relatively resilient when they are not. Format strings must follow the rules of <a href="https://fmt.dev/latest/syntax.html">{fmt}</a>.</p>
+
+<h5 id="form"><code class="language-plaintext highlighter-rouge">Form</code></h5>
+
+<p>The <code class="language-plaintext highlighter-rouge">Form</code> element allows to build a more complexe dialog for interaction with the user. A form is itself composed of elements, the <code class="language-plaintext highlighter-rouge">Form</code> creation looks like the following:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Form</span><span class="p">(</span><span class="s">"Push to send"</span><span class="p">,</span> <span class="c1">// This will be shown on the "send" button for the form</span>
+     <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">Configuration</span> <span class="o">&amp;</span> <span class="n">data</span><span class="p">)</span> <span class="p">{},</span>
+     <span class="p">...</span> <span class="c1">// list of element</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<p>The available elements are:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">FormCheckbox(name, required, default)</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormIntegerInput(name, required, default)</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormNumberInput(name, required, default)</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormStringInput(name, required, default)</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormArrayInput(name, required, default, fixed_size (true))</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormComboInput(name, required, values)</code></li>
+  <li><code class="language-plaintext highlighter-rouge">FormDataComboInput(name, required, reference)</code></li>
+</ul>
+
+<p>In all those, <code class="language-plaintext highlighter-rouge">name</code> will be used to display the name of the element and to retrieve the data in the callback, <code class="language-plaintext highlighter-rouge">required</code> indicates whether the user must provide a value for this field or not and <code class="language-plaintext highlighter-rouge">default</code> is optional and provides a default value for the field.</p>
+
+<p>Instead of <code class="language-plaintext highlighter-rouge">default</code> you can also provide a callback that returns a compatible type.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">FormArrayInput</code>, <code class="language-plaintext highlighter-rouge">fixed_size</code> indicates whether the default value you are providing is of a fixed size or can be expanded/shrinked by the user.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">FormComboInput</code>, <code class="language-plaintext highlighter-rouge">values</code> is the list of values provided to the user in the combo box.</p>
+
+<p>In <code class="language-plaintext highlighter-rouge">FormDataComboInput</code>, <code class="language-plaintext highlighter-rouge">reference</code> is a reference to the data entry. Additionally, it can reference another field of the form by using the <code class="language-plaintext highlighter-rouge">$</code> symbol. For example:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">Form</span><span class="p">(</span><span class="s">"Button name"</span><span class="p">,</span>
+     <span class="p">[</span><span class="k">this</span><span class="p">](</span><span class="k">const</span> <span class="n">mc_rtc</span><span class="o">::</span><span class="n">Configuration</span> <span class="o">&amp;</span> <span class="n">data</span><span class="p">)</span> <span class="p">{},</span>
+     <span class="n">FormDataComboInput</span><span class="p">(</span><span class="s">"Robot"</span><span class="p">,</span> <span class="nb">true</span><span class="p">,</span> <span class="p">{</span><span class="s">"robots"</span><span class="p">}),</span>
+     <span class="n">FormDataComboInput</span><span class="p">(</span><span class="s">"Surface"</span><span class="p">,</span> <span class="nb">true</span><span class="p">,</span> <span class="p">{</span><span class="s">"surfaces"</span><span class="p">,</span> <span class="s">"$Robot"</span><span class="p">})</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<p>In that example, the content of the <code class="language-plaintext highlighter-rouge">Surface</code> combo box will change depending on the selection the user makes in <code class="language-plaintext highlighter-rouge">Robot</code>.</p>
+
+<h5 id="a-note-on-callbacks">A note on callbacks</h5>
+
+<p>Every callback call triggered by the user interaction happens after an iteration of the controller and before the next. You don’t have to worry about concurrency here.</p>
+
+<h3 id="remove-elements-from-the-gui">Remove elements from the GUI</h3>
+
+<p>Two functions are provided to remove elements from the GUI:</p>
+
+<div class="language-cpp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Remove a single element by name</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removeElement</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span> <span class="s">"element"</span><span class="p">);</span>
+<span class="c1">// Remove a category and all its sub-categories</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removeCategory</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">});</span>
+<span class="c1">// Remove all elements added by source pointer this</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removeElements</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="c1">// Remove all elements added by source pointer this in, and only in, the provided category</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removeElements</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span> <span class="k">this</span><span class="p">);</span>
+<span class="c1">// Remove all elements added by source pointer this in the provided category and its sub categories</span>
+<span class="n">gui</span><span class="p">()</span><span class="o">-&gt;</span><span class="n">removeElements</span><span class="p">({</span><span class="s">"a"</span><span class="p">,</span> <span class="s">"b"</span><span class="p">},</span> <span class="k">this</span><span class="p">,</span> <span class="nb">true</span><span class="p">);</span>
+</code></pre></div></div>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/tutorials/usage/live-plotting.html">Next tutorial: Display plots live from the controller</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/credits.html">Credits</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

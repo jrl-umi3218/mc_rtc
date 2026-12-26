@@ -1,0 +1,737 @@
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>チュートリアル - 主なFSMの状態 - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/jp/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/interfaces.html">インタフェース</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/robots.html">ロボット</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/jp/tutorials.html">チュートリアル</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/doxygen.html">C++ API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/python.html">Python API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/json.html">JSON/YAML ドキュメンテーション</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">オンラインデモ</a>
+    </div>
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/tutorials/recipes/fsm-main-states.html">
+      
+      EN
+      
+        </a>
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+      JP
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>イントロダクション</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/configuration.html">設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>フレームワークの利用法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/logging.html">データのロギング</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/ros.html">ROS統合</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>ツール</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_utils.html">ログの操作</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_ui.html">ログの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>コントローラ実装の方法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
+                        
+                      
+                        
+                        <li><strong>主なFSMの状態</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>サンプル</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>上級者向けのトピック</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-interface.html">新しいmc_rtcロボットインタフェースの実装方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-environment.html">mc_rtcにおける環境データの作成</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h2"><a href="#metatasks状態">MetaTasks状態</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#完了基準">完了基準</a></li>
+<li class="toc-entry toc-h3"><a href="#状態出力">状態出力</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#parallel状態">Parallel状態</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#同時に実行されている状態間で情報をやり取りする">同時に実行されている状態間で情報をやり取りする</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#meta-有限オートマトン内の有限オートマトン">Meta: 有限オートマトン内の有限オートマトン</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>主なFSMの状態</h1>
+        
+
+        <p>本フレームワークでは、<code class="language-plaintext highlighter-rouge">JSON/YAML</code>の設定機能を最大限活用して有限オートマトンを簡単に構成できるように、実装済みの状態がデフォルトでいくつか用意されています。これらの状態を使用すると、ロボットの複雑な動作を実現する有限オートマトンを簡単に記述でき、<code class="language-plaintext highlighter-rouge">C++/Python</code>状態を手作業で記述する必要はほとんど（または全く）ありません。実現したいことのほとんどすべてを有限オートマトンの設定で直接記述できます。このチュートリアルでは、最も役に立つ3つの状態について詳しく見ていきます。</p>
+
+<ul>
+  <li><a href="/mc_rtc/pr/631/jp/json.html#State/MetaTasks">MetaTasks</a>: <code class="language-plaintext highlighter-rouge">JSON/YAML</code>で記述された設定から一連のタスクを読み込む</li>
+  <li><a href="/mc_rtc/pr/631/jp/json.html#State/Parallel">Parallel</a>: 複数の状態を「同時に」実行する</li>
+  <li><a href="/mc_rtc/pr/631/jp/json.html#State/Meta">Meta</a>: 有限オートマトン内に有限オートマトンをネストさせる</li>
+</ul>
+
+<p>このチュートリアルの残りの部分では、これらの状態の使い方について見ていきます。ここでは<code class="language-plaintext highlighter-rouge">YAML</code>の例のみが示されていますが、もちろん<code class="language-plaintext highlighter-rouge">JSON</code>もサポートされています。類似の例についてはドキュメントを参照してください。利用可能な状態の詳細については、JSON/YAMLのドキュメントの<a href="/mc_rtc/pr/631/jp/json.html#State">状態オブジェクト</a>のセクションを参照してください。.</p>
+
+<h2 id="metatasks状態">MetaTasks状態</h2>
+
+<p><code class="language-plaintext highlighter-rouge">MetaTasks</code>状態（<a href="/mc_rtc/pr/631/jp/json.html#State/MetaTasks">こちらのドキュメント</a>を参照)を使用すると、<code class="language-plaintext highlighter-rouge">JSON/YAML</code>で記述された設定から一連のタスクを読み込むことができます。利用可能なタスクの詳細については、<a href="/mc_rtc/pr/631/jp/json.html#MetaTask">JSON/YAMLのドキュメント</a>を参照してください。</p>
+
+<p>それでは例を見てみましょう。ここでは、<code class="language-plaintext highlighter-rouge">FSM</code>の設定の<code class="language-plaintext highlighter-rouge">states:</code>セクションに新しい<code class="language-plaintext highlighter-rouge">MetaTasks</code>状態を追加します。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">states</span><span class="pi">:</span>
+  <span class="na">ExampleState</span><span class="pi">:</span>
+    <span class="na">base</span><span class="pi">:</span> <span class="s">MetaTasks</span>
+    <span class="c1"># 任意：タスクの出力を次の遷移に対する文字列出力として用いる</span>
+    <span class="na">outputs</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">CoM</span><span class="pi">]</span>
+    <span class="na">tasks</span><span class="pi">:</span>
+      <span class="c1"># CoMタスクの生成</span>
+      <span class="na">CoM</span><span class="pi">:</span>
+        <span class="na">type</span><span class="pi">:</span> <span class="s">com</span>
+        <span class="na">move_com</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">0</span><span class="pi">,</span> <span class="nv">0</span><span class="pi">,</span> <span class="nv">-0.05</span><span class="pi">]</span>
+        <span class="na">completion</span><span class="pi">:</span>
+          <span class="na">OR</span><span class="pi">:</span>
+            <span class="pi">-</span> <span class="na">timeout</span><span class="pi">:</span> <span class="m">3</span>
+            <span class="pi">-</span> <span class="na">AND</span><span class="pi">:</span>
+              <span class="pi">-</span> <span class="na">eval</span><span class="pi">:</span> <span class="m">0.01</span>
+              <span class="pi">-</span> <span class="na">speed</span><span class="pi">:</span> <span class="m">0.005</span>
+
+      <span class="c1"># bspline_trajectoryタスクを生成する</span>
+      <span class="na">HandTrajectory</span><span class="pi">:</span>
+        <span class="na">type</span><span class="pi">:</span> <span class="s">bspline_trajectory</span>
+        <span class="na">surface</span><span class="pi">:</span> <span class="s">LeftHand</span>
+        <span class="na">stiffness</span><span class="pi">:</span> <span class="m">10000.0</span>
+        <span class="na">duration</span><span class="pi">:</span> <span class="m">15.0</span>
+        <span class="na">weight</span><span class="pi">:</span> <span class="m">100</span>
+        <span class="na">targetSurface</span><span class="pi">:</span>
+          <span class="c1"># 追加のオブジェクトである、boxロボットはFSMのグローバル設定で読み込まれていると仮定</span>
+          <span class="na">robot</span><span class="pi">:</span> <span class="s">box</span>
+          <span class="na">surface</span><span class="pi">:</span> <span class="s">Left</span>
+        <span class="na">completion</span><span class="pi">:</span>
+          <span class="pi">-</span> <span class="na">timeElapsed</span><span class="pi">:</span> <span class="no">true</span>
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">ExampleState</code>という名前の新しい状態が作成され、以下のものが読み込まれます。</p>
+<ul>
+  <li>質量中心を<code class="language-plaintext highlighter-rouge">5cm</code>下げる<code class="language-plaintext highlighter-rouge">CoM</code>という名前の<code class="language-plaintext highlighter-rouge">CoM</code>タスク</li>
+  <li>ロボットの左のグリッパーを他のロボットで定義された<code class="language-plaintext highlighter-rouge">Left</code>という表面まで動かす<code class="language-plaintext highlighter-rouge">LeftHandTrajectory</code>という名前の<code class="language-plaintext highlighter-rouge">BSplineTrajectory</code>タスク</li>
+</ul>
+
+<h3 id="完了基準">完了基準</h3>
+
+<p>上記の例の<code class="language-plaintext highlighter-rouge">completion</code>要素に注目してください。「完了基準」と呼ばれるもので、タスクが完了したかどうかを判断する条件文を生成します。詳細については、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1CompletionCriteria" target="blank_"><code>mc_control::CompletionCriteria</code></a>のAPIのドキュメントを参照してください。</p>
+
+<p>デフォルトでは、各タスクに以下のエントリが定義されています。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">eval</code>: MetaTask::eval()のノルムが指定された値より低いときにtrueになる</li>
+  <li><code class="language-plaintext highlighter-rouge">speed</code>: MetaTask::speed()のノルムが指定された値より低いときにtrueになる</li>
+  <li><code class="language-plaintext highlighter-rouge">timeout</code>: 指定された時間（単位: 秒）より長い時間にわたりタスクがソルバーに残っているときにtrueになる</li>
+</ul>
+
+<p>タスクによっては、以下のような追加の完了基準が定義されています。</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">SplineTrajectoryTask</code>のバリエーション（<code class="language-plaintext highlighter-rouge">bspline_trajectory</code>、<code class="language-plaintext highlighter-rouge">exact_cubic_trajectory</code>）では、以下の基準が追加で定義されています。
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">timeElapsed: true</code>: タスクの<code class="language-plaintext highlighter-rouge">duration</code>が経過したときにtrueになる</li>
+      <li><code class="language-plaintext highlighter-rouge">wrench</code>: ロボットの表面に加わった力が指定されたしきい値より大きいときにtrueになる（6次元のベクトル。値がNaNの場合は測定値が無視される。値が負の場合は条件が反転する）。表面に力覚センサーが取り付けられていない場合は無視される</li>
+    </ul>
+  </li>
+</ul>
+
+<p>タスクに<code class="language-plaintext highlighter-rouge">mc_task::MetaTask::buildCompletionCriteria</code>を実装することで、独自の完了基準を追加できます。また、下記のように、条件構成体<code class="language-plaintext highlighter-rouge">AND</code>と<code class="language-plaintext highlighter-rouge">OR</code>を使用してこれらの完了基準を組み合わせることができます。さらに、通常の遅延評価が適用されます。例えば、トータルの処理時間が規定の時間を超えたとき、あるいは3秒の遅延後に手の表面の法線方向（<code class="language-plaintext highlighter-rouge">z</code>方向）に15Nを超える力が加わったときに手の移動経路タスクが完了しているかチェックするには、以下のように記述します。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># タスクが設定された時間以上アクティブである場合、または15N以上の力がハンドサーフェスの`z`方向に3秒以上の遅延の後に作用した場合を終了と判定する</span>
+<span class="na">completion</span><span class="pi">:</span>
+  <span class="na">OR</span><span class="pi">:</span>
+    <span class="pi">-</span> <span class="na">timeElapsed</span><span class="pi">:</span> <span class="no">true</span>
+    <span class="pi">-</span> <span class="na">AND</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">timeout</span><span class="pi">:</span> <span class="m">3</span>
+      <span class="pi">-</span> <span class="na">wrench</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">.NaN</span><span class="pi">,</span> <span class="nv">.NaN</span><span class="pi">,</span> <span class="nv">.NaN</span><span class="pi">,</span> <span class="nv">.NaN</span><span class="pi">,</span> <span class="nv">.NaN</span><span class="pi">,</span> <span class="nv">15</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>完了したかどうかを判断する必要がないタスクについては、完了基準<code class="language-plaintext highlighter-rouge">completion</code>を省略できます。その場合、有限オートマトンはそのタスクが必ず完了するものとみなします。</p>
+
+<h3 id="状態出力">状態出力</h3>
+
+<p>先のチュートリアルで述べたように、各状態は<code class="language-plaintext highlighter-rouge">State::output("output value")</code>を呼び出して出力文字列を返します。この出力値は、状態遷移マップで次にどの状態を実行すべきかを判断するのに使用されます。<code class="language-plaintext highlighter-rouge">MetaTasks</code>状態は、状態内のすべてのタスクが完了すると、デフォルトで<code class="language-plaintext highlighter-rouge">"OK"</code>を返します。タスクの出力に基づいて分岐を判断する必要がない場合、以下のように状態遷移マップを記述します。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">transtions</span><span class="pi">:</span>
+<span class="nn">...</span>
+<span class="c1"># 次の状態への遷移は全てのタスクが完了した時に起きる</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">NextState</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+<span class="nn">...</span>
+</code></pre></div></div>
+
+<p>一方、より複雑な分岐判断、すなわち、タスクが完了した理由に基づく分岐判断を行いたい場合があります。その場合、<code class="language-plaintext highlighter-rouge">MetaTasks</code>状態の<code class="language-plaintext highlighter-rouge">output</code>設定で、完了基準の文字列出力に基づき状態出力を生成させたいタスクの名前のリストを記述します。例:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ExampleState</span><span class="pi">:</span>
+  <span class="na">base</span><span class="pi">:</span> <span class="s">MetaTasks</span>
+  <span class="c1"># 任意：タスクの出力を次の遷移に対する文字列出力として用いる</span>
+  <span class="na">outputs</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">CoM</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>そうすると、状態遷移マップで<code class="language-plaintext highlighter-rouge">CoM</code>完了基準に基づき分岐が判断されるようになります。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># CoMの終了判定は以下のように定義されている</span>
+<span class="c1"># CoM:</span>
+<span class="c1">#   completion:</span>
+<span class="c1">#     OR:</span>
+<span class="c1">#       - timeout: 3</span>
+<span class="c1">#       - AND:</span>
+<span class="c1">#         - eval: 0.01</span>
+<span class="c1">#         - speed: 0.005</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">CoM=timeout"</span><span class="pi">,</span> <span class="nv">CoMHasNotConvergedState</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">CoM=eval</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">speed"</span><span class="pi">,</span> <span class="nv">NextMotionState</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+<span class="c1"># 完了パターンが状態遷移マップのいずれも当てはまらない場合に実行する状態を定義</span>
+<span class="c1"># これによって全てのパターンを定義する必要がなくなる</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">DEFAULT"</span><span class="pi">,</span> <span class="nv">DefaultState</span><span class="pi">,</span> <span class="nv">Auto</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>この例の場合、以下に示す3つの新しい状態を定義します。</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">CoMHasNotConvergedState</code>: 規定時間内に質量中心タスクが収束しなかった場合に実行される</li>
+  <li><code class="language-plaintext highlighter-rouge">NextMotionState</code>: 質量中心タスクが収束した場合に実行される</li>
+  <li><code class="language-plaintext highlighter-rouge">DefaultState</code>: 生成された出力パターンに一致する状態遷移が存在しない場合に実行される。この例では、出力パターンは必ずいずれかの状態遷移と一致するため、この状態が実行されることはありません。</li>
+</ul>
+
+<h2 id="parallel状態">Parallel状態</h2>
+
+<p>Parallel状態（<a href="/mc_rtc/pr/631/jp/json.html#State/Parallel">こちらのドキュメント</a>を参照）では、複数の状態を同時に実行させることができます。有限オートマトンは実際にはシングルスレッドで実行されるため、実際にはコントローラーの処理ループ内で各状態がシーケンシャルに実行されます。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># 右手を動かすための追加のMetaTasks状態を作成</span>
+<span class="na">RightHandState</span><span class="pi">:</span>
+  <span class="na">base</span><span class="pi">:</span> <span class="s">MetaTasks</span>
+  <span class="na">HandTrajectory</span><span class="pi">:</span>
+    <span class="na">type</span><span class="pi">:</span> <span class="s">bspline_trajectory</span>
+    <span class="na">surface</span><span class="pi">:</span> <span class="s">RightHand</span>
+    <span class="na">stiffness</span><span class="pi">:</span> <span class="m">10000.0</span>
+    <span class="na">duration</span><span class="pi">:</span> <span class="m">15.0</span>
+    <span class="na">weight</span><span class="pi">:</span> <span class="m">100</span>
+    <span class="na">targetSurface</span><span class="pi">:</span>
+      <span class="na">robot</span><span class="pi">:</span> <span class="s">box</span>
+      <span class="na">surface</span><span class="pi">:</span> <span class="s">Left</span>
+    <span class="na">completion</span><span class="pi">:</span>
+      <span class="pi">-</span> <span class="na">timeElapsed</span><span class="pi">:</span> <span class="no">true</span>
+
+<span class="c1"># 例えば右手、左手と重心の下方向への移動を行いたい場合、</span>
+<span class="c1"># 2つの状態を並列実行すればよい</span>
+<span class="na">ExampleParallelState</span><span class="pi">:</span>
+  <span class="na">base</span><span class="pi">:</span> <span class="s">Parallel</span>
+  <span class="c1"># 実行周期毎にまず ExampleState が実行され、続いて RightHandState が実行される</span>
+  <span class="na">states</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="nv">RightHandState</span><span class="pi">]</span>
+  <span class="c1"># どちらの状態を出力判定に用いるか指定することも可能</span>
+  <span class="c1"># デフォルトでは最後の状態の出力が使用される</span>
+  <span class="na">outputs</span><span class="pi">:</span> <span class="pi">[</span><span class="nv">ExampleState</span><span class="pi">,</span> <span class="nv">RightHandState</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>Parallel状態は、同時に実行されているすべての状態が完了したときに完了したとみなされます。また、<code class="language-plaintext highlighter-rouge">MetaTasks</code>と同様に、状態出力をどのように生成するかを指定できます。</p>
+<ul>
+  <li>デフォルトでは、<code class="language-plaintext highlighter-rouge">states</code>リスト内の最後の状態の出力が使用されます。</li>
+  <li><code class="language-plaintext highlighter-rouge">outputs</code>が指定されている場合、</li>
+</ul>
+
+<p>例:</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="pi">[</span><span class="nv">ExampleParallelState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">ExampleState:</span><span class="nv"> </span><span class="s">(CoM=timeout),</span><span class="nv"> </span><span class="s">RightHandState:</span><span class="nv"> </span><span class="s">(timeElapsed)"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">StateA"</span><span class="pi">]</span>
+<span class="pi">[</span><span class="nv">ExampleParallelState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">ExampleState:</span><span class="nv"> </span><span class="s">(CoM=eval</span><span class="nv"> </span><span class="s">AND</span><span class="nv"> </span><span class="s">speed),</span><span class="nv"> </span><span class="s">RightHandState:</span><span class="nv"> </span><span class="s">(timeElapsed)"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">StateB"</span><span class="pi">]</span>
+<span class="c1"># 複雑な状態遷移が起こりうる場合に、全ての出力の組み合わせを記述することは大変です。</span>
+<span class="c1"># このような場合に特にデフォルト状態の利用は有効です</span>
+<span class="pi">[</span><span class="nv">ExampleParallelState</span><span class="pi">,</span> <span class="s2">"</span><span class="s">DEFAULT"</span><span class="pi">,</span> <span class="s2">"</span><span class="s">DefaultState"</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<h3 id="同時に実行されている状態間で情報をやり取りする">同時に実行されている状態間で情報をやり取りする</h3>
+
+<p>複数の状態間で情報をやり取りすると便利な場合があります。例えば、床の上の物を拾う処理を行う<code class="language-plaintext highlighter-rouge">Pickup</code>状態が<code class="language-plaintext highlighter-rouge">StabilizerStandingState</code>と同時に実行されている場合を考えます。この場合、ロボットが床の上の物を拾えるように、このような場合、状態間で情報をやり取りするには、<a href="/mc_rtc/pr/631/jp/tutorials/recipes/datastore.html">データストア</a>を使用します。</p>
+
+<h2 id="meta-有限オートマトン内の有限オートマトン">Meta: 有限オートマトン内の有限オートマトン</h2>
+
+<p>複雑なシナリオでは、複数の有限オートマトンを同じコントローラーに実装すると便利な場合がよくあります。そのような場合のために、<code class="language-plaintext highlighter-rouge">Meta</code>状態が用意されています（<a href="/mc_rtc/pr/631/jp/json.html#State/Meta">こちらのドキュメント</a>を参照）。この状態を使用すると、</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">ExampleMetaState</span><span class="pi">:</span>
+  <span class="na">base</span><span class="pi">:</span> <span class="s">Meta</span>
+  <span class="na">transitions</span><span class="pi">:</span>
+  <span class="pi">-</span> <span class="pi">[</span><span class="nv">StateA</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">StateB</span><span class="pi">]</span>
+  <span class="pi">-</span> <span class="pi">[</span><span class="nv">StateB</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">StateC</span><span class="pi">]</span>
+  <span class="pi">-</span> <span class="s">...</span>
+</code></pre></div></div>
+
+<p>そして、この状態を別の有限オートマトンの一部としてや、別の<code class="language-plaintext highlighter-rouge">Meta</code>状態の一部として実行することができます。</p>
+
+<div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="na">transtions</span><span class="pi">:</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleParallelState</span><span class="pi">,</span> <span class="nv">DEFAULT</span><span class="pi">,</span> <span class="nv">ExampleMetaState</span><span class="pi">]</span>
+<span class="pi">-</span> <span class="pi">[</span><span class="nv">ExampleMetaState</span><span class="pi">,</span> <span class="nv">OK</span><span class="pi">,</span> <span class="nv">LastStateOutput</span><span class="pi">]</span>
+</code></pre></div></div>
+
+<p>なお、Meta有限オートマトンの出力には、Meta有限オートマトン内で状態遷移しない最後の状態（この例では<code class="language-plaintext highlighter-rouge">LastStateOutput</code>）の出力が使用されます。</p>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">次のチュートリアル: FSMコントローラの例</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/jp/credits.html">クレジット</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>

@@ -1,0 +1,932 @@
+
+
+
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+    
+    
+
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="">
+<meta name="author" content="">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/mc_rtc/pr/631/assets/favicons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/mc_rtc/pr/631/assets/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/mc_rtc/pr/631/assets/favicons/favicon-16x16.png">
+<link rel="manifest" href="/mc_rtc/pr/631/assets/favicons/site.webmanifest">
+<link rel="mask-icon" href="/mc_rtc/pr/631/assets/favicons/safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#ffffff">
+<script>
+  (function() {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const lightOverride = localStorage.getItem('prefers-light-mode-in-dark-mode');
+    const darkOverride = localStorage.getItem('prefers-dark-mode-in-light-mode');
+    const enabled = (dark && !lightOverride) || (!dark && darkOverride);
+    document.documentElement.classList.toggle('dark-mode', enabled);
+    document.documentElement.classList.toggle('light-mode', !enabled);
+    document.documentElement.dataset.theme = enabled ? 'dark' : 'light';
+  })();
+</script>
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js"></script>
+
+
+
+
+
+<link href="/mc_rtc/pr/631/css/mc_rtc.css" rel="stylesheet">
+<script>
+  (function() {
+    'use strict';
+    const lightOverrideKey = 'prefers-light-mode-in-dark-mode';
+    const darkOverrideKey = 'prefers-dark-mode-in-light-mode';
+    const iframeThemeMessage = 'mc_rtc-theme';
+
+    function systemDark() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    function darkModeEnabled() {
+      return (systemDark() && !localStorage.getItem(lightOverrideKey)) ||
+        (!systemDark() && localStorage.getItem(darkOverrideKey));
+    }
+
+    function applyTheme() {
+      const dark = darkModeEnabled();
+      document.documentElement.classList.toggle('dark-mode', dark);
+      document.documentElement.classList.toggle('light-mode', !dark);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.querySelector('span').textContent = dark ? '\u2600' : '\u263e';
+      }
+      return dark;
+    }
+
+    function notifyEmbeddedDocumentation() {
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: iframeThemeMessage, dark: darkModeEnabled() }, '*');
+        }
+      });
+    }
+
+    function setThemePreference(dark) {
+      if (dark) {
+        if (systemDark()) {
+          localStorage.removeItem(lightOverrideKey);
+        } else {
+          localStorage.setItem(darkOverrideKey, 'true');
+        }
+      } else if (systemDark()) {
+        localStorage.setItem(lightOverrideKey, 'true');
+      } else {
+        localStorage.removeItem(darkOverrideKey);
+      }
+    }
+
+    function toggleTheme() {
+      setThemePreference(!darkModeEnabled());
+      applyTheme();
+      notifyEmbeddedDocumentation();
+    }
+
+    function initializeTheme() {
+      applyTheme();
+      const toggle = document.getElementById('theme-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', toggleTheme);
+      }
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function() {
+        applyTheme();
+        notifyEmbeddedDocumentation();
+      });
+      window.addEventListener('storage', function(event) {
+        if (event.key === lightOverrideKey || event.key === darkOverrideKey) {
+          applyTheme();
+          notifyEmbeddedDocumentation();
+        }
+      });
+      window.addEventListener('message', function(event) {
+        const iframeIds = ['doxygen', 'python-api'];
+        const iframe = iframeIds.map(function(id) {
+          return document.getElementById(id);
+        }).find(function(frame) {
+          return frame && event.source === frame.contentWindow;
+        });
+        if (event.data && event.data.type === iframeThemeMessage && iframe) {
+          setThemePreference(Boolean(event.data.dark));
+          applyTheme();
+        }
+      });
+      ['doxygen', 'python-api'].forEach(function(id) {
+        const iframe = document.getElementById(id);
+        if (iframe) {
+          iframe.addEventListener('load', notifyEmbeddedDocumentation);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeTheme);
+  })();
+</script>
+
+    <title>チュートリアル - 新しいmc_rtcロボットインタフェースの実装方法 - mc_rtc</title>
+  </head>
+
+  <body class="tutorial-page">
+    <header class="navbar navbar-expand-lg navbar-light bg-light sticky-top" role="navigation">
+  <a class="navbar-brand" href="/mc_rtc/pr/631/jp/index.html"><img src="/mc_rtc/pr/631/assets/logo.png" alt="logo" width="30" height="30"/> mc_rtc</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarText" aria-controls="navbarText" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="navbarText">
+    <div class="navbar-nav mr-auto">
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/interfaces.html">インタフェース</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/robots.html">ロボット</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link active" href="/mc_rtc/pr/631/jp/tutorials.html">チュートリアル</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/doxygen.html">C++ API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/python.html">Python API ドキュメンテーション</a>
+      
+      
+      
+        
+        
+        <a class="nav-item nav-link " href="/mc_rtc/pr/631/jp/json.html">JSON/YAML ドキュメンテーション</a>
+      
+      
+      <a class="nav-item nav-link" href="https://mc-rtc-demo.netlify.app/" target="blank_">オンラインデモ</a>
+    </div>
+    
+      
+      
+      
+        <a href="/mc_rtc/pr/631/tutorials/advanced/new-interface.html">
+      
+      EN
+      
+        </a>
+      
+      
+        &nbsp;|&nbsp;
+      
+    
+      
+      
+      
+      JP
+      
+      
+        &nbsp;&nbsp;&nbsp;
+      
+    
+    <button id="theme-toggle" class="btn btn-link nav-link theme-toggle" type="button"
+            aria-label="Toggle light/dark theme" title="Toggle light/dark theme">
+      <span aria-hidden="true"></span>
+    </button>
+    <a href="https://github.com/jrl-umi3218/mc_rtc" target="blank_"><svg height="25" width="25" class="octicon octicon-mark-github" viewBox="0 0 16 16" version="1.1" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg></a>
+  </div>
+</header>
+
+
+    <div class="container-fluid">
+      <div class="row tutorial-layout">
+      <div class="col-12 col-lg-3">
+        <div class="sticky-top sticky-toc">
+          <div class="accordion" id="accordionTutorials">
+            <div class="card">
+              <div class="card-header" id="headingOtherTutorials">
+                <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapseOtherTutorials" aria-expanded="true" aria-controls="collapseOtherTutorials">
+                  Other tutorials
+                </button>
+              </div>
+              <div id="collapseOtherTutorials" class="collapse" arial-labelledby="headingOtherTutorials" data-parent="#accordionTutorials">
+                <div class="card-body">
+                  <ul>
+                    
+                    <li>イントロダクション</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/installation-guide.html">インストールガイド</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/configuration.html">設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/running-a-controller.html">コントローラの実行</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/first-controller.html">mc_rtcを用いた最初のコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/com-controller.html">重心の制御</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/ef-controller.html">エンドエフェクタの制御方法 (及びロードの方法)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/multi-robot-controller.html">マルチロボットコントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/dual-arm-controller.html">双腕コントローラ</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/introduction/mobile-arm-controller.html">移動マニピュレータコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>フレームワークの利用法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/mc_rtc_configuration.html"><code>mc_rtc::Configuration</code> 設定</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/logging.html">データのロギング</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/console-logging.html">画面への情報の表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/gui.html">グラフィカルユーザインタフェース (GUI)</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/live-plotting.html">コントローラからの情報のオンライン表示</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/ros.html">ROS統合</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/global-plugins.html">グローバルプラグインの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/usage/schema.html">フレームワークに統合されたスキーマ構造</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>ツール</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_rtc_ticker-and-replay.html">mc_rtc_tickerとReplayプラグイン"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_utils.html">ログの操作</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_log_ui.html">ログの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_robot_visualization.html">ロボットの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_surfaces_visualization.html">サーフェスの可視化</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/tools/mc_convex_visualization.html">凸形状の可視化</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>コントローラ実装の方法</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm.html">FSM機能の利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-main-states.html">主なFSMの状態</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/fsm-example.html">FSMコントローラの例</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/derived-fsm.html">FSMコントローラの継承</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/datastore.html">データ共有機能"DataStore"</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/observers.html">ステートオブザベーションパイプライン</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/lipm-stabilizer.html">LIPMスタビライザの利用</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/speed-constraint.html">物体速度の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/moving-a-contact.html">接触の移動</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/contact-dof.html">接触の拘束自由度の変更</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-select.html">タスクで特定の関節を利用する方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/dim-weight.html">作業空間の座標軸方向に異なる重み付けを行う方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/joint-stiffness.html">関節の重み付け</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/com-constraint.html">重心位置の存在可能な領域の拘束</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/recipes/threading.html">リアルタイムの考慮事項とスレッド処理</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>サンプル</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/list-of-samples.html">コントローラのリスト</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/samples/sample-admittance.html">アドミッタンスコントローラ</a></li>
+                        
+                      
+                    </ul>
+                    
+                    <li>上級者向けのトピック</li>
+                    <ul>
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-plugin.html">mc_rtc用の新しいプラグインの実装方法</a></li>
+                        
+                      
+                        
+                        <li><strong>新しいmc_rtcロボットインタフェースの実装方法</strong></li>
+                          
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-environment.html">mc_rtcにおける環境データの作成</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">新たなロボットをmc_rtcでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/support-mc-rtc-build-static.html">MC_RTC_BUILD_STATICをプログラムでサポートする方法</a></li>
+                        
+                      
+                        
+                        <li><a href="/mc_rtc/pr/631/jp/tutorials/advanced/debug-lssol-output-6.html">LSSOL output 6のデバッグ</a></li>
+                        
+                      
+                    </ul>
+                    
+                  </ul>
+                </div>
+              </div>
+              
+                <ul id="toc" class="section-nav">
+<li class="toc-entry toc-h2"><a href="#uri用ドライバの作成">URI用ドライバの作成</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#uriとは">URIとは</a></li>
+<li class="toc-entry toc-h3"><a href="#uriのインストール">URIのインストール</a></li>
+<li class="toc-entry toc-h3"><a href="#既存のドライバの確認">既存のドライバの確認</a></li>
+<li class="toc-entry toc-h3"><a href="#ドライバプロジェクトの作成">ドライバプロジェクトの作成</a></li>
+<li class="toc-entry toc-h3"><a href="#ドライバの実装">ドライバの実装</a></li>
+<li class="toc-entry toc-h3"><a href="#ビルドとインストール">ビルドとインストール</a></li>
+<li class="toc-entry toc-h3"><a href="#ドライバ単体でのテスト">ドライバ単体でのテスト</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#mc-rtcでドライバを使う">mc_rtcでドライバを使う</a>
+<ul>
+<li class="toc-entry toc-h3"><a href="#別のコンピュータ上のロボット">別のコンピュータ上のロボット</a></li>
+<li class="toc-entry toc-h3"><a href="#複数のロボット">複数のロボット</a></li>
+<li class="toc-entry toc-h3"><a href="#さらに詳しく">さらに詳しく</a></li>
+</ul>
+</li>
+<li class="toc-entry toc-h2"><a href="#従来の方法-専用のインターフェイス実行ファイル">従来の方法: 専用のインターフェイス実行ファイル</a></li>
+</ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-9" id="tutorial-content">
+        
+        <h1>新しいmc_rtcロボットインタフェースの実装方法</h1>
+        
+
+        <p><em>インターフェイス</em>とは、mc_rtcとロボット（またはシミュレータ）を接続するソフトウェアのことです。インターフェイスは反復ごとに次の処理を行います。</p>
+
+<ol>
+  <li>ロボットの状態（関節位置、速度、トルク、IMU、力センサーなど）を読み取る</li>
+  <li>それをmc_rtcに渡し、コントローラーを実行する</li>
+  <li>結果（関節位置、速度、またはトルク）をロボットに送り返す</li>
+</ol>
+
+<p>このチュートリアルでは、新しいロボット用のインターフェイスの書き方を説明します。方法は2つあります。</p>
+
+<ul>
+  <li>
+    <strong>推奨:</strong> <a href="https://github.com/isri-aist/unified_robot_interface">URI</a>（Unified Robot Interface）用の小さな<em>ドライバ</em>プラグインを書く。ロボット固有ではない部分はすべてURIがすでに提供しています。
+  </li>
+  <li>
+    <strong>従来の方法:</strong> <a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a>を組み込んだ専用のインターフェイス実行ファイルを書く。<a href="/mc_rtc/pr/631/jp/interfaces.html">インターフェイスのページ</a>に掲載されているインターフェイスの多くはこの方法で書かれています。
+  </li>
+</ul>
+
+<div class="alert alert-info">このチュートリアルは、mc_rtcのコントローラーとロボットモジュールに慣れており、対象ロボットのRobotModuleがすでにあることを前提としています（<a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-robot.html">こちらのチュートリアル</a>を参照してください）。</div>
+
+<h2 id="uri用ドライバの作成">URI用ドライバの作成</h2>
+
+
+<h3 id="uriとは">URIとは</h3>
+
+
+<p>URIは従来のインターフェイスを3つの部分に分割します。</p>
+
+<ul>
+  <li><code>uri manager</code>: すべてのロボットに対してソルバー（mc_rtc）を実行する1つのプロセス。通常の<code>mc_rtc.yaml</code>に<code>Robots</code>セクションを加えて設定します。</li>
+  <li><code>uri interface</code>: ロボットごとに1つ存在する汎用プロセス。ロボット側のPCまたは制御用PCで動作し、起動時にあなたの<em>ドライバ</em>を読み込みます。</li>
+  <li>両者の間の通信レイヤー（ZenohとFlatBuffers）。これを直接使う必要はありません。</li>
+</ul>
+
+<p>あなたが書く部分はドライバだけです。ドライバはロボットのSDKをテンプレート化されたドライバでラップする共有ライブラリで、mc_rtcには一切依存しません。さらに、1つのコントローラーで異なる複数のロボットをそれぞれの制御周期で同時に動かすことができ、ロボットは別々のコンピュータ上に置くこともできます。</p>
+
+<h3 id="uriのインストール">URIのインストール</h3>
+
+
+<p>URIはmc_rtcの隣にインストールします。<a href="https://github.com/mc-rtc/mc-rtc-superbuild">mc-rtc-superbuild</a>でmc_rtcをビルドしている場合は、<code>WITH_URI</code>オプションを有効にします。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nb">cd </span>mc-rtc-superbuild
+cmake <span class="nt">--preset</span> relwithdebinfo <span class="nt">-DWITH_URI</span><span class="o">=</span>ON
+cmake <span class="nt">--build</span> <span class="nt">--preset</span> relwithdebinfo</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>その他のインストール方法（手動、devcontainer）は<a href="https://isri-aist.github.io/unified_robot_interface/docGettingStarted.html">URIのドキュメント</a>に記載されています。</p>
+
+<div class="alert alert-warning">使用したインストールプレフィックスを覚えておいてください。<code>uri interface</code>は<code>&lt;prefix&gt;/lib/robot_interface</code>内のドライバだけを探すため、ドライバも同じプレフィックスでインストールする必要があります。</div>
+
+<h3 id="既存のドライバの確認">既存のドライバの確認</h3>
+
+
+<p>Universal Robots（RTDE）、Kinova Gen3、xArm、<code>ros2_control</code>のcontroller managerを持つ任意のロボットなどのドライバがすでに存在します。<a href="https://isri-aist.github.io/unified_robot_interface/docSupportedRobots.html">対応ロボットの一覧</a>を参照してください。お使いのロボットが載っている場合は、<a href="#mc_rtcでドライバを使う">mc_rtcでドライバを使う</a>に進んでください。</p>
+
+<h3 id="ドライバプロジェクトの作成">ドライバプロジェクトの作成</h3>
+
+
+<div class="alert alert-info">このトピックの詳細な情報はURIのウェブサイトにあります（<a href="https://isri-aist.github.io/unified_robot_interface/docNewRobotDriver.html">Create a new robot driver</a>を参照してください）。</div>
+
+<p>URIはすぐにビルドできるプロジェクトを生成してくれます。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash">uri create_new_driver MyRobot &lt;new_driver_path&gt;</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>これにより、スタンドアロンのCMakeプロジェクト<code>my_robot_driver</code>と、<code>RobotDriverMyRobot</code>という名前のクラスが作成されます。このプロジェクトはすでにコンパイルできます。空の状態を報告し、コマンドを無視するだけのスケルトンです。</p>
+
+<h3 id="ドライバの実装">ドライバの実装</h3>
+
+
+<p><code>src/RobotDriverMyRobot.cpp</code>を開いてメソッドを実装します。ほとんどの場合に実装するのは次のメソッドです。</p>
+
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th>メソッド</th>
+      <th>実装すべき内容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>コンストラクタ</td>
+      <td>受け取った<code>ip</code>、<code>port</code>、およびオプションの<code>config_path</code>を使ってロボットに接続する。接続に失敗した場合は例外を投げる。</td>
+    </tr>
+    <tr>
+      <td><code>sync()</code></td>
+      <td>ロボットが新しい状態を公開するまでブロックする。<strong>これが制御周期を決めます</strong>。<code>sleep()</code>ではなく、SDKのブロッキング読み取りを使ってください。</td>
+    </tr>
+    <tr>
+      <td><code>getActualQ()</code></td>
+      <td>関節位置 [rad]。まだ状態が得られていない場合は空のベクトルを返す。</td>
+    </tr>
+    <tr>
+      <td><code>getActualQd()</code></td>
+      <td>関節速度 [rad/s]（任意）</td>
+    </tr>
+    <tr>
+      <td><code>getJointTorques()</code></td>
+      <td>関節トルク [Nm]</td>
+    </tr>
+    <tr>
+      <td><code>servoJ(q)</code></td>
+      <td>関節位置 [rad] をロボットに送る</td>
+    </tr>
+    <tr>
+      <td><code>speedJ(qd)</code></td>
+      <td>関節速度 [rad/s] をロボットに送る</td>
+    </tr>
+    <tr>
+      <td><code>tauJ(tau)</code></td>
+      <td>関節トルク [Nm] をロボットに送る</td>
+    </tr>
+    <tr>
+      <td><code>getIMUs()</code>、<code>getForceSensors()</code></td>
+      <td>センサーの読み取り値（任意）</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>実装が必要なのは、ロボットが対応する制御モードのコマンドメソッドだけです（位置制御なら<code>servoJ</code>など）。それ以外は例外を投げるか、何もしなくて構いません。</p>
+
+<p>特に重要なルールが3つあります。</p>
+
+<ul>
+  <li><strong>関節の順序</strong>: ドライバに入出力されるすべてのベクトルは、RobotModuleの<code>ref_joint_order</code>に従います。SDKが異なる順序を使う場合は、ドライバ内で並べ替えてください。</li>
+  <li><strong>単位</strong>: rad、rad/s、Nm、N。クォータニオンは<code>(w, x, y, z)</code>です。</li>
+  <li><strong>センサー</strong>: <code>getIMUs()</code>と<code>getForceSensors()</code>でキーとして使う名前は、RobotModuleのボディセンサーおよび力センサーと一致している必要があります。</li>
+</ul>
+
+<p>SDKが追加のライブラリを必要とする場合は、生成された<code>CMakeLists.txt</code>に通常どおり<code>find_package</code>と<code>target_link_libraries</code>で追加してください。<code>ip</code>と<code>port</code>に収まらない設定（トピック名やゲインなど）は独自のYAMLファイルに記述でき、そのパスは<code>config_path</code>としてコンストラクタに渡されます。</p>
+
+<h3 id="ビルドとインストール">ビルドとインストール</h3>
+
+
+<p>URI（およびmc_rtc）と同じプレフィックスでドライバをビルドします。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="nb">cd </span>my_robot_driver
+cmake <span class="nt">-S</span> <span class="nb">.</span> <span class="nt">-B</span> build <span class="se">\</span>
+  <span class="nt">-DCMAKE_PREFIX_PATH</span><span class="o">=</span>/path/to/install <span class="se">\</span>
+  <span class="nt">-DCMAKE_INSTALL_PREFIX</span><span class="o">=</span>/path/to/install
+cmake <span class="nt">--build</span> build
+cmake <span class="nt">--install</span> build</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>生成されたソースには<code>ROBOT_DRIVER_EXPORT_ABI_VERSION()</code>の行が含まれています。削除しないでください。この行がないドライバはURIに読み込みを拒否されます。URIがドライバのインターフェイスを変更した場合、古いバージョンに対してビルドされたドライバは明確なメッセージとともに読み込みに失敗するため、再ビルドが必要です。</p>
+
+<h3 id="ドライバ単体でのテスト">ドライバ単体でのテスト</h3>
+
+
+<p>mc_rtcを使う前に、ドライバが接続でき、状態が正しく見えることを確認します。ロボットのアドレスを書いた小さなファイルを用意します。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="na">robot_interface</span><span class="pi">:</span>
+  <span class="na">driver</span><span class="pi">:</span> <span class="s">RobotDriverMyRobot</span>
+  <span class="na">ip</span><span class="pi">:</span> <span class="s">192.168.1.10</span>
+  <span class="na">port</span><span class="pi">:</span> <span class="s">0</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>次にビューアを実行します。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash">uri viewer <span class="nt">-c</span> viewer.yaml</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>ビューアは<code>uri interface</code>とまったく同じようにドライバを読み込み、関節位置、速度、トルク、および<code>sync()</code>で費やされた時間を表示します。ロボットを手で動かして（またはシミュレーションで）、関節の順序、符号、単位を確認してください。ビューアはコマンドを一切送信しないため、実機でも安全に使用できます。</p>
+
+<h2 id="mc-rtcでドライバを使う">mc_rtcでドライバを使う</h2>
+
+
+<p><code>mc_rtc.yaml</code>の<code>Robots</code>セクションにロボットを追加します。それ以外の項目（<code>MainRobot</code>、<code>Enabled</code>、オブザーバー、プラグインなど）の意味は従来どおりです。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="na">MainRobot</span><span class="pi">:</span> <span class="s">MyRobot</span>
+<span class="na">Enabled</span><span class="pi">:</span> <span class="s">Posture</span>
+<span class="na">Timestep</span><span class="pi">:</span> <span class="m">0.005</span>            <span class="c1"># mc_rtcは200 Hzで動作</span>
+
+<span class="na">Robots</span><span class="pi">:</span>
+  <span class="na">my_robot</span><span class="pi">:</span>                <span class="c1"># ロボット名</span>
+    <span class="na">module</span><span class="pi">:</span> <span class="s">MyRobot</span>        <span class="c1"># mc_rtcのRobotModule</span>
+    <span class="na">controller</span><span class="pi">:</span>
+      <span class="na">mode</span><span class="pi">:</span> <span class="s">position</span>       <span class="c1"># position | velocity | torque</span>
+      <span class="na">time_step</span><span class="pi">:</span> <span class="m">0.001</span>     <span class="c1"># ロボット自身の制御周期（1 kHz）</span>
+    <span class="na">network_interface</span><span class="pi">:</span>
+      <span class="na">protocol</span><span class="pi">:</span> <span class="s">zenoh</span>
+    <span class="na">robot_interface</span><span class="pi">:</span>
+      <span class="na">driver</span><span class="pi">:</span> <span class="s">RobotDriverMyRobot</span>
+      <span class="na">ip</span><span class="pi">:</span> <span class="s">192.168.1.10</span>
+      <span class="na">port</span><span class="pi">:</span> <span class="m">0</span>
+      <span class="na">autostart</span><span class="pi">:</span> <span class="no">true</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>いくつかの項目について説明します。</p>
+
+<ul>
+  <li><code>module</code>は、ロボットのmc_rtc RobotModuleです。</li>
+  <li><code>controller.mode</code>は、ロボットに送るコマンドの種類（<code>position</code>、<code>velocity</code>、または<code>torque</code>）です。<code>servoJ</code>、<code>speedJ</code>、<code>tauJ</code>のどれが呼ばれるかを決めます。</li>
+  <li><code>controller.time_step</code>は、ロボットの制御周期です。（mc_rtcの）<code>Timestep</code>はこの値の整数倍でなければなりません。この例では、ロボットは1 kHz、mc_rtcは200 Hzで動作し、その間は最後のコマンドが再送されます。</li>
+  <li><code>robot_interface.driver</code>は、ドライバのクラス名です。<code>ip</code>と<code>port</code>は、ドライバが使用しない場合でも常に必須です。</li>
+  <li><code>autostart: true</code>を指定すると、<code>uri manager</code>が<code>uri interface</code>を自動的に起動します。ロボットが制御用PCから到達可能な場合に使用します。</li>
+</ul>
+
+<p>インターフェイス実行ファイルの代わりに、<code>uri manager</code>でコントローラーを起動します。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash">uri manager <span class="nt">-c</span> mc_rtc.yaml</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>ドライバが読み込まれ、ロボットが実際の関節位置で初期化され、mc_rtcがコントローラーを開始する様子が確認できるはずです。これまでと同様に、任意のmc_rtc GUIクライアントでコントローラーを操作できます。</p>
+
+<div class="alert alert-info">コントローラーは、すべてのロボットから最初の状態を受信してから開始されるため、ロボットがデフォルトの姿勢に向かって急に動くことはありません。</div>
+
+<h3 id="別のコンピュータ上のロボット">別のコンピュータ上のロボット</h3>
+
+
+<p>ロボットが専用のPC（例えばアームの隣にあるリアルタイムPC）に接続されている場合は、<code>autostart</code>を削除し、そのPCにドライバをインストールします。そのPCで、<code>uri manager</code>の<em>前に</em><code>uri interface</code>を起動してください。必要なのはロボットの名前だけです。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-yaml" data-lang="yaml"><span class="c1"># my_robot_interface.yaml（ロボット側PC）</span>
+<span class="na">name</span><span class="pi">:</span> <span class="s">my_robot</span>             <span class="c1"># Robots:の下のキーと同じ名前</span>
+<span class="na">network_interface</span><span class="pi">:</span>
+  <span class="na">protocol</span><span class="pi">:</span> <span class="s">zenoh</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-bash" data-lang="bash"><span class="c"># ロボット側PCで</span>
+uri interface <span class="nt">-c</span> my_robot_interface.yaml
+<span class="c"># 制御用PCで</span>
+uri manager <span class="nt">-c</span> mc_rtc.yaml</code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>ドライバ名、IPアドレス、制御モードはマネージャから送られるため、ロボット側のPCに触れずにドライバを切り替えられます。接続が失われた場合、マネージャはコントローラーを停止し、インターフェイスはロボットをその場に保持します。</p>
+
+<h3 id="複数のロボット">複数のロボット</h3>
+
+
+<p><code>Robots</code>の下にエントリを追加します。各ロボットはそれぞれ独自のドライバと制御周期を持ち、すべて同じmc_rtcコントローラーによって制御されます。<code>base</code>キーは別のエントリをコピーするため、異なる部分だけを書けば済みます。</p>
+
+<h3 id="さらに詳しく">さらに詳しく</h3>
+
+
+<p>このチュートリアルでは要点のみを扱いました。<a href="https://isri-aist.github.io/unified_robot_interface/">URIのドキュメント</a>には次の詳細があります。</p>
+
+<ul>
+  <li><a href="https://isri-aist.github.io/unified_robot_interface/docNewRobotDriver.html">新しいロボットドライバの作成</a>: グリッパー、ROS 2ベースのドライバ、チェックリスト</li>
+  <li><a href="https://isri-aist.github.io/unified_robot_interface/docRobotManager.html">ロボットマネージャ</a>: <code>mc_rtc.yaml</code>の完全なリファレンス、タイミングのルール、接続断の処理</li>
+  <li><a href="https://isri-aist.github.io/unified_robot_interface/docCommandLine.html">コマンドライン</a>: すべての<code>uri</code>サブコマンド</li>
+  <li><a href="https://isri-aist.github.io/unified_robot_interface/docSimulation.html">シミュレーション</a>: 同じコントローラーをシミュレーション上のロボットで実行する</li>
+</ul>
+
+<h2 id="従来の方法-専用のインターフェイス実行ファイル">従来の方法: 専用のインターフェイス実行ファイル</h2>
+
+
+<div class="alert alert-warning">これはロボットをmc_rtcと統合する従来の方法です。現在もサポートされていますが、<strong>新しいロボットには推奨されません</strong>。</div>
+
+<p>この方法では、mc_rtcとリンクし、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController" target="blank_"><code>mc_control::MCGlobalController</code></a>を組み込んだ実行ファイルを書きます。ロボットとの通信、タイミング、mc_rtcの呼び出しといったリアルタイムループ全体を自分で管理します。各反復は次のようになります。</p>
+
+
+
+<div class="card bg-light card-source">
+  <div class="card-body">
+
+  <figure class="highlight"><pre><code class="language-cpp" data-lang="cpp"><span class="c1">// 専用インターフェイスのスケッチ</span>
+<span class="n">mc_control</span><span class="o">::</span><span class="n">MCGlobalController</span> <span class="nf">controller</span><span class="p">(</span><span class="s">"/path/to/mc_rtc.yaml"</span><span class="p">);</span>
+<span class="k">auto</span> <span class="o">&amp;</span> <span class="n">robot</span> <span class="o">=</span> <span class="n">controller</span><span class="p">.</span><span class="n">robot</span><span class="p">();</span>
+
+<span class="c1">// 1. 実ロボットの状態からコントローラーを初期化する</span>
+<span class="n">controller</span><span class="p">.</span><span class="n">init</span><span class="p">(</span><span class="n">readJointPositions</span><span class="p">());</span>
+
+<span class="c1">// 2. ロボットに同期したリアルタイムループ</span>
+<span class="k">while</span><span class="p">(</span><span class="n">running</span><span class="p">)</span>
+<span class="p">{</span>
+  <span class="n">waitForNextRobotState</span><span class="p">();</span>
+
+  <span class="c1">// 3. mc_rtcにセンサー値を渡す</span>
+  <span class="n">controller</span><span class="p">.</span><span class="n">setEncoderValues</span><span class="p">(</span><span class="n">readJointPositions</span><span class="p">());</span>
+  <span class="n">controller</span><span class="p">.</span><span class="n">setJointTorques</span><span class="p">(</span><span class="n">readJointTorques</span><span class="p">());</span>
+  <span class="n">controller</span><span class="p">.</span><span class="n">setSensorOrientations</span><span class="p">(</span><span class="n">Accelerometer</span><span class="p">);</span>
+
+  <span class="c1">// 4. コントローラーを1回実行する</span>
+  <span class="k">if</span><span class="p">(</span><span class="n">controller</span><span class="p">.</span><span class="n">run</span><span class="p">())</span>
+  <span class="p">{</span>
+    <span class="c1">// 5. 結果をロボットに送る</span>
+    <span class="n">sendJointPositions</span><span class="p">(</span><span class="n">robot</span><span class="p">.</span><span class="n">mbc</span><span class="p">().</span><span class="n">q</span><span class="p">);</span>
+  <span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+
+  
+  </div>
+</div>
+
+
+<p>主に使用する関数は次のとおりです。</p>
+
+<ul>
+  <li><a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#ac49cb563047d30361c781b96ec2a8e5d" target="blank_"><code>mc_control::MCGlobalController::init()</code></a>は、ロボットの初期状態からコントローラーを初期化します</li>
+  <li><a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a2703ab87cc9556a1f18cc883113da33c" target="blank_"><code>mc_control::MCGlobalController::setEncoderValues()</code></a>、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a0dca39c45c9a87e08d48b6d34c75c44a" target="blank_"><code>mc_control::MCGlobalController::setEncoderVelocities()</code></a>、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a893f4ffae6fbc419efff45b53ef6ffd2" target="blank_"><code>mc_control::MCGlobalController::setJointTorques()</code></a>は、関節の状態を提供します</li>
+  <li><a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a10d3410db9986b61837175c73adc6009" target="blank_"><code>mc_control::MCGlobalController::setSensorOrientations()</code></a>、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#aee1e0c31b2a18df3d803a7befe7c4f1a" target="blank_"><code>mc_control::MCGlobalController::setSensorAngularVelocities()</code></a>、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a96f16e96cb41a0bf1edfa2d48f427bc8" target="blank_"><code>mc_control::MCGlobalController::setSensorLinearAccelerations()</code></a>、<a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a501402db79c4bc10aeb0b6e6afbb70d8" target="blank_"><code>mc_control::MCGlobalController::setWrenches()</code></a>は、その他のセンサーを提供します</li>
+  <li><a href="/mc_rtc/pr/631/jp/doxygen.html#structmc__control_1_1MCGlobalController#a153432b8c6ebfc4f9484deb1439ca3ee" target="blank_"><code>mc_control::MCGlobalController::run()</code></a>は、コントローラーを1回実行します</li>
+</ul>
+
+<p>URIドライバと比べると、専用のインターフェイスにはいくつかの欠点があります。</p>
+
+<ul>
+  <li>ロボットごとに、mc_rtcとその依存ライブラリにリンクする専用の実行ファイルが必要で、多くの場合それらを個別にビルドする必要があります。</li>
+  <li>タイミング、安全性（接続断、ロボットの保持）、マルチレートの処理を毎回実装し直す必要があります。</li>
+  <li>異なるSDKや制御周期を持つ複数のロボットを1つのコントローラーから制御することは、標準ではサポートされていません。</li>
+  <li>ロボットのSDKはmc_rtcと同じマシン上で動作する必要があります。</li>
+</ul>
+
+<p>既存のインターフェイス（<a href="/mc_rtc/pr/631/jp/interfaces.html">インターフェイスのページ</a>を参照）は、保守や移植が必要な場合に参考になる良い例です。例えば独自のメインループを持つシミュレータを統合するなど、新しいスタンドアロンのインターフェイスがどうしても必要な場合は、それらを出発点にできます。</p>
+
+
+
+        <hr/>
+        
+        <div class="text-right">
+          <a href="/mc_rtc/pr/631/jp/tutorials/advanced/new-environment.html">次のチュートリアル: mc_rtcにおける環境データの作成</a>
+        </div>
+        
+      </div>
+      </div>
+    </div>
+
+    <div class="container-fluid">
+  <footer>
+    <hr>
+    <div class="row">
+      <div class="col-8 offset-lg-2 col-lg-6">
+        Copyright &copy; CNRS-AIST JRL, CNRS LIRMM 2015-2020
+      </div>
+      <div class="col-4 col-lg-2 text-right">
+        <a href="/mc_rtc/pr/631/jp/credits.html">クレジット</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+  </body>
+
+  <script type="text/javascript">
+$(document).ready(function()
+{
+  new ClipboardJS('.copy-button');
+});
+</script>
+
+
+</html>
