@@ -3,7 +3,6 @@
 # (c) 2014-2016 Adolfo Villafiorita
 # Distributed under the conditions of the MIT License
 
-require 'active_support/core_ext/hash/deep_merge'
 require 'json'
 require_relative 'doxygen.rb'
 
@@ -29,6 +28,15 @@ module Jekyll
       return @categories.include?(category)
     end
 
+    def schema_description(schema)
+      return schema["description"] if schema["description"]
+      Array(schema["allOf"]).each do |part|
+        description = schema_description(part) if part.is_a?(Hash)
+        return description if description
+      end
+      nil
+    end
+
     def initialize(site, base, out, schemas, categories, links = {})
       @site = site
       @base = base
@@ -43,7 +51,7 @@ module Jekyll
           # one can include the full namespace API
           # in the title to automatically link it with the corresponding doxygen page
           # Strip the namespace for the menu display
-          display = schema["title"].split("::").last
+          display = (schema["title"] || name).split("::").last
           menu[category][name] = {
             "active" => false,
             "display" => display
@@ -55,41 +63,54 @@ module Jekyll
       self.read_yaml(File.join(base, '_layouts'), "json.html")
       self.data['title'] = 'titles.json'
       self.data['menu'] = menu
-      self.data['all_schemas'] = {}
+      self.data['schema_manifest'] = {}
       self.data['links'] = links
       schemas.each { |category, cat_schemas|
-        if display_category(category)
-          self.data['all_schemas'][category] = {}
+        if display_category(category) || category == "common"
+          self.data['schema_manifest'][category] = {}
           cat_schemas.each { |name, schema|
-
-            self.data['all_schemas'][category][name] = {}
-            self.data['all_schemas'][category][name]["schema"] = schema
-
-            example_json = {}
-            example_json["lang"] = "json"
-            example_json["name"] = "JSON"
-            json_path = File.join(base, '_examples', 'json', category, name + '.json')
-            begin
-              example_json["source"] = File.read(json_path)
-            rescue Errno::ENOENT
-              msg = "ERROR: JSON example file not found. Please create: #{json_path}"
-              example_json["source"] = "//#{msg}"
-              puts msg
+            self.data['schema_manifest'][category][name] = {
+              "title" => schema["title"] || name,
+              "display" => schema["title"] ? schema["title"].split("::").last : name,
+              "description" => schema_description(schema),
+              "schema_type" => schema["type"],
+              "has_alternatives" => !!(schema["oneOf"] || schema["anyOf"]),
+              "schema_url" => "json/schemas/#{category}/#{name}.json",
+              "source_url" => schema["source_url"],
+              "documentation_href" => schema["documentation_href"],
+              "api" => schema["api"]
+            }
+            if schema["type"] == "array" && schema["items"].is_a?(Hash) && schema["items"]["$ref"]
+              self.data['schema_manifest'][category][name]["items_ref"] = schema["items"]["$ref"]
             end
 
-            example_yaml = {}
-            example_yaml["lang"] = "yaml"
-            example_yaml["name"] = "YAML"
-            yaml_path = File.join(base, '_examples', 'yaml', category, name + '.yaml')
-            begin
-              example_yaml["source"] = File.read(yaml_path)
-            rescue Errno::ENOENT
-              msg = "ERROR: YAML example file not found. Please create: #{yaml_path}"
-              example_yaml["source"] = "# #{msg}"
-              puts msg
-            end
+            if display_category(category)
+              example_json = {}
+              example_json["lang"] = "json"
+              example_json["name"] = "JSON"
+              json_path = File.join(base, '_examples', 'json', category, name + '.json')
+              begin
+                example_json["source"] = File.read(json_path)
+              rescue Errno::ENOENT
+                msg = "ERROR: JSON example file not found. Please create: #{json_path}"
+                example_json["source"] = "//#{msg}"
+                puts msg
+              end
 
-            self.data['all_schemas'][category][name]["example"] = [example_json, example_yaml]
+              example_yaml = {}
+              example_yaml["lang"] = "yaml"
+              example_yaml["name"] = "YAML"
+              yaml_path = File.join(base, '_examples', 'yaml', category, name + '.yaml')
+              begin
+                example_yaml["source"] = File.read(yaml_path)
+              rescue Errno::ENOENT
+                msg = "ERROR: YAML example file not found. Please create: #{yaml_path}"
+                example_yaml["source"] = "# #{msg}"
+                puts msg
+              end
+
+              self.data['schema_manifest'][category][name]["example"] = [example_json, example_yaml]
+            end
           }
         end
       }
@@ -100,89 +121,12 @@ module Jekyll
   class SchemaPagesGenerator < Generator
     safe true
 
-    def resolveAllOf(schema)
-      if schema.is_a?(Array)
-        schema.each_index{ | index |
-          schema[index] = resolveAllOf(schema[index])
-        }
-        return schema
-      end
-      if not schema.is_a?(Hash)
-        return schema
-      end
-      if schema.has_key?("allOf")
-        schema["allOf"].each_index{ | index |
-          resolveAllOf(schema["allOf"][index])
-          schema = schema.deep_merge(resolveAllOf(schema["allOf"][index]))
-        }
-        schema.delete("allOf");
-      end
-      schema.each{ | key, value |
-        schema[key] = resolveAllOf(schema[key])
-      }
-    end
-
-
-
-    # FIXME::
-    # - does not resolve oneOf within "array": { "item": { ... } }
-    # - resolve additionalProperties
-    def resolveRef(site, schema, parent = nil, key_out = nil, root = nil)
-      if root == nil
-        root = schema
-      end
-      if not schema.is_a?(Hash)
-        if schema.is_a?(Array)
-          schema.each_index{ | index |
-            resolveRef(site, schema[index], schema, index, root)
-          }
-        end
-        return
-      end
-      schema.each{ | key, value |
-        if key == "$ref"
-          category = value.split('/')[-2]
-          name = value.split('/')[-1].gsub(".json", "").gsub(".", "")
-          # Recursively resolve the referenced schema
-          if category != "definitions"
-            if site.data["schemas"].key?(category) && site.data["schemas"][category].key?(name)
-              resolveRef(site, site.data["schemas"][category][name])
-              referenced = site.data["schemas"][category][name].dup()
-            else
-              puts "[resolveRef] WARNING: Path does not exist: site.data['schemas'][#{category}][#{name}]"
-              referenced = {}
-            end
-          else
-            if root.is_a?(Hash) && root.key?(category) && root[category].is_a?(Hash) && root[category].key?(name)
-              resolveRef(site, root[category][name], nil, nil, root)
-              referenced = root[category][name].dup()
-            else
-              puts "[resolveRef] WARNING: Path does not exist: root['#{category}']['#{name}']"
-              referenced = {}
-            end
-          end
-
-          # Remove $ref from the referencing object before merging
-          referencing = parent[key_out].dup
-          referencing.delete("$ref")
-
-          # Merge referenced schema and referencing object, referencing takes precedence
-          merged = referenced.deep_merge(referencing)
-
-          parent[key_out] = merged
-        else
-          resolveRef(site, value, schema, key, root)
-        end
-      }
-    end
-
-
-
     # Try to resolve Doxygen link based on the schema's title and the doxytag file
     # Fills schema.api:
     # - doxygen id if there a doxygen entry was found in the doxytag file
     # - empty otherwise
     def resolveDoxygen(schema, name)
+      return if name.nil? || name.empty?
       doxygenId = get_page(name)
       unless doxygenId.empty?
         schema["api"] = doxygenId
@@ -193,18 +137,18 @@ module Jekyll
       return if ENV['MC_RTC_JEKYLL_SKIP_JSON_SCHEMAS'] == '1'
 
       site.data["schemas"].each { |category, schemas|
-        if category != "common"
-          schemas.each { |name, schema|
-            resolveRef(site, schema)
-            schema = resolveAllOf(schema)
-            resolveDoxygen(schema, schema['title'])
-            site.data["schemas"][category][name] = schema
-          }
-        end
+        schemas.each { |name, schema|
+          schema["source_file"] = "doc/_data/schemas/#{category}/#{name}.json"
+          schema["source_url"] = "json/schemas/#{category}/#{name}.json"
+          schema["documentation_href"] = if %w[mc_rtc mc_control mc_rbdyn ConstraintSet MetaTask State Observers].include?(category)
+                                          "json.html##{category}/#{name}"
+                                        else
+                                          "json-full.html##{category}/#{name}"
+                                        end
+          resolveDoxygen(schema, schema["title"]) if category != "common"
+        }
       }
-      # Write generated schemas to a temporary file (for debug purposes)
-      File.open('/tmp/mc-rtc-doc-json-schemas.json', 'w') { |file| file.write(JSON.pretty_generate(site.data["schemas"])) }
-      # puts "Generated json schema has been saved to /tmp/mc-rtc-doc-json-schemas.json"
+
       default_categories = ["mc_rtc", "mc_control", "mc_rbdyn", "ConstraintSet", "MetaTask", "State", "Observers"]
       site.pages << AllSchemasPage.new(site, site.source, 'json.html', site.data["schemas"], default_categories, {"All objects" => 'json-full.html'})
       site.pages << AllSchemasPage.new(site, site.source, 'json-full.html', site.data["schemas"], ["Eigen", "SpaceVecAlg", "RBDyn", "Tasks", "GUI"] + default_categories)

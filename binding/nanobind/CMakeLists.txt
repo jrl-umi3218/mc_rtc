@@ -44,7 +44,9 @@ function(add_sphinx_target sphinx_mode)
     COMMENT "Build Sphinx ${sphinx_mode} documentation for nanobind"
   )
 endfunction()
-add_sphinx_target(html)
+if(MC_RTC_BUILD_SPHINX_DOCUMENTATION)
+  add_sphinx_target(html)
+endif()
 
 # We are now ready to compile the actual extension module
 nanobind_add_module(

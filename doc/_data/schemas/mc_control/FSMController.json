@@ -34,7 +34,6 @@
       "title": "Additional Robots",
       "description": "Additional robots to load. Keys are robot names, values are robot module definitions or visual geometry.",
       "additionalProperties": {
-        "_expand": true,
         "oneOf": [
           {
             "type": "object",
@@ -45,6 +44,16 @@
               },
               "init_pos": { "$ref": "../SpaceVecAlg/PTransformd.json", "description": "Initial position of the robot in the world frame." }
             },
+            "examples": [
+              { "module": "env/ground" },
+              {
+                "module": "object/box",
+                "init_pos": {
+                  "translation": [0, 0, 1],
+                  "rotation": [0, 0, 0]
+                }
+              }
+            ],
             "required": ["module"]
           },
           {
@@ -53,6 +62,23 @@
               {
                 "properties": {
                 "init_pos": { "$ref": "../SpaceVecAlg/PTransformd.json", "description": "Initial position of the robot in the world frame." }
+                }
+              }
+            ],
+            "examples": [
+              {
+                "name": "red_box",
+                "origin": {
+                  "translation": [0, 0, 0],
+                  "rotation": [0, 0, 0]
+                },
+                "geometry": {
+                  "box": {
+                    "size": [1.0, 0.5, 2.0]
+                  }
+                },
+                "inertia": {
+                  "mass": 10.0
                 }
               }
             ],
@@ -100,7 +126,6 @@
       "descriptionHtml": "Additional text states. Each state should derive from a 'base' state, which can be one of the following:<ul><li>a C++ or Python state within StatesLibraries</li><li>a YAML state defined within StatesFiles</li><li>a state defined within this 'states' property.</li><li> See <a href=\"{{site.baseurl}}/json.html#State\">State objects</a></li>",
       "additionalProperties":
       {
-        "_expand": false,
         "$ref": "../common/StatesProperty.json"
       }
     },
