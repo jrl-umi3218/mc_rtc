@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- A robot loaded under another name than its module's (e.g. `MainRobot: {name: my_robot}` in the controller configuration) no longer aborts the controller's construction: `MCController::robot_config` accepts a robot name or a module name, and finds a robot of that module when no robot has that name (the default `load_robot_config_with_module_name` asks for the module name)
+
 ## [2.17.1]
 
 - ci: fix triggering debian packaging

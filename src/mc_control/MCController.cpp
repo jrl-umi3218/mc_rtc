@@ -1133,7 +1133,23 @@ mc_rtc::Configuration MCController::robot_config(const std::string & robot) cons
   // Robot module's per-robot controller configuration
   // These are installed by the robot module under
   //    <robot module library folder>/etc/controllers/<controller name>/<robot name>.[conf|yaml|yml]
-  const auto & rm = this->robot(robot).module();
+  // robot is a robot name, or a module name (load_robot_config_with_module_name, the default): a robot loaded under
+  // another name than its module's (e.g. two modules of the same type) is found by its module
+  const mc_rbdyn::RobotModule * rm_ptr = nullptr;
+  if(robots().hasRobot(robot)) { rm_ptr = &this->robot(robot).module(); }
+  else
+  {
+    for(const auto & r : robots())
+    {
+      if(r.module().name == robot)
+      {
+        rm_ptr = &r.module();
+        break;
+      }
+    }
+  }
+  if(!rm_ptr) { mc_rtc::log::error_and_throw("No robot named {} and no robot of module {}", robot, robot); }
+  const auto & rm = *rm_ptr;
   auto robot_module_system_path =
       fs::path{rm.get_loading_location()} / "etc" / "controllers" / this->name_ / (robot + ".conf");
   fs::path user_path = mc_rtc::user_config_directory_path("controllers");

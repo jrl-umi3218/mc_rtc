@@ -327,6 +327,8 @@ controller_test_run(TestCollisionController 2001)
 controller_test_run(TestCanonicalRobotController 2001)
 # Configuration test
 controller_test_run(TestRobotConfigurationController 1)
+# Robot configuration of a robot loaded under another name than its module's
+controller_test_run(TestRobotRenameController 1)
 
 # Create a test observer
 add_library(TestObserver SHARED observers/TestObserver.cpp)
