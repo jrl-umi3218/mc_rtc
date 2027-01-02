@@ -443,6 +443,7 @@ jrl_target_headers(
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/Label.h
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/NumberInput.h
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/NumberSlider.h
+  ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/Pad2D.h
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/Point3D.h
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/Polygon.h
   ${PROJECT_SOURCE_DIR}/include/mc_rtc/gui/Rotation.h

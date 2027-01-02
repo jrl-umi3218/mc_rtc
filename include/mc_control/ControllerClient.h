@@ -12,6 +12,8 @@
 #include <mc_rtc/gui/plot/types.h>
 #include <mc_rtc/gui/types.h>
 
+#include <optional>
+
 #include <string>
 #include <thread>
 #include <vector>
@@ -218,6 +220,34 @@ protected:
 
   virtual void number_slider(const ElementId & id, double /*data*/, double /*min*/, double /*max*/)
   { default_impl("NumberSlider", id); }
+
+  /** Should be implemented to create a 2D pad: a point the user drags inside a disk or a rectangle
+   *
+   * \param id Id of the pad
+   *
+   * \param data Current point
+   *
+   * \param range Current range of the pad (can change at every update)
+   *
+   * \param ro If true, the user cannot move the point
+   *
+   * \param config Shape, edge labels and behaviour of the pad
+   *
+   * \param actual Actual point (e.g. measured, following the point set on the pad), shown as a dashed circle; none if
+   * the element does not provide one
+   *
+   * \param slider Value of the vertical slider described by config.slider (none without a slider)
+   *
+   * Send the new point with send_request(id, Eigen::Vector2d) and a new slider value with send_request(id, double)
+   */
+  virtual void pad2d(const ElementId & id,
+                     const Eigen::Vector2d & /*data*/,
+                     const mc_rtc::gui::Pad2DRange & /*range*/,
+                     bool /*ro*/,
+                     const mc_rtc::gui::Pad2DConfig & /*config*/,
+                     const std::optional<Eigen::Vector2d> & /*actual*/,
+                     const std::optional<double> & /*slider*/)
+  { default_impl("Pad2D", id); }
 
   /** Should be implemented to create a widget able to input array of numbers */
   virtual void array_input(const ElementId & id,
