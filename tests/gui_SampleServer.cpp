@@ -178,6 +178,9 @@ struct SampleServer : public TestServer
   int int_ = 0;
   double d_ = 0.;
   double slide_ = 0.;
+  Eigen::Vector2d pad_{0.1, 0.2};
+  double padRadius_ = 0.25;
+  Eigen::Vector2d padRect_{0.5, -0.5};
   Eigen::VectorXd v_{Eigen::VectorXd::Ones(6)};
   sva::MotionVecd vel_{{0, 0, 0}, {0, 0, 1}};
   sva::AdmittanceVecd admittance_vec_{{0.01, 0.01, 0.01}, {0.05, 0.05, 0.03}};
@@ -397,6 +400,49 @@ SampleServer::SampleServer() : xythetaz_(4)
       mc_rtc::gui::ComboInput("ComboInput", {"a", "b", "c", "d"}, combo_),
       mc_rtc::gui::DataComboInput("DataComboInput", {"DataComboInput"}, data_combo_),
       mc_rtc::gui::RPYInput("Rotation RPY [deg]", mat3_), mc_rtc::gui::RPYInput<false>("Rotation RPY [rad]", mat3_));
+  {
+    mc_rtc::gui::Pad2DConfig disk;
+    disk.xMinLabel = "left";
+    disk.xMaxLabel = "right";
+    disk.yMinLabel = "down";
+    disk.yMaxLabel = "up";
+    mc_rtc::gui::Pad2DConfig rect;
+    rect.shape = mc_rtc::gui::Pad2DConfig::Shape::Rectangle;
+    rect.continuous = false;
+    rect.color = mc_rtc::gui::Color::Red;
+    // The disk above drawn at the scale of the slider's largest radius: it grows and shrinks on screen
+    mc_rtc::gui::Pad2DConfig diskView = disk;
+    diskView.view = mc_rtc::gui::Pad2DRange(0.5);
+    // The same disk with its radius on a vertical slider and no coordinates
+    mc_rtc::gui::Pad2DConfig diskSlider = diskView;
+    diskSlider.showValue = false;
+    diskSlider.slider = mc_rtc::gui::Pad2DSliderConfig("Radius", 0.05, 0.5);
+    builder.addElement(
+        {"Inputs", "Pad2D"}, mc_rtc::gui::NumberSlider("Disk radius", padRadius_, 0.05, 0.5),
+        mc_rtc::gui::Pad2D(
+            "Pad2D (disk, radius from the slider)", disk, [this]() { return mc_rtc::gui::Pad2DRange(padRadius_); },
+            [this]() { return pad_; },
+            [this](const Eigen::Vector2d & p)
+            {
+              pad_ = p;
+              std::cout << "pad_ changed to " << pad_.transpose() << std::endl;
+            }),
+        mc_rtc::gui::Pad2D(
+            "Pad2D (same disk at a fixed scale)", diskView, [this]() { return mc_rtc::gui::Pad2DRange(padRadius_); },
+            [this]() { return pad_; }, [this](const Eigen::Vector2d & p) { pad_ = p; }),
+        mc_rtc::gui::Pad2D("Pad2D (rectangle, sent on release)", rect, mc_rtc::gui::Pad2DRange(-1.0, 2.0, -1.0, 1.0),
+                           padRect_),
+        mc_rtc::gui::Pad2D(
+            "Pad2D (with an actual point, dashed)", disk, 0.5, [this]() { return pad_; },
+            [this](const Eigen::Vector2d & p) { pad_ = p; },
+            [this]() -> Eigen::Vector2d { return pad_ + 0.1 * Eigen::Vector2d{std::cos(t_), std::sin(t_)}; }),
+        mc_rtc::gui::Pad2D(
+            "Pad2D (radius on a vertical slider)", diskSlider, [this]() { return mc_rtc::gui::Pad2DRange(padRadius_); },
+            [this]() { return pad_; }, [this](const Eigen::Vector2d & p) { pad_ = p; }, nullptr,
+            [this]() { return padRadius_; }, [this](double r) { padRadius_ = r; }),
+        mc_rtc::gui::Pad2D("Pad2D (read-only)", disk, 1.0,
+                           [this]() -> Eigen::Vector2d { return {std::cos(t_), std::sin(t_) * 0.5}; }));
+  }
   builder.addElement({"Inputs", "Generic"}, mc_rtc::gui::Input("StringInput", string_),
                      mc_rtc::gui::Input("IntegerInput", int_), mc_rtc::gui::Input("NumberInput", d_),
                      mc_rtc::gui::Input("ArrayInput", v_), mc_rtc::gui::Input("ArrayInput w/ auto labels", v3_));

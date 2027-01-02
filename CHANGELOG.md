@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- GUI: new `Pad2D` element, a 2D pad (disk or rectangle) with a point the user can drag; fixed or changing range, edge labels, clamp and send-on-release options, a fixed view so a changing range grows and shrinks, an optional actual point shown as a dashed circle, an optional vertical slider next to the pad (`mc_rtc/gui/Pad2D.h`, `Pad2DRange`, `Pad2DConfig`, `ControllerClient::pad2d`, sample in `gui_SampleServer`)
+
 ## [2.17.1]
 
 - ci: fix triggering debian packaging

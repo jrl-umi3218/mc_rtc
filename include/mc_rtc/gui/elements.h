@@ -49,7 +49,8 @@ enum class Elements
   PolyhedronVerticesTriangles,
   GenericArray,
   OneOf,
-  RobotMsg
+  RobotMsg,
+  Pad2D
 };
 
 /** Element is the common class for every element's type available in the

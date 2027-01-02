@@ -168,6 +168,59 @@ DataComboInput("Choose a surface", {"surfaces", robot().name()},
                [this](const std::string & s) { surface_ = s; });
 ```
 
+##### `Pad2D`
+
+This element displays a 2D pad, a disk or a rectangle, with a point the user can drag with the mouse or move with the arrow keys. The client draws x to the right and y upwards and sends the new point as an `Eigen::Vector2d`.
+
+- the range (`Pad2DRange`) is `[xMin, xMax] x [yMin, yMax]`; it can be fixed or given by a callable, which is evaluated at every update so the pad can change size
+- the configuration (`Pad2DConfig`) sets the shape (`Disk`, the ellipse inscribed in the range, or `Rectangle`), the labels of the four edges, the point color, whether the client keeps the point inside the shape (`clamp`) and whether it sends the point while it is dragged or only when it is released (`continuous`); by default the shape fills the pad, set `view` (a range, e.g. the largest one) to draw a changing range at a fixed scale so that it grows and shrinks on screen; `showValue` hides the coordinates under the pad; `slider` (`Pad2DSliderConfig`: label, min, max) adds a vertical slider on the right of the pad, e.g. a height for a pad in the horizontal plane
+
+```cpp
+mc_rtc::gui::Pad2DConfig config;
+config.xMinLabel = "left";
+config.xMaxLabel = "right";
+config.yMinLabel = "down";
+config.yMaxLabel = "up";
+
+// Disk whose radius follows a variable, drawn at the scale of its largest radius
+config.view = mc_rtc::gui::Pad2DRange(maxRadius_);
+Pad2D("Target", config,
+      [this]() { return mc_rtc::gui::Pad2DRange(radius_); },
+      [this]() { return target_; },
+      [this](const Eigen::Vector2d & p) { target_ = p; });
+
+// Rectangle [-1, 2] x [-1, 1] editing a variable, sent when released
+config.view.reset();
+config.shape = mc_rtc::gui::Pad2DConfig::Shape::Rectangle;
+config.continuous = false;
+Pad2D("Offset", config, mc_rtc::gui::Pad2DRange(-1.0, 2.0, -1.0, 1.0), offset_);
+
+// Target and actual point on the same pad: the actual point (e.g. measured) is shown as a dashed circle
+// (return a std::optional<Eigen::Vector2d> to show none)
+Pad2D("Target", config, 0.1,
+      [this]() { return target_; },
+      [this](const Eigen::Vector2d & p) { target_ = p; },
+      [this]() { return measured_; });
+
+// x/y on the pad and the height on a vertical slider on its right (no actual point: nullptr)
+config.slider = mc_rtc::gui::Pad2DSliderConfig("Height", 0.0, 0.5);
+Pad2D("Target 3D", config, 0.1,
+      [this]() -> Eigen::Vector2d { return target3d_.head<2>(); },
+      [this](const Eigen::Vector2d & p) { target3d_.head<2>() = p; }, nullptr,
+      [this]() { return target3d_.z(); }, [this](double z) { target3d_.z() = z; });
+config.slider.reset();
+
+// Read-only variant (radius 0.5, default configuration)
+Pad2D("Tracked", {}, 0.5, [this]() -> Eigen::Vector2d { return tracked_; });
+```
+
+Both types can be loaded from a configuration. A range is a radius, `[xMin, xMax, yMin, yMax]` or an object with these keys:
+
+```yaml
+range: [-1.0, 2.0, -1.0, 1.0]
+pad: {shape: rectangle, xMaxLabel: "+x", clamp: false, continuous: false, color: [0.85, 0.1, 0.1, 1.0]}
+```
+
 ##### `Point3D`/`Rotation`/`Transform`
 
 These elements will display two things:

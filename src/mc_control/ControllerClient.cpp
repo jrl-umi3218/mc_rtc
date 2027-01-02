@@ -315,6 +315,19 @@ void ControllerClient::handle_widget(const ElementId & id, const mc_rtc::Configu
       case Elements::NumberSlider:
         number_slider(id, data[3], data[4], data[5]);
         break;
+      case Elements::Pad2D:
+      {
+        mc_rtc::gui::Pad2DRange range;
+        range.fromMessagePack(data[4]);
+        mc_rtc::gui::Pad2DConfig config;
+        config.fromMessagePack(data[6]);
+        std::optional<Eigen::Vector2d> actual;
+        if(data.size() > 7 && data[7].size() == 2) { actual = data[7].operator Eigen::Vector2d(); }
+        std::optional<double> slider;
+        if(data.size() > 8 && data[8].isNumeric()) { slider = static_cast<double>(data[8]); }
+        pad2d(id, data[3], range, data[5], config, actual, slider);
+        break;
+      }
       case Elements::ArrayInput:
         array_input(id, data.at(4, std::vector<std::string>{}), data[3]);
         break;
